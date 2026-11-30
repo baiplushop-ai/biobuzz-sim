@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.7" rel="stylesheet">
+<link href="../assets/brand.css?v=5.8" rel="stylesheet">
 <style>
 :root {
   --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0;
@@ -129,7 +129,7 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
 <body>
 <header class="bz">
   <button class="hbtn" id="navToggle">☰ บทเรียน</button>
-  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.7</div></div>
+  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.8</div></div>
   <div class="row" id="roleTabs"></div>
   <div class="prog"><div id="progBar" style="width:0%"></div></div>
   <span id="progTxt"></span>
@@ -225,8 +225,9 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
   </div>
 </dialog>
 
-<script src="../mockup/scenarios.js?v=5.7"></script>
-<script src="../mockup/live-rooms.js?v=5.7"></script>
+<script src="../mockup/scenarios.js?v=5.8"></script>
+<script src="../mockup/live-rooms.js?v=5.8"></script>
+<script type="module" src="../assets/hero3d.js?v=5.8"></script>
 <script>
 // ======================================================================
 // หลักสูตร 4 บทบาท ไล่จากง่ายไปยาก แต่ละข้อมี: สถานการณ์ · สิ่งที่ต้องทำ ·
@@ -1378,11 +1379,18 @@ function optOrder(role, d, qi) {
 }
 
 // ---------------- หน้าแรก ----------------
+/* ภาพปกหน้าแรก: สร้างครั้งเดียวแล้วย้ายกลับเข้าหน้าเมื่อ render ใหม่ เพื่อให้สนาม 3D (assets/hero3d.js) เล่นต่อได้ไม่ต้องโหลดใหม่ */
+let HERO = null;
+function heroEl() {
+  if (!HERO) { HERO = document.createElement('div'); HERO.className = 'bz-hero'; HERO.id = 'bzHero';
+    HERO.innerHTML = `<img class="bz-static" src="../assets/biobuzz-cover.jpg?v=5.8" width="1200" height="630" alt="BIOBUZZ Simulator by KMUTNB Gears · เล่นได้ทั้ง keyboard / controller · ซ้อมกับ AI / ซ้อมออนไลน์กับทีมอื่น"><canvas class="bz-3d" aria-hidden="true"></canvas><img class="bz-front" src="../assets/hero-front.webp?v=5.8" width="1200" height="630" alt="" aria-hidden="true">`; }
+  return HERO;
+}
 function renderHome() {
   $('homeView').classList.remove('hidden'); $('roleView').classList.add('hidden'); $('navToggle').classList.add('hidden');
   $('progBar').parentElement.classList.add('hidden'); $('progTxt').textContent = '';
   const pr = padRec(), sk = padSkip(pr);
-  $('homeView').innerHTML = `<div class="bz-hero"><img src="../assets/biobuzz-cover.jpg?v=5.6" width="1200" height="630" alt="BIOBUZZ Simulator by KMUTNB Gears · เล่นได้ทั้ง keyboard / controller · ซ้อมกับ AI / ซ้อมออนไลน์กับทีมอื่น"></div>
+  $('homeView').innerHTML = `<div id="heroSlot"></div>
     <div class="crumb">FIRST Tech Challenge Thailand ครั้งที่ 8 · BIOBUZZ · 9–11 ธ.ค. 2569 · The Prince Royal's College เชียงใหม่</div>
     <h2>เลือกบทบาทที่อยากฝึก</h2>
     <p class="mut" style="margin:0">แต่ละบทบาทไล่จากง่ายไปยาก ต้องผ่านทีละข้อ ข้อที่มีสถานการณ์ 3D จะเปิด simulator ที่จัดฉากตรงกับข้อนั้น และส่งผลผ่าน/ไม่ผ่านกลับมาที่นี่เอง</p>
@@ -1403,6 +1411,7 @@ function renderHome() {
       <button class="btn" data-role="${k}">${a ? (a === b ? 'ดูใบผ่าน' : 'ฝึกต่อ') : 'เริ่มฝึก'}</button></div>`; }).join('')}</div>
     ${teacherCard()}
     <div class="card"><h4>ฝึกเป็นทีม</h4><ul class="act"><li>Drive Coach กับ Driver ใช้สถานการณ์ร่วมกันได้ เช่น 5.3 คู่แข่งเล่นเกมรับ ผ่านรอบเดียวนับให้ทั้งสองบทบาท</li><li>สถานการณ์ของ Human Player ให้หุ่นทุกตัวขับโดย AI คนฝึกกดปุ่ม H เพื่อปล่อย NECTAR</li><li>ความคืบหน้าเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ถ้าเปลี่ยนเครื่องต้องเริ่มนับใหม่ ใช้ปุ่ม "ส่งผลให้โค้ช" เพื่อส่งสรุปผลของเครื่องนี้ให้โค้ช</li></ul></div>`;
+  $('heroSlot').replaceWith(heroEl());
   $('homeView').querySelectorAll('button[data-role]').forEach(b => b.onclick = () => go(b.dataset.role));
   $('goFree').onclick = () => openSim('?mode=free'); $('goMenu').onclick = () => openSim(''); $('goOnline').onclick = () => openSim('?mode=online');
   $('homeReport').onclick = openReport; $('homeTeam').onclick = teamOpen;
