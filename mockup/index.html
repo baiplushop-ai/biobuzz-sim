@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=6.0" rel="stylesheet">
-<script src="../assets/i18n.js?v=6.0"></script>
+<link href="../assets/brand.css?v=6.0.1" rel="stylesheet">
+<script src="../assets/i18n.js?v=6.0.1"></script>
 <style>
   :root { --bg:#141518; --panel:rgba(24,25,28,.9); --fg:#efefeb; --mut:#a3a7ad; --yel:#ffc20e; --red:#e4453c; --blu:#3a7bd5; --grn:#3ec97a; --line:rgba(255,255,255,.12); }
   * { box-sizing:border-box }
@@ -1958,8 +1958,8 @@ function netHist(why) {  // บันทึกลงประวัติ 1 ค�
   return rec;
 }
 const WHY_TH = { end: 'เล่นจนจบแมตช์', left: 'ออกจากห้องก่อนจบแมตช์', lost: 'การเชื่อมต่อหลุดก่อนจบแมตช์', closed: 'ปิดหน้าเว็บก่อนจบแมตช์', hostleft: 'host ปิดห้องก่อนจบแมตช์' };
-const fmtDate = ts => new Date(ts).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-const fmtClock = ts => new Date(ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const fmtDate = ts => new Date(ts).toLocaleString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+const fmtClock = ts => new Date(ts).toLocaleTimeString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 function recRes(rec) {
   if (rec.why !== 'end') return ['ไม่จบแมตช์', 'mut']; if (!rec.slot) return ['ผู้ชม', 'mut'];
   const my = rec.slot[0] === 'R' ? 'red' : 'blue', a = rec.score[my], b = rec.score[my === 'red' ? 'blue' : 'red'];

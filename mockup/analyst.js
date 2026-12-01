@@ -397,7 +397,7 @@
   }
   function body(r, forFile) {
     const sc = r.score || {}, t = new Date(r.ts);
-    const head = `<div class="meta">${esc(t.toLocaleString('th-TH'))} · ${esc(KIND_TH[r.kind] || r.kind || '')} · สกอร์ <b style="color:#e4453c">${+sc.red || 0}</b> – <b style="color:#6aa2ff">${+sc.blue || 0}</b> · ${r.end === 'end' ? 'จบแมตช์' : r.end === 'lost' ? 'ห้องปิด / หลุดก่อนจบ (ข้อมูลไม่ครบแมตช์)' : 'ระหว่างแมตช์ (ข้อมูลถึงตอนนี้)'}</div>`;
+    const head = `<div class="meta">${esc(t.toLocaleString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH')))} · ${esc(KIND_TH[r.kind] || r.kind || '')} · สกอร์ <b style="color:#e4453c">${+sc.red || 0}</b> – <b style="color:#6aa2ff">${+sc.blue || 0}</b> · ${r.end === 'end' ? 'จบแมตช์' : r.end === 'lost' ? 'ห้องปิด / หลุดก่อนจบ (ข้อมูลไม่ครบแมตช์)' : 'ระหว่างแมตช์ (ข้อมูลถึงตอนนี้)'}</div>`;
     const hum = r.players.filter(p => !p.bot), bots = r.players.filter(p => p.bot);
     const botBox = bots.length ? `<details class="cd" style="margin:0 0 10px"><summary style="cursor:pointer"><b>🤖 Bot ${bots.length} ตัว</b> <span class="mut">(อ้างอิงไว้เทียบ ไม่ประเมิน ไม่ส่งให้ AI)</span></summary><div class="gr">${bots.map(p => `<div>${who(p)}${big(p)}</div>`).join('')}</div></details>` : '';
     const cards = hum.map(p => { const m = p.m, tr = p.bk.length ? `<div class="mut" style="font-size:11px;margin-top:4px">การขยับทุก 20 วิ (ช่วงหลังตกลง = ล้า / เลิกพยายาม)</div><div class="tr">${p.bk.map(b => `<i title="${b.mv}% · เก็บ ${b.pick} · ยิง ${b.shots}" style="height:${Math.max(4, b.mv)}%;background:${CI}"></i>`).join('')}</div>` : '';
@@ -412,14 +412,14 @@
         <div class="cdT"><div>${big(p)}</div><div><ul>${p.why.slice(0, 4).map(li).join('')}</ul>${more.length ? (forFile ? `<ul>${more.map(li).join('')}</ul>` : `<details><summary class="mut" style="cursor:pointer;font-size:11px">อีก ${more.length} ข้อ</summary><ul>${more.map(li).join('')}</ul></details>`) : ''}</div></div>
         ${moments(p, !!r.replay && !forFile)}<div class="cdC"><div>${lineSvg(p.ser)}</div><div>${cmpBlock(p)}</div></div>${tr}<details ${forFile ? 'open' : ''}><summary class="mut" style="cursor:pointer;font-size:12px">📋 ตัวเลขทั้งหมด</summary><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></details></div>`; }).join('');
     const lv = r.aiLive?.length ? `<details class="ai"><summary style="cursor:pointer"><b>🤖 AI สดระหว่างแมตช์</b> <span class="mut" style="font-size:12px">${r.aiLive.length} ครั้ง</span></summary>${r.aiLive.map(x => `<h4>เวลาในแมตช์ ${fmtEl(x.el)}</h4>${mdLite(x.text, !!r.replay && !forFile)}`).join('')}</details>` : '';
-    const ai = r.ai ? `<div class="ai cols"><b>🤖 ผลวิเคราะห์จาก AI</b> <span class="mut" style="font-size:12px">${esc(r.ai.model || '')} · ${esc(new Date(r.ai.at).toLocaleTimeString('th-TH'))}</span>${mdLite(r.ai.text, !!r.replay && !forFile)}</div>` : '';
+    const ai = r.ai ? `<div class="ai cols"><b>🤖 ผลวิเคราะห์จาก AI</b> <span class="mut" style="font-size:12px">${esc(r.ai.model || '')} · ${esc(new Date(r.ai.at).toLocaleTimeString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH')))}</span>${mdLite(r.ai.text, !!r.replay && !forFile)}</div>` : '';
     return head + (hum.length ? `<div class="gr4" style="grid-template-columns:repeat(${forFile ? 'auto-fill' : hum.length}, minmax(${forFile ? '300px' : '0'}, 1fr))">${cards}</div>` : '<p class="mut">ไม่มีคนจริงในแมตช์นี้ (Bot ไม่วิเคราะห์)</p>') + ai + lv + botBox +
       `<p class="mut" style="font-size:12px">เกณฑ์เป็นค่าประมาณของ simulator ไว้ช่วยโค้ชดู ไม่ใช่กติกา FTC · “วงยิง” และ “หยุดนิ่งก่อนยิง” เป็นแนวฝึกของทีม${forFile ? '' : ' · ผู้เล่นไม่เห็นรายงานนี้'}</p>`;
   }
   function paintDlg() {
     const r = rep(); if (!r) return;
     if (!dlg) { dlg = document.createElement('div'); dlg.className = 'anaD'; document.body.appendChild(dlg); dlg.addEventListener('toggle', fitDlg, true); }
-    const opts = reports.map((x, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>แมตช์ ${i + 1} · ${new Date(x.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} · ${+x.score?.red || 0}-${+x.score?.blue || 0}</option>`).join('');
+    const opts = reports.map((x, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>แมตช์ ${i + 1} · ${new Date(x.ts).toLocaleTimeString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { hour: '2-digit', minute: '2-digit' })} · ${+x.score?.red || 0}-${+x.score?.blue || 0}</option>`).join('');
     dlg.innerHTML = `<div class="bx" role="dialog" aria-label="ผลประเมินผู้เล่น"><h2>📊 ผลประเมินผู้เล่น</h2><div class="meta">เห็นเฉพาะผู้ชมพิเศษเครื่องนี้ · ผู้เล่นและ host ไม่ได้รับข้อมูลนี้</div>
       ${body(r)}
       <div class="ft"><button class="go" data-a="ai" ${aiBusy || !r.players.some(p => !p.bot) ? 'disabled' : ''}>${aiBusy ? '🤖 AI กำลังวิเคราะห์… (ไม่เกิน 1 นาที)' : r.ai ? '🤖 ให้ AI วิเคราะห์ใหม่' : '🤖 ให้ AI วิเคราะห์ละเอียด'}</button>

@@ -27,12 +27,21 @@
   document.documentElement.classList.add('bz-wait'); const show = () => document.documentElement.classList.remove('bz-wait'); setTimeout(show, 1500);
   document.write(`<script src="${base}i18n-en.js?v=${ver}"><\/script>`);
 
-  let RX = null, D = null; const memo = new Map();
+  /* แปลข้อความ: หาทุกคีย์ที่อยู่ในข้อความ แล้วเลือกชุดที่ไม่ทับกันและครอบคลุมตัวไทยได้มากที่สุด (ไม่ใช่เจออันแรกก็แทนเลย)
+     กันกรณีคีย์สั้นที่ขึ้นต้นด้วยตัวเลขหรือภาษาอังกฤษ (เช่น "2 ลูก") มาตัดคีย์ยาวที่เริ่มทีหลัง (เช่น "ลูกออกนอกสนาม") */
+  let RX = null, D = null, IDX = null; const memo = new Map();
+  const thN = k => { let n = 0; for (const ch of k) if (TH.test(ch)) n++; return n; };
   const tr = s => {
     if (!s || !TH.test(s) || !RX) return s;
     let r = memo.get(s); if (r != null) return r;
-    r = s.replace(RX, m => D[m]);
-    if (memo.size > 20000) memo.clear(); memo.set(s, r); return r;
+    const n = s.length, best = new Float64Array(n + 1), pick = new Array(n + 1).fill(null);
+    for (let i = n - 1; i >= 0; i--) {
+      best[i] = best[i + 1];
+      for (const list of [IDX.get(s.slice(i, i + 2)), IDX.get(s[i])]) if (list) for (const k of list) if (s.startsWith(k.k, i)) { const v = k.w + best[i + k.k.length]; if (v > best[i]) { best[i] = v; pick[i] = k.k; } }
+    }
+    let out = '', i = 0;
+    while (i < n) { const k = pick[i]; if (k && best[i] !== best[i + 1]) { out += D[k]; i += k.length; } else { out += s[i]; i++; } }
+    r = out; if (memo.size > 20000) memo.clear(); memo.set(s, r); return r;
   };
   api.t = tr;
   const ATTR = ['title', 'placeholder', 'aria-label', 'alt'];
@@ -51,7 +60,9 @@
   function start() {
     D = window.BZ_EN || {}; const keys = Object.keys(D).filter(k => k && TH.test(k)).sort((a, b) => b.length - a.length);
     if (!keys.length) { show(); return; }
-    RX = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+    /* ดัชนีคีย์ตามอักษร 2 ตัวแรก (คีย์ยาว 1 ตัวอักษรใช้ตัวแรกตัวเดียว) · น้ำหนัก = จำนวนตัวไทยที่ครอบคลุม ลบเล็กน้อยต่อชิ้น ให้ชอบคีย์ยาวชิ้นเดียวมากกว่าหลายชิ้น */
+    IDX = new Map(); for (const k of keys) { const p = k.length > 1 ? k.slice(0, 2) : k; let l = IDX.get(p); if (!l) IDX.set(p, l = []); l.push({ k, w: thN(k) * 1000 + k.length - 1 }); }
+    RX = true;
     node(document.documentElement); document.title = tr(document.title);
     new MutationObserver(ms => { for (const m of ms) { if (m.type === 'childList') m.addedNodes.forEach(node); else if (m.type === 'characterData') node(m.target); else if (m.type === 'attributes') attrs(m.target); } })
       .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: [...ATTR, 'value'] });

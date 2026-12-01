@@ -47,3 +47,5 @@ header.bz .pad { gap:5px } header.bz .pad i { width:8px; height:8px; flex-basis:
 .bzLang { display:inline-flex; border:1px solid #484c53; border-radius:8px; overflow:hidden; flex:none }
 .bzLang button { font:inherit; font-size:12px; font-weight:700; background:var(--bz-k3); color:#c2c6cc; border:0; padding:5px 9px; cursor:pointer; line-height:1.2 }
 .bzLang button.on { background:var(--bz-y); color:#111 } .bzLang button:not(.on):hover { color:#fff }
+/* English: ป้ายปุ่มยาวกว่าภาษาไทย ย่อแถบหัวให้อยู่บรรทัดเดียวบนจอกว้างปกติ */
+@media (max-width:1760px) { html.bz-en header.bz .hbtn, html.bz-en header.bz .pad { font-size:11.5px; padding:4px 6px } html.bz-en header.bz h1 { font-size:14px } html.bz-en header.bz { gap:5px !important } html.bz-en .bzLang button { padding:4px 7px; font-size:11px } }

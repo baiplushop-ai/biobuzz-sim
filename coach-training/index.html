@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=6.0" rel="stylesheet">
-<script src="../assets/i18n.js?v=6.0"></script>
+<link href="../assets/brand.css?v=6.0.1" rel="stylesheet">
+<script src="../assets/i18n.js?v=6.0.1"></script>
 <style>
 :root {
   --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0;
@@ -1167,7 +1167,7 @@ const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v, d = 0) => Number.isFinite(v) ? v : d;
 const cnt = v => Math.max(0, Math.floor(num(v)));
 const str = (v, n = 200) => typeof v === 'string' ? v.slice(0, n) : '';
-const fmtTs = ts => num(ts) > 0 ? new Date(ts).toLocaleString('th-TH', { dateStyle:'medium', timeStyle:'short' }) : '-';
+const fmtTs = ts => num(ts) > 0 ? new Date(ts).toLocaleString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { dateStyle:'medium', timeStyle:'short' }) : '-';
 // แถบแจ้งเตือนใต้ header (โหลด scenarios.js ไม่ได้ · บันทึกลงเครื่องไม่ได้ · เบราว์เซอร์บล็อกหน้าต่าง simulator)
 const BN = {};
 function banner(id, html, close = true) { BN[id] = { html, close }; drawBanners(); }
@@ -1286,7 +1286,7 @@ function syncText() {
   if (!SYNC.k) return '☁️ ยังไม่ซิงก์ (ผลอยู่ในเครื่องนี้อย่างเดียว · ตั้งรหัสทีมได้ที่ ตั้งค่า)';
   if (!ST.name) return '☁️ ใส่ชื่อผู้ฝึกที่ ตั้งค่า ก่อน จึงจะซิงก์ได้';
   if (SYNC.st === 'bad') return '☁️ ซิงก์ไม่ได้: ' + SYNC.why;
-  if (SYNC.st === 'ok') return '☁️ ซิงก์แล้ว ' + new Date(SYNC.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + (SYNC.dirty ? ' · มีความคืบหน้าใหม่รอส่ง' : '');
+  if (SYNC.st === 'ok') return '☁️ ซิงก์แล้ว ' + new Date(SYNC.at).toLocaleTimeString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { hour: '2-digit', minute: '2-digit' }) + (SYNC.dirty ? ' · มีความคืบหน้าใหม่รอส่ง' : '');
   return '☁️ กำลังซิงก์…';
 }
 function syncPaint() { const t = syncText(); for (const id of ['syncLine', 'syncSt']) { const el = $(id); if (el) { el.textContent = t; el.className = SYNC.st === 'bad' ? 'bad' : SYNC.st === 'ok' ? 'ok' : 'mut'; } } }
@@ -1536,7 +1536,7 @@ function renderCert() {
   if (!full && !ST.teacher) { R().cur = all[firstOpen(role)].id; return render(); }
   const ts = all.map(d => R().passed[d.id]).filter(Boolean), last = ts.length ? Math.max(...ts) : Date.now();
   $('main').innerHTML = `<div class="card cert">${ST.teacher ? '<p class="status bad" style="font-size:20px;margin:0 0 10px">โหมดครู – ไม่ใช่ผลจริง</p>' : ''}<div class="crumb">FIRST Tech Challenge Thailand ครั้งที่ 8 · BIOBUZZ</div><h2>ผ่านการฝึก ${esc(ROLES[role].name)}</h2>
-    <p style="font-size:22px;margin:8px 0">${esc(ST.name || 'ผู้ฝึก')}${ST.team ? ` <span class="mut" style="font-size:16px">· ${esc(ST.team)}</span>` : ''}</p><p>${full ? `ผ่านครบ ${all.length} หัวข้อ` : `ผ่าน ${n}/${all.length} หัวข้อ (ยังไม่ครบ)`} ${ROLES[role].levels.length} ระดับ · ${new Date(last).toLocaleDateString('th-TH', { dateStyle:'long' })}</p>
+    <p style="font-size:22px;margin:8px 0">${esc(ST.name || 'ผู้ฝึก')}${ST.team ? ` <span class="mut" style="font-size:16px">· ${esc(ST.team)}</span>` : ''}</p><p>${full ? `ผ่านครบ ${all.length} หัวข้อ` : `ผ่าน ${n}/${all.length} หัวข้อ (ยังไม่ครบ)`} ${ROLES[role].levels.length} ระดับ · ${new Date(last).toLocaleDateString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { dateStyle:'long' })}</p>
     <p class="crumb">ใบนี้เป็นการรับรองภายในทีม ไม่ใช่เอกสารของ FIRST</p>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sec" onclick="print()">พิมพ์</button><button class="btn sec" id="certReport">ส่งผลให้โค้ช</button><button class="btn" id="toHome">ฝึกบทบาทอื่น</button></div></div>`;
   $('toHome').onclick = () => go(null); $('certReport').onclick = openReport;
@@ -1710,7 +1710,7 @@ async function histLoad() {
   const items = Array.isArray(d.items) ? d.items : []; msg.className = 'ok'; msg.textContent = `${items.length} รายการ`;
   $('hList').innerHTML = items.length ? items.map(it => { const sc = it.score || {}, hum = (it.players || []).filter(p => !p.bot);
     return `<div style="border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--surface2)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-      <b>${esc(new Date(+it.ts || 0).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }))}</b><span class="mut" style="font-size:13px">${esc(H_KIND[it.kind] || '')}${it.end === 'lost' ? ' · ไม่ครบแมตช์' : ''}</span>
+      <b>${esc(new Date(+it.ts || 0).toLocaleString((window.BZLang?.lang === 'en' ? 'en-GB' : 'th-TH'), { dateStyle: 'medium', timeStyle: 'short' }))}</b><span class="mut" style="font-size:13px">${esc(H_KIND[it.kind] || '')}${it.end === 'lost' ? ' · ไม่ครบแมตช์' : ''}</span>
       <span style="font-weight:800"><span style="color:var(--red)">${+sc.red || 0}</span> – <span style="color:var(--blue)">${+sc.blue || 0}</span></span><span>${it.replay ? '🎬' : ''}${it.ai ? ' 🤖' : ''}</span><span style="flex:1"></span>
       <button class="btn" type="button" data-hopen="${esc(it.id)}" style="padding:4px 12px">เปิด</button><button class="btn sec" type="button" data-hdel="${esc(it.id)}" style="padding:4px 10px">ลบ</button></div>
       <div style="font-size:13px;margin-top:3px">${hum.map(p => `${H_V[p.v] || ''} <b>${esc(p.id)}</b> ${esc(p.name)} <span class="mut">ตั้งใจ ${p.intent ?? '—'} · ฝีมือ ${p.skill ?? '—'}</span>`).join(' · ') || '<span class="mut">ไม่มีคนจริง</span>'}</div></div>`; }).join('') : '<p class="mut">ยังไม่มีรายการ · ระบบจะบันทึกให้เองเมื่อผู้ชมพิเศษดูแมตช์จนจบ</p>';
