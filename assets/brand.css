@@ -41,3 +41,5 @@ header.bz #progTxt { color:#c2c6cc }
 header.bz h1 { font-size:16px }
 header.bz { gap:8px !important } header.bz .hbtn, header.bz .pad { padding:5px 8px }
 @media (max-width:1520px) { header.bz .hbtn, header.bz .pad { font-size:12px; padding:4px 7px } header.bz h1 { font-size:15px } }
+header.bz .pad { gap:5px } header.bz .pad i { width:8px; height:8px; flex-basis:8px }
+@media (max-width:1520px) { header.bz .pad { padding:4px 6px; font-size:11.5px } header.bz { gap:6px !important } }

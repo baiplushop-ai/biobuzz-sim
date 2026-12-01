@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.8" rel="stylesheet">
+<link href="../assets/brand.css?v=5.9" rel="stylesheet">
 <style>
 :root { --bg:#151618; --surface:#202226; --surface2:#2a2d32; --fg:#efefeb; --mut:#a3a7ad; --line:#373a40; --acc:#ffc20e; --ok:#3ec97a; --bad:#ff7b6b; --blue:#5b93e8; --pad:#2a3140; --on:#f5c518; }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f4ee; --surface:#fff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0; --acc:#d9a400; --ok:#1f9d55; --bad:#c9382f; --blue:#2f6fd0; --pad:#d9dde5; --on:#d9a400; } }
@@ -56,16 +56,16 @@ table { width:100%; border-collapse:collapse; font-size:14px } td, th { padding:
 </head>
 <body>
 <div class="bz-bar"><div class="row" style="justify-content:space-between;max-width:1100px;margin:0 auto">
-    <div><h1>ทดสอบจอย <span>Joy 1 / Joy 2</span> <small class="mut" style="font-size:12px;font-weight:400" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.8</small></h1><div class="mut">ตรวจว่าจอยแต่ละตัวต่อกับเบราว์เซอร์ได้ ปุ่มครบ แกนไม่ drift และ 2 จอยทำงานแยกกันอิสระ ก่อนใช้ซ้อมใน simulator</div></div>
+    <div><h1>ทดสอบจอย <span>Joy 1–4</span> <small class="mut" style="font-size:12px;font-weight:400" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.9</small></h1><div class="mut">ตรวจว่าจอยแต่ละตัวต่อกับเบราว์เซอร์ได้ ปุ่มครบ แกนไม่ drift และ 2 จอยทำงานแยกกันอิสระ ก่อนใช้ซ้อมใน simulator</div></div>
     <div class="row"><a class="btn sec" href="../coach-training/index.html" id="backAcademy">← หน้าบทเรียน</a><a class="btn sec" href="index.html" id="backSim">เมนู simulator</a></div>
   </div></div>
 <div class="wrap">
   <div class="warn small" id="errLine" hidden role="alert"></div>
 
   <div class="card" style="margin-top:14px">
-    <h3>Joy 1 และ Joy 2 (คุมหุ่นตัวเดียวกัน)</h3>
+    <h3>Joy 1–4 (คอม 1 เครื่อง: สูงสุด 4 จอย คุมหุ่น 2 ตัว)</h3>
     <div class="mut small">กดปุ่มหรือโยกแกนบนจอยตัวไหน กรอบของจอยตัวนั้นต้องเป็นสีเขียว<b>กรอบเดียว</b> ถ้าเขียวทั้ง 2 กรอบ แปลว่าเครื่องเห็นจอยตัวเดียวเป็น 2 ตัว (เช่นมีโปรแกรม DS4Windows / Steam เปิดอยู่)
-      · ตั้งเอง: กด Options ค้าง + ✕ (Logitech: Start ค้าง + A) = Joy 1 · Options ค้าง + ○ (Start ค้าง + B) = Joy 2</div>
+      · ตั้งเอง: กด Options ค้าง + ✕ / ○ / □ / △ (Logitech: Start ค้าง + A / B / X / Y) = Joy 1 / 2 / 3 / 4 · เลือกว่าจอยไหนคุมหุ่นตัวไหนได้ใน simulator (แผงขวา · ตั้งค่าและทดสอบจอย)</div>
     <div class="duo" id="duo"></div>
     <div class="row" style="margin-top:10px"><button class="btn" id="indepBtn">เริ่มทดสอบ 2 จอยแยกอิสระ</button><button class="btn sec" id="swapBtn">สลับ Joy 1 ↔ 2</button><span id="indepTxt" class="mut small"></span></div>
     <ul class="steps small" id="indepRes" style="margin-top:6px"></ul>
@@ -231,19 +231,20 @@ const padButtons = g => {
 };
 // แกนซ้าย / ขวา [lx, ly, rx, ry] · ทนต่อจอยที่มีแกนไม่ครบ 4 หรือค่าเป็น undefined / NaN · จอย HID ดิบ (มี hat ที่แกน 9) แกนขวาอยู่ที่แกน 2 กับ 5
 const padAxes = g => { const a = g.axes || [], raw = g.mapping !== 'standard' && a.length >= 10; return [num(a[0]), num(a[1]), num(a[2]), num(a[raw ? 5 : 3])]; };
-// ---- Joy 1 / Joy 2: dca-pad-role = { p1, p2, id1, id2 } ใช้ร่วมกับ simulator · ค่าเก่าที่ไม่มี id1 / id2 ยังอ่านได้ ----
-const loadRole = () => { const r = lsGet('dca-pad-role'), o = r && typeof r === 'object' ? r : {}, n = v => Number.isInteger(v) && v >= 0 ? v : null, s = v => typeof v === 'string' && v ? v : null; return { p1: n(o.p1), p2: n(o.p2), id1: s(o.id1), id2: s(o.id2) }; };
-const saveRole = r => lsSet('dca-pad-role', { p1: r.p1 ?? null, p2: r.p2 ?? null, id1: r.id1 ?? null, id2: r.id2 ?? null });
+// ---- Joy 1-4: dca-pad-role = { p1-p4, id1-id4 } ใช้ร่วมกับ simulator · ค่าเก่าที่มีแค่ p1 / p2 ยังอ่านได้ ----
+const JN = [1, 2, 3, 4];
+const loadRole = () => { const r = lsGet('dca-pad-role'), o = r && typeof r === 'object' ? r : {}, n = v => Number.isInteger(v) && v >= 0 ? v : null, s = v => typeof v === 'string' && v ? v : null; const out = {}; for (const k of JN) { out['p' + k] = n(o['p' + k]); out['id' + k] = s(o['id' + k]); } return out; };
+const saveRole = r => { const o = {}; for (const k of JN) { o['p' + k] = r['p' + k] ?? null; o['id' + k] = r['id' + k] ?? null; } lsSet('dca-pad-role', o); };
 // ใช้ค่าที่ตั้งไว้ ถ้าไม่มี ตัวที่ต่อก่อน = Joy 1 · จอยหลุดไม่ลบ role ทิ้ง จอยตัวเดิม (id เดิม) ต่อกลับมาคนละช่องก็ได้ role เดิมคืน
 function joysOf(pads) {
-  const r = loadRole(), out = [null, null], used = new Set(); let fix = false;
-  [1, 2].forEach(n => { const g = pads.find(x => x.index === r['p' + n] && !used.has(x) && (r['id' + n] == null || r['id' + n] === x.id)); if (!g) return; out[n - 1] = g; used.add(g); if (r['id' + n] == null && g.id) { r['id' + n] = g.id; fix = true; } });
-  [1, 2].forEach(n => { if (out[n - 1] || r['id' + n] == null) return; const g = pads.find(x => x.id === r['id' + n] && !used.has(x)); if (!g) return; out[n - 1] = g; used.add(g); r['p' + n] = g.index; fix = true; });
-  if (fix) { [1, 2].forEach(n => { const o = 3 - n; if (out[n - 1] && !out[o - 1] && r['p' + o] === out[n - 1].index) r['p' + o] = null; }); saveRole(r); }
-  const rest = pads.filter(g => !used.has(g)); if (!out[0]) out[0] = rest.shift() || null; if (!out[1]) out[1] = rest.shift() || null;
+  const r = loadRole(), out = [null, null, null, null], used = new Set(); let fix = false;
+  JN.forEach(n => { const g = pads.find(x => x.index === r['p' + n] && !used.has(x) && (r['id' + n] == null || r['id' + n] === x.id)); if (!g) return; out[n - 1] = g; used.add(g); if (r['id' + n] == null && g.id) { r['id' + n] = g.id; fix = true; } });
+  JN.forEach(n => { if (out[n - 1] || r['id' + n] == null) return; const g = pads.find(x => x.id === r['id' + n] && !used.has(x)); if (!g) return; out[n - 1] = g; used.add(g); r['p' + n] = g.index; fix = true; });
+  if (fix) { JN.forEach(n => { JN.forEach(o => { if (o !== n && out[n - 1] && !out[o - 1] && r['p' + o] === out[n - 1].index) r['p' + o] = null; }); }); saveRole(r); }
+  const rest = pads.filter(g => !used.has(g)); for (let i = 0; i < 4; i++) if (!out[i]) out[i] = rest.shift() || null;
   return out;
 }
-function setRole(n, g) { const r = loadRole(), o = 3 - n; if (r['p' + o] === g.index && (r['id' + o] == null || r['id' + o] === g.id)) { r['p' + o] = null; r['id' + o] = null; } r['p' + n] = g.index; r['id' + n] = g.id || null; saveRole(r); pickKey = ''; }
+function setRole(n, g) { const r = loadRole(); for (const o of JN) if (o !== n && r['p' + o] === g.index && (r['id' + o] == null || r['id' + o] === g.id)) { r['p' + o] = null; r['id' + o] = null; } r['p' + n] = g.index; r['id' + n] = g.id || null; saveRole(r); pickKey = ''; }
 // ---- ผลทดสอบ: dca-pad-tests เก็บตาม id ของจอย (จอยรุ่นเดียวกัน 2 ตัว ตัวที่ 2 ใช้ id + '#2') และเขียน key แบบเก่า index|id ให้หน้าอื่นด้วย ----
 const padKey = (g, pads) => { const n = pads.filter(x => x.id === g.id).sort((a, b) => a.index - b.index).indexOf(g); return n > 0 ? g.id + '#' + (n + 1) : g.id; };
 const testsMap = () => { const m = lsGet('dca-pad-tests'); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; };
@@ -274,8 +275,8 @@ function kindTabs() {
 const USE = { 0:'intake', 1:'คายลูก', 2:'โหมดช้า', 4:'ยิง NECTAR', 5:'ยิง POLLEN', 6:'วาง POLLEN', 7:'วาง NECTAR', 8:'กล้อง', 9:'เริ่ม/หยุด' };
 const ORDER = [5, 4, 7, 6, 0, 1, 2, 3, 8, 9, 12, 13, 14, 15, 10, 11, 16, 17];
 const OPTIONAL = new Set([16, 17]);
-// ?pad= รับเฉพาะ 1 หรือ 2 (ค่าอื่นปัดเข้าช่วง ค่าที่อ่านไม่ได้ = 1)
-const padParam = (() => { let n = NaN; try { n = parseInt(new URLSearchParams(location.search).get('pad'), 10); } catch {} return Number.isFinite(n) ? Math.min(2, Math.max(1, n)) : 1; })();
+// ?pad= รับ 1-4 (ค่าอื่นปัดเข้าช่วง ค่าที่อ่านไม่ได้ = 1)
+const padParam = (() => { let n = NaN; try { n = parseInt(new URLSearchParams(location.search).get('pad'), 10); } catch {} return Number.isFinite(n) ? Math.min(4, Math.max(1, n)) : 1; })();
 // skipMem: ปุ่มที่ผู้ใช้กดข้าม จำแยกตามจอย (id) · เริ่มทดสอบใหม่ไม่ล้าง ล้างเฉพาะตอนกด "เริ่มใหม่ทั้งหมด"
 const skipMem = {};
 let seq = 0, done = {}, skipped = skipMem[''] = {}, prev = [], lsDir = new Set(), rsDir = new Set(), trMax = [0, 0], drift = null, padId = null, mapping = null, everSeen = false, pick = padParam - 1, pickKey = '', padIdx = null, testKey = null;
@@ -347,12 +348,14 @@ function check() {
   }
 }
 const duoPrev = {}; let indep = null, duoBuilt = false;
+/* หน้าที่ตั้งต้นในโหมดแยกขับ / ยิง ของ simulator (คอม 1 เครื่อง: 4 จอย คุม 2 หุ่น) */
+const JOY_USE = ['ขับ หุ่นที่ 1', 'ยิง หุ่นที่ 1', 'ขับ หุ่นที่ 2', 'ยิง หุ่นที่ 2'];
 const KIND_TH = { ps: 'DualShock 4', xb: 'Logitech / Xbox' };
 const setHtml = (el, h) => { if (el && el._h !== h) { el._h = h; el.innerHTML = h; } };
-const setPick = i => { pick = i === 1 ? 1 : 0; prev = []; testKey = null; skipped = skipMem[''] = {}; restart(false); pickKey = ''; };
+const setPick = i => { pick = [0, 1, 2, 3].includes(i) ? i : 0; prev = []; testKey = null; skipped = skipMem[''] = {}; restart(false); pickKey = ''; };
 function duoBuild() {
-  $('duo').innerHTML = [1, 2].map(n => `<div class="joy" id="joy${n}">
-    <div class="row" style="justify-content:space-between"><b>Joy ${n} · ${n === 1 ? 'คนขับ' : 'คนยิง'}</b><span class="tag bad" id="j${n}st">ยังไม่เชื่อม</span></div>
+  $('duo').innerHTML = JN.map(n => `<div class="joy" id="joy${n}">
+    <div class="row" style="justify-content:space-between"><b>Joy ${n} · ${JOY_USE[n - 1]}</b><span class="tag bad" id="j${n}st">ยังไม่เชื่อม</span></div>
     <div class="mut small" id="j${n}name">ต่อจอยแล้วกดปุ่มใดก็ได้ 1 ครั้ง</div>
     <div class="row" style="margin-top:6px"><svg viewBox="0 0 120 50" width="120" height="50" aria-label="แกน Joy ${n}"><circle class="ring" cx="25" cy="25" r="20"/><circle class="knob" id="j${n}l" cx="25" cy="25" r="6"/><circle class="ring" cx="95" cy="25" r="20"/><circle class="knob" id="j${n}r" cx="95" cy="25" r="6"/></svg>
       <div class="small">กดอยู่: <b id="j${n}btn">—</b></div></div>
@@ -365,11 +368,11 @@ const activeOf = g => padButtons(g).some(x => x > 0.5) || padAxes(g).some(a => M
 function duo(pads) {
   if (!duoBuilt) duoBuild();
   // ตั้ง Joy ด้วย Options/Start ค้าง + ✕/A หรือ ○/B
-  for (const g of pads) { const v = padButtons(g), pv = duoPrev[g.index] || []; if (v[9] > 0.5) for (const [bi, slot] of [[0, 1], [1, 2]]) if (v[bi] > 0.5 && !(pv[bi] > 0.5)) setRole(slot, g); duoPrev[g.index] = v; }
+  for (const g of pads) { const v = padButtons(g), pv = duoPrev[g.index] || []; if (v[9] > 0.5) for (const [bi, slot] of [[0, 1], [1, 2], [2, 3], [3, 4]]) if (v[bi] > 0.5 && !(pv[bi] > 0.5)) setRole(slot, g); duoPrev[g.index] = v; }
   const joys = joysOf(pads);
-  [1, 2].forEach(n => {
+  JN.forEach(n => {
     const g = joys[n - 1], st = $('j' + n + 'st'), card = $('joy' + n);
-    if (!g) { st.textContent = 'ยังไม่เชื่อม'; st.className = 'tag bad'; $('j' + n + 'name').textContent = n === 2 ? 'ต่อจอยตัวที่ 2 แล้วกดปุ่มใดก็ได้ 1 ครั้ง' : 'ต่อจอยแล้วกดปุ่มใดก็ได้ 1 ครั้ง'; $('j' + n + 'btn').textContent = '—'; setHtml($('j' + n + 'test'), ''); card.classList.remove('act'); return; }
+    if (!g) { st.textContent = 'ยังไม่เชื่อม'; st.className = 'tag ' + (n > 2 ? 'mut' : 'bad'); $('j' + n + 'name').textContent = n > 1 ? `ต่อจอยตัวที่ ${n} แล้วกดปุ่มใดก็ได้ 1 ครั้ง` : 'ต่อจอยแล้วกดปุ่มใดก็ได้ 1 ครั้ง'; $('j' + n + 'btn').textContent = '—'; setHtml($('j' + n + 'test'), ''); card.classList.remove('act'); return; }
     const k = padKind(g.id), v = padButtons(g), nm = k === 'xb' ? NAMES_XB : NAMES_PS, a = padAxes(g);
     st.textContent = 'เชื่อมแล้ว'; st.className = 'tag ok';
     $('j' + n + 'name').textContent = `${KIND_TH[k] || 'จอยทั่วไป'} · ${String(g.id || 'ไม่ทราบชื่อ').replace(/\s*\(.*$/, '').slice(0, 34)} · ช่อง ${g.index}${g.mapping === 'standard' ? '' : ' · ⚠ mapping ไม่ standard'}`;
@@ -401,7 +404,7 @@ function duo(pads) {
   return joys;
 }
 $('indepBtn').onclick = () => { const j = joysOf(getPads()); if (!j[0] || !j[1]) { $('indepTxt').textContent = 'ต้องต่อจอยให้ครบ 2 ตัวก่อน'; return; } indep = { step: 1, t0: performance.now(), self: false, other: false, res: [] }; $('indepRes').innerHTML = ''; };
-$('swapBtn').onclick = () => { const j = joysOf(getPads()); if (!j[0] || !j[1]) { $('indepTxt').textContent = 'ต้องต่อจอยให้ครบ 2 ตัวก่อนถึงจะสลับได้'; return; } saveRole({ p1: j[1].index, p2: j[0].index, id1: j[1].id || null, id2: j[0].id || null }); pickKey = ''; $('indepTxt').textContent = 'สลับ Joy 1 ↔ 2 แล้ว (simulator ใช้ค่าเดียวกัน)'; };
+$('swapBtn').onclick = () => { const j = joysOf(getPads()); if (!j[0] || !j[1]) { $('indepTxt').textContent = 'ต้องต่อจอยให้ครบ 2 ตัวก่อนถึงจะสลับได้'; return; } saveRole({ ...loadRole(), p1: j[1].index, p2: j[0].index, id1: j[1].id || null, id2: j[0].id || null }); pickKey = ''; $('indepTxt').textContent = 'สลับ Joy 1 ↔ 2 แล้ว (simulator ใช้ค่าเดียวกัน)'; };
 const MAP_WARN = {
   logi: '<b class="bad">⚠ mapping ไม่ใช่ standard</b> · จอย Logitech ตัวนี้น่าจะอยู่โหมด D (DirectInput) · <b>วิธีแก้:</b> เลื่อนสวิตช์ด้านหลังจอยไปที่ <b>X</b> แล้วถอดสาย USB เสียบใหม่ และกดปุ่มบนจอย 1 ครั้ง · ถ้าจำเป็นต้องใช้โหมด D หน้านี้เรียงปุ่ม A / B / X และอ่าน D-pad จากแกน (hat) ให้เอง',
   ps: '<b class="bad">⚠ mapping ไม่ใช่ standard</b> · ปุ่มและแกนอาจสลับตำแหน่ง · <b>วิธีแก้:</b> เปิดหน้านี้ใน <b>Chrome หรือ Edge</b> แล้วถอดจอยต่อใหม่ (ถอดสาย USB เสียบใหม่ หรือปิด-เปิด Bluetooth) และกดปุ่มบนจอย 1 ครั้ง',
@@ -411,7 +414,7 @@ function frame() {
   const pads = getPads(), joys = duo(pads);
   const key = joys.map(g => { if (!g) return '-'; const r = testOf(g, pads); return g.index + ':' + g.id + (r ? 'y' + (r.skipped?.length || 0) : 'n'); }).join() + '|' + pick;
   if (key !== pickKey) { pickKey = key; syncLegacy(pads);
-    $('padPick').innerHTML = [0, 1].map(i => { const r = joys[i] && testOf(joys[i], pads); return `<button class="btn ${i === pick ? '' : 'sec'}" data-pick="${i}">ทดสอบ Joy ${i + 1} ${i === 0 ? '(คนขับ)' : '(คนยิง)'}${r ? ' ✓' + skipTxt(r) : joys[i] ? '' : ' · ยังไม่เชื่อม'}</button>`; }).join('') + '<span class="mut small">ทดสอบให้ผ่านทีละตัว · ✓ = ผ่านแล้ว</span>';
+    $('padPick').innerHTML = [0, 1, 2, 3].map(i => { const r = joys[i] && testOf(joys[i], pads); return `<button class="btn ${i === pick ? '' : 'sec'}" data-pick="${i}">ทดสอบ Joy ${i + 1}${r ? ' ✓' + skipTxt(r) : joys[i] ? '' : ' · ยังไม่เชื่อม'}</button>`; }).join('') + '<span class="mut small">ทดสอบให้ผ่านทีละตัว · ✓ = ผ่านแล้ว</span>';
     $('padPick').querySelectorAll('[data-pick]').forEach(b => b.onclick = () => setPick(+b.dataset.pick)); }
   const p = joys[pick]; $('slotName').textContent = `· Joy ${pick + 1}`;
   if (p) {

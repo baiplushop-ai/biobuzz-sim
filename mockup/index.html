@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.8" rel="stylesheet">
+<link href="../assets/brand.css?v=5.9" rel="stylesheet">
 <style>
   :root { --bg:#141518; --panel:rgba(24,25,28,.9); --fg:#efefeb; --mut:#a3a7ad; --yel:#ffc20e; --red:#e4453c; --blu:#3a7bd5; --grn:#3ec97a; --line:rgba(255,255,255,.12); }
   * { box-sizing:border-box }
@@ -160,9 +160,11 @@ body:has(#rpBar) #bottom, body:has(#rpBar) #msg { display:none }
       <div class="mut">ปุ่มโค้ช: B ประกาศเวลา · P ทาย TIP · Y ยืนยัน · V สั่งทีม · H Human Player ปล่อย NECTAR</div>
       <div id="driveHelp"></div>
       <div class="mut">Logitech F310 / F710 / Xbox: A = ✕ · B = ○ · X = □ · Y = △ · LB / RB = L1 / R1 · LT / RT = L2 / R2 · Back = Share · Start = Options</div>
-      <div style="margin-top:6px"><b>จอย 2 ตัว (คุมหุ่นตัวเดียวกัน)</b> <select id="padMode" style="font:inherit"><option value="split">แยกกัน: Joy 1 ขับ · Joy 2 ยิง</option><option value="both">ทั้ง 2 จอยทำได้ทุกปุ่ม</option></select></div>
-      <div class="mut">แบ่งหน้าที่: Joy 1 ใช้ L / R / □ ขับ · Joy 2 (คนยิง) ใช้ R1 L1 R2 L2 ✕ ○ ยิง วาง intake คาย · Share / Options ใช้ได้ทั้งคู่</div>
-      <div class="mut">สลับจอย: กด Options ค้าง + ✕ = ตั้งเป็น Joy 1 · Options ค้าง + ○ = Joy 2 (เหมือน Start+A / Start+B ใน Driver Station)</div>
+      <div style="margin-top:6px"><b>การใช้จอย (สูงสุด 4 จอย · 2 หุ่น)</b> <select id="padMode" style="font:inherit;max-width:100%"></select></div>
+      <div style="margin-top:4px">หุ่นที่ 2 <select id="padMate" data-padmate style="font:inherit;max-width:100%"></select></div>
+      <div class="mut" data-padnote></div>
+      <div class="mut">แบ่งหน้าที่: คนขับใช้ L / R / □ · คนยิงใช้ R1 L1 R2 L2 ✕ ○ ยิง วาง intake คาย · Share / Options ใช้ได้ทุกจอย</div>
+      <div class="mut">ตั้งจอยเอง: กด Options ค้าง + ✕ / ○ / □ / △ = Joy 1 / 2 / 3 / 4 (เหมือน Start + A / B / X / Y ใน Driver Station)</div>
       <div style="margin-top:6px"><label><input type="checkbox" id="optRumble" checked> จอยสั่นเมื่อโดนชน · ผิดกติกา · เหตุผิดปกติ</label><label><input type="checkbox" id="optSound" checked> เสียงสัญญาณ เริ่ม · จบ AUTO · TELEOP · หมดเวลา</label><button class="sec" id="rumTest" type="button">ทดสอบสั่น</button></div>
       <div id="padTxt" class="mut" style="margin-top:4px">ไม่พบจอย · เล่นด้วยคีย์บอร์ดได้เลย (ต่อจอยแล้วกดปุ่มใดก็ได้เพื่อใช้จอย)</div><div><a href="gamepad-test.html" target="_blank" style="color:var(--yel)">เปิดหน้าทดสอบจอย ↗</a></div>
     </details>
@@ -198,9 +200,9 @@ function loadFail() {
 }
 setTimeout(loadFail, 12000);
 </script>
-<script src="scenarios.js?v=5.8"></script>
-<script src="live-rooms.js?v=5.8"></script>
-<script src="analyst.js?v=5.8"></script>
+<script src="scenarios.js?v=5.9"></script>
+<script src="live-rooms.js?v=5.9"></script>
+<script src="analyst.js?v=5.9"></script>
 <script type="importmap">{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" } }</script>
 <script type="module" onerror="loadFail()">
 import * as THREE from 'three';
@@ -233,9 +235,15 @@ const DEFAULT_AUTO = { R1: [{ goto: 'spot' }, { shoot: 4 }], R2: [{ wait: 1 }, {
 const STOP = { vx: 0, vz: 0, w: 0 };
 // ค่าการขับของหุ่นเรา (ตั้งใน Free Control ให้ตรงกับหุ่นจริง และใช้กับทุกสถานการณ์)
 const DEFAULT_DRIVE = { vmax: 1.6, acc: 4.5, wmax: 3.2, strafe: 0.8, curve: 'square', dead: 0.1,
-  elev: 67, vmode: 'auto', vmin: 4.9, vmax2: 5.6, vfix: 5.2, lh: 0.36, gateMin: 0.9, gateMax: 1.6, intakeTime: 0.5, padMode: 'split', driveMode: 'field', dead1: 0.1, dead2: 0.1, invY1: false, invY2: false, rumble: true, sound: true }; // ปืน: มุมยิง (องศา), โหมดความเร็ว, ช่วงความเร็วลูก (m/s), ความสูงจุดปล่อย (ม.)
+  elev: 67, vmode: 'auto', vmin: 4.9, vmax2: 5.6, vfix: 5.2, lh: 0.36, gateMin: 0.9, gateMax: 1.6, intakeTime: 0.5, padMode: 'split', driveMode: 'field', dead1: 0.1, dead2: 0.1, dead3: 0.1, dead4: 0.1, invY1: false, invY2: false, invY3: false, invY4: false,
+  padMate: 'R2', padMap: [{ rb: 'R1', role: 'drive' }, { rb: 'R1', role: 'mech' }, { rb: 'mate', role: 'drive' }, { rb: 'mate', role: 'mech' }], rumble: true, sound: true }; // ปืน: มุมยิง (องศา), โหมดความเร็ว, ช่วงความเร็วลูก (m/s), ความสูงจุดปล่อย (ม.)
 let DRV = { ...DEFAULT_DRIVE }; try { Object.assign(DRV, JSON.parse(localStorage.getItem('dca-drive-cfg') || '{}')); } catch {}
-if (DRV.dead1 == null) DRV.dead1 = DRV.dead; if (DRV.dead2 == null) DRV.dead2 = DRV.dead;
+for (const n of [1, 2, 3, 4]) if (DRV['dead' + n] == null) DRV['dead' + n] = DRV.dead;
+if (!['split', 'both', 'each', 'custom'].includes(DRV.padMode)) DRV.padMode = 'split';
+/* เครื่องเดียวคุมได้สูงสุด 2 หุ่น: หุ่นที่ 1 = R1 · หุ่นที่ 2 = padMate (R2 พันธมิตรฝั่งแดง หรือ B1 / B2 คู่แข่งฝั่งน้ำเงิน)
+   ผังจอยกำหนดเอง: 4 ช่อง หุ่น R1 / mate (หุ่นที่ 2) / off · หน้าที่ all / drive / mech · ค่าที่เพี้ยนกลับเป็นค่าเริ่มต้นของช่องนั้น */
+if (!['R2', 'B1', 'B2'].includes(DRV.padMate)) DRV.padMate = 'R2';
+DRV.padMap = [0, 1, 2, 3].map(i => { const m = Array.isArray(DRV.padMap) ? DRV.padMap[i] : null, d = DEFAULT_DRIVE.padMap[i]; return m && ['R1', 'mate', 'off'].includes(m.rb) && ['all', 'drive', 'mech'].includes(m.role) ? { rb: m.rb, role: m.role } : { ...d }; });
 const saveDrv = () => { try { localStorage.setItem('dca-drive-cfg', JSON.stringify(DRV)); } catch {} };
 // Field-centric: ดันขึ้น = ออกจากฝั่งเรา (ตามทิศสนาม) · กล้องตามหลังหุ่นใช้ robot-centric เสมอ
 const chaseCam = () => (S.opt.lockCam ?? S.cam) === 0;
@@ -1027,7 +1035,13 @@ F.flowers.forEach(f => {
   const tw = Math.abs(f.x) > Math.abs(f.z) ? [Math.sign(f.x), 0] : [0, Math.sign(f.z)]; const bs = box(0.17, 0.032, 0.02, M.pipe, f.x + tw[0] * 0.075, F.flowerTop + 0.016, f.z + tw[1] * 0.075); bs.rotation.y = tw[0] ? Math.PI / 2 : 0;
 });
 const ballMeshes = S.balls.map(b => { const m = new THREE.Mesh(new THREE.SphereGeometry(rad(b), 20, 14), b.kind === 'pollen' ? M.yellow : (b.color === 'red' ? M.red : M.blue)); m.castShadow = true; scene.add(m); return m; });
-function makeLabel(text, color) { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 256, 96); x.font = 'bold 60px Sarabun, sans-serif'; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 48); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(0.4, 0.15, 1); return s; }
+/* ป้ายเหนือหุ่น: R1 J1+2 · B1 J3 (เมื่อมีจอยในเครื่องนี้คุมหุ่นมากกว่า 1 ตัว) */
+function relabel(plan) {
+  const multi = new Set(plan.map(a => a.rb)).size > 1;
+  S.robots.forEach((r, i) => { const g = robotMeshes[i]?.userData; if (!g) return; const js = plan.filter(a => a.rb === r.id).map(a => a.n), t = multi && js.length ? `${r.id} J${js.join('+')}` : r.id;
+    if (g.lt === t) return; g.lt = t; const old = g.label, nl = makeLabel(t, r.alliance === 'red' ? '#e4453c' : '#3a7bd5', t.length > 4); nl.position.copy(old.position); nl.visible = old.visible; old.parent.add(nl); old.parent.remove(old); old.material.map.dispose(); old.material.dispose(); g.label = nl; });
+}
+function makeLabel(text, color, wide = false) { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 256, 96); x.font = `bold ${wide ? 50 : 60}px Sarabun, sans-serif`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 48, 244); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(0.4, 0.15, 1); return s; }
 // ปืนยิง: ปลายปืนอยู่ตรงจุดปล่อยลูกจริง (ความสูง lh, หน้าศูนย์กลางหุ่น 5 ซม. เหมือน shotStart / launch) และเงยขึ้นไปทางด้านหน้าหุ่น (ฝั่ง intake) ตามมุมยิง
 const BARREL = 0.16;
 function aimBarrel(sh, elevDeg, lh) { const el = elevDeg * Math.PI / 180; sh.rotation.set(-(Math.PI / 2 - el), 0, 0); sh.position.set(0, lh - Math.sin(el) * BARREL / 2, -0.05 + Math.cos(el) * BARREL / 2); }
@@ -1102,7 +1116,7 @@ const RUM = {
   disrupt: [[0.8, 110], [0, 70], [0.4, 260]], phase: [[0.5, 250]], end: [[0.9, 600]], net: [[0.3, 80], [0, 120], [0.3, 80]],
 };
 let rumT = [], rumPri = 0, rumEnd = 0;
-function padPulse(mag, ms, pads = [padNow.p1, padNow.p2]) {
+function padPulse(mag, ms, pads = padNow.mine) {
   const m = clamp(mag, 0, 1), all = navigator.getGamepads?.() || [];
   for (const p of pads) {
     if (!p) continue; const gp = all[p.index], va = gp?.vibrationActuator;
@@ -1195,14 +1209,18 @@ addEventListener('keyup', e => keys.delete(e.code));
 // เปลี่ยนค่าในรายการเลือก / แถบเลื่อน / ช่องติ๊ก หรือกดปุ่มบนจอแล้ว: ปล่อย focus คืน ไม่งั้นคีย์บอร์ดขับหุ่นไม่ได้ และ Space / Enter จะไปกดปุ่มเดิมซ้ำ
 document.addEventListener('change', e => { if (e.target.matches?.('select,input[type=range],input[type=checkbox],input[type=radio]')) e.target.blur(); }, true);
 document.addEventListener('click', e => { const b = e.target.closest?.('button,summary'); if (b && !$('overlay').contains(b)) b.blur(); const h = e.target.closest?.('button[data-href]'); if (h) { if (h.dataset.blank) window.open(h.dataset.href, '_blank', 'noopener'); else location.href = h.dataset.href; } });
-// จอย 2 ตัวคุมหุ่นตัวเดียวกัน (แบบ gamepad1 / gamepad2 ของ FTC)
-// split: Joy 1 ขับ (L/R/□) · Joy 2 คนยิง (ยิง วาง intake คาย) · both: ทั้ง 2 จอยทำได้ทุกอย่าง
-// กำหนดจอยเอง: กด Options ค้าง + ✕ = Joy 1, Options ค้าง + ○ = Joy 2 (เหมือน Start+A / Start+B ใน Driver Station)
-// dca-pad-role = { p1, p2, id1, id2 } ใช้ร่วมกับหน้าทดสอบจอย · จำทั้งลำดับช่องและรุ่นจอย ถอดเสียบใหม่แล้วช่องเปลี่ยนก็ยังเป็น Joy เดิม
-const padWas = {}, padHold = {}, padRole = { p1: null, p2: null, id1: null, id2: null };
-const loadPadRole = () => { try { const r = JSON.parse(localStorage.getItem('dca-pad-role') || '{}') || {}, n = v => Number.isInteger(v) && v >= 0 ? v : null, s = v => typeof v === 'string' && v ? v : null; Object.assign(padRole, { p1: n(r.p1), p2: n(r.p2), id1: s(r.id1), id2: s(r.id2) }); } catch {} };
+// จอยสูงสุด 4 ตัวในเครื่องเดียว (Joy 1-4) คุมหุ่นได้สูงสุด 2 ตัว: หุ่นที่ 1 = R1 · หุ่นที่ 2 = DRV.padMate · แบ่งหน้าที่ได้ 4 แบบ (DRV.padMode)
+// split: จอยคู่ละหุ่น Joy 1 ขับ + Joy 2 ยิง = หุ่นที่ 1 · Joy 3 ขับ + Joy 4 ยิง = หุ่นที่ 2 (แบบ gamepad1 / gamepad2 ของ FTC)
+// both: ทุกจอยช่วยกันคุมหุ่นที่ 1 ได้ทุกปุ่ม · each: แยกหุ่นตามจอยที่ต่อจริง (ตัวที่ 1 และ 3 = หุ่นที่ 1 · ตัวที่ 2 และ 4 = หุ่นที่ 2) · custom: เลือกหุ่นและหน้าที่เองทีละจอย (DRV.padMap)
+// เล่นออนไลน์ หรือสถานการณ์ฝึก: จอยทุกตัวคุมหุ่นของเราตัวเดียว (split / both)
+// กำหนดจอยเอง: กด Options ค้าง + ✕ / ○ / □ / △ = Joy 1 / 2 / 3 / 4 (Logitech: Start ค้าง + A / B / X / Y)
+// dca-pad-role = { p1-p4, id1-id4 } ใช้ร่วมกับหน้าทดสอบจอยและหน้าบทเรียน · จำทั้งลำดับช่องและรุ่นจอย ถอดเสียบใหม่แล้วช่องเปลี่ยนก็ยังเป็น Joy เดิม
+const PADS = [1, 2, 3, 4];
+const mateTxt = rb => rb === 'mate' ? `หุ่นที่ 2 (${DRV.padMate})` : rb === 'R1' ? 'หุ่นที่ 1 (R1)' : 'ไม่ใช้';
+const padWas = {}, padHold = {}, padRole = Object.fromEntries(PADS.flatMap(n => [['p' + n, null], ['id' + n, null]]));
+const loadPadRole = () => { try { const r = JSON.parse(localStorage.getItem('dca-pad-role') || '{}') || {}, n = v => Number.isInteger(v) && v >= 0 ? v : null, s = v => typeof v === 'string' && v ? v : null; for (const k of PADS) { padRole['p' + k] = n(r['p' + k]); padRole['id' + k] = s(r['id' + k]); } } catch {} };
 loadPadRole();
-const savePadRole = () => { try { localStorage.setItem('dca-pad-role', JSON.stringify(padRole)); } catch {} }; let padNow = { p1: null, p2: null, split: false };
+const savePadRole = () => { try { localStorage.setItem('dca-pad-role', JSON.stringify(padRole)); } catch {} }; let padNow = { p1: null, p2: null, p3: null, p4: null, split: false, plan: [], mine: [] };
 const EDGE = ['shootP', 'shootN', 'placeP', 'placeN', 'intakeT', 'eject', 'start', 'cam', 'call', 'predict', 'confirm', 'hp', 'cmd'];
 const emptyInput = () => ({ fwd: 0, strafe: 0, turn: 0, slow: false, ...Object.fromEntries(EDGE.map(k => [k, false])), padName: null });
 const DRIVE_K = ['fwd', 'strafe', 'turn', 'slow'], MECH_K = ['shootP', 'shootN', 'placeP', 'placeN', 'intakeT', 'eject'];
@@ -1239,26 +1257,59 @@ function padButtons(pad) {
 }
 // แกน [lx, ly, rx, ry] · จอย HID ดิบ (10 แกนขึ้นไป) แกนขวาแนวตั้งอยู่ที่แกน 5 · ค่า undefined / NaN นับเป็น 0
 const padAxes = g => { const a = g.axes || [], raw = g.mapping !== 'standard' && a.length >= 10; return [padNum(a[0]), padNum(a[1]), padNum(a[2]), padNum(a[raw ? 5 : 3])]; };
-// จับคู่จอยกับ Joy 1 / Joy 2: ช่องและรุ่นตรงกันก่อน → ช่องเปลี่ยนแต่รุ่นเดิม (ถอดเสียบใหม่) → ที่เหลือเรียงตามลำดับที่ต่อ · จอยหลุดไม่ล้างค่าที่ตั้งไว้
+// จับคู่จอยกับ Joy 1-4: ช่องและรุ่นตรงกันก่อน → ช่องเปลี่ยนแต่รุ่นเดิม (ถอดเสียบใหม่) → ที่เหลือเรียงตามลำดับที่ต่อ เติมช่องว่างตั้งแต่ Joy 1
 function padSlots(rs) {
-  const got = [null, null]; let dirty = false;
-  for (const n of [1, 2]) { const p = rs.find(p => p.index === padRole['p' + n] && (!padRole['id' + n] || padRole['id' + n] === p.id)); if (p && !got.includes(p)) { got[n - 1] = p; if (!padRole['id' + n]) { padRole['id' + n] = p.id; dirty = true; } } }
-  for (const n of [1, 2]) if (!got[n - 1] && padRole['id' + n]) { const p = rs.find(p => p.id === padRole['id' + n] && !got.includes(p)); if (!p) continue; const o = n === 1 ? 2 : 1; got[n - 1] = p; padRole['p' + n] = p.index; if (padRole['p' + o] === p.index) padRole['p' + o] = null; dirty = true; }
+  const got = [null, null, null, null]; let dirty = false;
+  for (const n of PADS) { const p = rs.find(p => p.index === padRole['p' + n] && (!padRole['id' + n] || padRole['id' + n] === p.id)); if (p && !got.includes(p)) { got[n - 1] = p; if (!padRole['id' + n]) { padRole['id' + n] = p.id; dirty = true; } } }
+  for (const n of PADS) if (!got[n - 1] && padRole['id' + n]) { const p = rs.find(p => p.id === padRole['id' + n] && !got.includes(p)); if (!p) continue; got[n - 1] = p; padRole['p' + n] = p.index; for (const o of PADS) if (o !== n && padRole['p' + o] === p.index && !got[o - 1]) padRole['p' + o] = null; dirty = true; }
   if (dirty) savePadRole();
-  const rest = rs.filter(p => !got.includes(p));  // ยังไม่กำหนด = เรียงตามลำดับที่ต่อ · จอยที่ 3 ขึ้นไปไม่ใช้
-  if (!got[0]) got[0] = rest.shift() || null; if (!got[1]) got[1] = rest.shift() || null;
+  const rest = rs.filter(p => !got.includes(p));
+  for (let i = 0; i < 4; i++) if (!got[i]) got[i] = rest.shift() || null;
   return got;
+}
+/* แผนการคุม: จอยแต่ละตัว → หุ่นไหน หน้าที่อะไร (all = ทุกปุ่ม · drive = ขับ · mech = ยิง วาง intake คาย) */
+const PADROLE_TH = { all: 'ทุกปุ่ม', drive: 'ขับ', mech: 'ยิง' };
+function padPlan(sl) {
+  const on = PADS.filter(n => sl[n - 1]), out = [], add = (n, rb, role) => out.push({ n, p: sl[n - 1], rb, role });
+  const team = (ns, rb, split) => ns.forEach((n, i) => add(n, rb, ns.length < 2 || !split ? 'all' : i === 0 ? 'drive' : 'mech'));
+  const mode = DRV.padMode || 'split', mate = DRV.padMate;
+  if (!localMulti()) { team(on, R1().id, mode !== 'both'); return out; }
+  if (mode === 'both') team(on, 'R1', false);
+  else if (mode === 'each') on.forEach((n, i) => add(n, i % 2 ? mate : 'R1', 'all'));
+  else if (mode === 'custom') on.forEach(n => { const m = DRV.padMap[n - 1]; if (m && m.rb !== 'off') add(n, m.rb === 'mate' ? mate : 'R1', m.role); });
+  else { team(on.filter(n => n <= 2), 'R1', true); team(on.filter(n => n > 2), mate, true); }
+  return out;
+}
+/* หลายคนเล่นในเครื่องเดียว: ใช้ได้ตอนเล่นในเครื่อง (Free Control / แมตช์) ไม่ใช้ตอนออนไลน์ สถานการณ์ฝึก หรือดู Replay */
+const localMulti = () => !NET.role && !SCN && !RP.on;
+/* หุ่นที่มีจอยในเครื่องนี้คุม (นอกจาก R1) = คนขับ ไม่มีจอย = กลับเป็น AI (หรือถอดออกจากสนามใน Free Control ถ้าไม่ได้เปิดหุ่น AI) */
+let padSig = '';
+function syncLocal(ins, plan) {
+  for (const rb of S.robots) {
+    if (rb === R1()) continue;
+    const want = localMulti() && !!ins[rb.id];
+    if (want) {
+      NET.inputs[rb.id] = ins[rb.id];
+      if (!rb.local) { rb.local = true; rb.human = true; rb.cmd = { ...STOP }; if (rb.off) { rb.off = false; if (!rb.load.length) api.carry(rb.id, ['pollen', 'pollen']); } say(`🎮 ${plan.filter(a => a.rb === rb.id).map(a => 'Joy ' + a.n).join(' + ')} คุม ${rb.id}`, 2); }
+    } else if (rb.local) {
+      rb.local = false; rb.human = false; rb.cmd = { ...STOP }; delete NET.inputs[rb.id];
+      if (S.mode === 'free') applyFreeBots();
+      say(`${rb.id} กลับเป็นหุ่น AI${S.mode === 'free' && rb.off ? ' (ออกจากสนาม)' : ''}`, 2);
+    }
+  }
+  const sig = plan.map(a => a.n + a.rb + a.role).join();
+  if (sig !== padSig) { padSig = sig; relabel(plan); }
 }
 function readPad(pad) {
   const k = pad.index, bv = padButtons(pad);
   const b = i => (bv[i] ?? 0) > 0.5, e = [];
   for (let i = 0; i < bv.length; i++) { const v = b(i), id = k + ':' + i; e[i] = v && !padWas[id]; padWas[id] = v; }
   let start = false, assign = 0; const opt = b(9);
-  if (opt) { padHold[k] ??= false; if (e[0]) assign = 1; if (e[1]) assign = 2; if (assign) padHold[k] = true; }
+  if (opt) { padHold[k] ??= false; for (let i = 0; i < 4; i++) if (e[i]) assign = i + 1; if (assign) padHold[k] = true; }
   else if (k in padHold) { start = !padHold[k]; delete padHold[k]; }  // Options = เริ่ม/หยุด ตอนปล่อยปุ่ม (ถ้าไม่ได้กดคู่)
   const held = bv.map((x, i) => x > 0.5 ? i : -1).filter(i => i >= 0);
-  return { index: k, id: pad.id, kind: padKind(pad.id), std: pad.mapping === 'standard', assign, start, cam: e[8], ax: padAxes(pad), held, slow: b(2),
-    shootP: e[5], shootN: e[4], placeN: e[7], placeP: e[6], intakeT: e[0] && !opt, eject: e[1] && !opt, hp: e[3] };
+  return { index: k, id: pad.id, kind: padKind(pad.id), std: pad.mapping === 'standard', assign, start, cam: e[8], ax: padAxes(pad), held, slow: b(2) && !opt,
+    shootP: e[5], shootN: e[4], placeN: e[7], placeP: e[6], intakeT: e[0] && !opt, eject: e[1] && !opt, hp: e[3] && !opt };
 }
 function readInput() {
   const o = emptyInput(), kd = c => keys.has(c), kp = c => once.has(c);
@@ -1267,20 +1318,24 @@ function readInput() {
   if (S.mode === 'free' && !NET.role && $('overlay').classList.contains('hidden')) { if (kp('KeyK')) saveCk(); if (kp('KeyL')) loadCk(); if (kp('KeyR')) resetFree(); }
   const rs = [...(navigator.getGamepads?.() || [])].filter(g => g && g.connected).map(readPad);
   for (const p of rs) if (p.assign) {
-    const me = p.assign, ot = me === 1 ? 2 : 1;
-    if (padRole['p' + ot] === p.index && (!padRole['id' + ot] || padRole['id' + ot] === p.id)) padRole['p' + ot] = padRole['id' + ot] = null;
+    const me = p.assign;
+    for (const o2 of PADS) if (o2 !== me && padRole['p' + o2] === p.index && (!padRole['id' + o2] || padRole['id' + o2] === p.id)) padRole['p' + o2] = padRole['id' + o2] = null;
     padRole['p' + me] = p.index; padRole['id' + me] = p.id; savePadRole();
-    say(`🎮 ตั้งเป็น Joy ${p.assign} (${p.assign === 1 ? 'คนขับ' : 'คนยิง'}): ${p.id.slice(0, 30)}`, 2);
+    say(`🎮 ตั้งเป็น Joy ${me}: ${p.id.slice(0, 30)}`, 2);
   }
-  const [p1, p2] = padSlots(rs);
+  const sl = padSlots(rs);
   const stick = (p, n) => { if (!p) return; const d = DRV['dead' + n] ?? DRV.dead, sh = v => { const a = Math.abs(v || 0); return a < d ? 0 : Math.sign(v) * ((a - d) / (1 - d)); };
     p.fwd = sh(-p.ax[1]) * (DRV['invY' + n] ? -1 : 1); p.strafe = sh(p.ax[0]); p.turn = sh(p.ax[2]); p.slot = n; };
-  stick(p1, 1); stick(p2, 2);
-  const use = (p, ks) => { if (p) for (const n of ks) o[n] = o[n] || p[n]; };
-  const split = !!(p1 && p2) && DRV.padMode !== 'both';
-  if (split) { use(p1, DRIVE_K); use(p2, MECH_K); } else for (const p of [p1, p2]) { use(p, DRIVE_K); use(p, MECH_K); }
-  for (const p of [p1, p2]) use(p, ['start', 'cam', 'hp']);
-  padNow = { p1, p2, split }; o.pads = { p1: p1?.id ?? null, p2: p2?.id ?? null, split }; o.padName = p1?.id || p2?.id || null;
+  sl.forEach((p, i) => stick(p, i + 1));
+  const plan = padPlan(sl), me = R1().id, ins = {};
+  const use = (t, p, ks) => { for (const n of ks) t[n] = t[n] || p[n]; };
+  for (const a of plan) { const t = a.rb === me ? o : (ins[a.rb] ||= emptyInput()); if (a.role !== 'mech') use(t, a.p, DRIVE_K); if (a.role !== 'drive') use(t, a.p, MECH_K); use(t, a.p, ['hp']); }
+  for (const p of sl) if (p) use(o, p, ['start', 'cam']);
+  syncLocal(ins, plan);
+  const mine = plan.filter(a => a.rb === me), split = mine.some(a => a.role !== 'all');
+  padNow = { p1: sl[0], p2: sl[1], p3: sl[2], p4: sl[3], split, plan, mine: mine.map(a => a.p) };
+  o.pads = { p1: sl[0]?.id ?? null, p2: sl[1]?.id ?? null, p3: sl[2]?.id ?? null, p4: sl[3]?.id ?? null, split, plan: plan.map(a => ({ n: a.n, rb: a.rb, role: a.role, id: a.p.id })) };
+  o.padName = mine[0]?.p.id || null;
   once.clear(); return o;
 }
 
@@ -1288,7 +1343,7 @@ function readInput() {
 const inpOf = (rb, inp) => rb === R1() ? inp : (NET.inputs[rb.id] ||= emptyInput());
 function actFor(r, inp) {  // ปุ่มสั่งงานของผู้เล่น 1 คน (ออนไลน์: host เรียกให้หุ่นของทุกเครื่อง)
   SAYTO = toR(r.id);
-  if (inp.hp && (S.opt.hpManual || S.mode === 'free')) release(NET.role ? r.alliance : 'red', 1, false);
+  if (inp.hp && (S.opt.hpManual || S.mode === 'free')) release(NET.role || r.local ? r.alliance : 'red', 1, false);
   const canAct = r.human && !r.off && phase() === 'teleop' && !(S.ds && S.ds.state !== 'ok') && !r.dead;
   if (canAct) {
     if (inp.intakeT) { r.intake = !r.intake; say('Intake ' + (r.intake ? 'เปิด' : 'ปิด'), 1); }
@@ -1310,7 +1365,7 @@ function tick0(dt, inp) {
   if (inp.confirm) SCN?.onConfirm?.(api);
   if (inp.cmd && SCN?.coach?.includes('cmd')) { S.cmds.push({ el: S.el, rem: remaining() }); sayMe(`📣 สั่ง: ${SCN.cmdSay || 'สั่งทีม'} · ${fmt(remaining())}`, 1.4); SCN.onCmd?.(api); }
   actFor(r, inp);
-  if (NET.role === 'host') for (const rb of S.robots) if (rb !== r && rb.net) { const ip = inpOf(rb, inp); actFor(rb, ip); for (const k of EDGE) ip[k] = false; }
+  for (const rb of S.robots) if (rb !== r && (NET.role === 'host' ? rb.net : rb.local)) { const ip = inpOf(rb, inp); actFor(rb, ip); for (const k of EDGE) ip[k] = false; }
   SAYTO = null;
   const prevEl = S.el, prevRem = remaining();
   S.el += dt;  // Free Control ก็เดินเวลา (ใช้กับ cooldown) แต่นาฬิกาแสดง ∞
@@ -1320,7 +1375,7 @@ function tick0(dt, inp) {
     say('เหลือ 1:00 · FLOWER เปิด · Human Player ปล่อย NECTAR ที่เหลือได้ทั้งหมด', 3);
     for (const c of ['red', 'blue']) if (!hpMan(c)) hpQueue(c, 5);
   }
-  for (const rb of active()) { if (rb.human) { if (phase() === 'auto' && S.mode !== 'free') runTasks(rb); else humanCmd(rb, inpOf(rb, inp)); } else aiStep(rb); applyCmd(rb, dt); }
+  for (const rb of active()) { if (rb.human && !(rb.local && phase() === 'auto' && S.mode !== 'free')) { if (phase() === 'auto' && S.mode !== 'free') runTasks(rb); else humanCmd(rb, inpOf(rb, inp)); } else aiStep(rb); applyCmd(rb, dt); }  // หุ่นที่จอยในเครื่องคุม: AUTO ใช้ AI เดินแผน แล้วคนขับรับต่อตอน TELEOP
   stepContacts(dt); stepBalls(dt); stepHives(dt); stepHpq(); if (S.opt.hoard) stepHoard(dt);
   for (const rb of active()) { SAYTO = toR(rb.id); pickup(rb, dt); } SAYTO = null;
   for (const rb of active()) if (rb.load.length > ROBOT.capacity && rb.mem.over != null && S.el - rb.mem.over > 2 && !rb.mem.overMajor) { rb.mem.overMajor = true; foul(rb.alliance, 'G407', 'MAJOR', 'ถือ 5 ลูกนานเกิน (ไม่ใช่ชั่วขณะ) = STRATEGIC', rb.id, true); }
@@ -1409,7 +1464,7 @@ function showIntro() {
 function showMenu() {
   const groups = { coach: [], driver: [], operator: [], hp: [] };
   Object.entries(SCN_ALL).forEach(([id, s]) => (groups[s.role || 'coach'] || groups.coach).push(`<a href="?s=${encodeURIComponent(id)}"><b>${esc(id)}</b> ${esc(s.title)}</a>`));
-  ov(true, `<h2 style="text-transform:uppercase;letter-spacing:.02em">BIOBUZZ <span style="color:var(--fg)">Simulator</span> · 3D <span class="mut" style="font-size:12px;font-weight:400">v5.8</span></h2><p>สนามตามขนาดในคู่มือ 2026‑27 · ขับ RED 1 ด้วยจอย (DualShock 4 / Logitech) หรือคีย์บอร์ดของ laptop / PC</p>${devHint()}
+  ov(true, `<h2 style="text-transform:uppercase;letter-spacing:.02em">BIOBUZZ <span style="color:var(--fg)">Simulator</span> · 3D <span class="mut" style="font-size:12px;font-weight:400">v5.9</span></h2><p>สนามตามขนาดในคู่มือ 2026‑27 · ขับ RED 1 ด้วยจอย (DualShock 4 / Logitech) หรือคีย์บอร์ดของ laptop / PC</p>${devHint()}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="mFree">Free Control (คนขับบังคับหุ่นอิสระ)</button><button id="mTele" class="sec">แมตช์ TELEOP 2:00</button><button id="mFull" class="sec">แมตช์เต็ม AUTO + TELEOP</button><button class="sec" data-href="gamepad-test.html">🎮 ทดสอบจอย</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="mNet">🌐 เล่นออนไลน์ 2–4 เครื่อง (สร้างห้อง / เข้าร่วม)</button><button id="mHist" class="sec">📜 ประวัติการเล่นออนไลน์</button><button id="mOpen" class="sec" title="เปิดไฟล์ .json ที่บันทึกจากกล่องผลประเมินผู้เล่น (ผู้ชมพิเศษ) เพื่อดูรายงานและ Replay อีกครั้ง">📂 เปิดไฟล์รายงาน / Replay</button>${window.BBAna?.reports?.length ? '<button id="mLastRep" class="sec">📊 รายงานล่าสุด (' + window.BBAna.reports.length + ')</button>' : ''}</div>
     <div id="mcfg" class="mcfg"></div>
@@ -2227,7 +2282,7 @@ const loadFreeOpt = () => { try { const o = JSON.parse(localStorage.getItem('dca
 const saveFreeOpt = () => { try { localStorage.setItem('dca-free-opt', JSON.stringify(Object.fromEntries(FREE_KEYS.map(k => [k, !!S.opt[k]])))); } catch {} };
 function applyFreeBots() { // Free Control: เปิด/ปิดหุ่น AI ตามตัวเลือก · B1 เป็นคู่แข่งที่เข้ามาเบียด/แย่งลูกเมื่อเปิด rival
   S.robots.forEach((rb, i) => {
-    if (i === ME) return; const rival = S.opt.rival && rb.id === 'B1', on = S.opt.bots || rival;
+    if (i === ME || rb.local) return; const rival = S.opt.rival && rb.id === 'B1', on = S.opt.bots || rival;
     if (on && rb.off) { rb.off = false; if (!rb.load.length) api.carry(rb.id, ['pollen', 'pollen']); } else if (!on) rb.off = true;
     Object.assign(rb.ai, { mode: rival ? 'contest' : 'offense', force: rival, target: rival ? R1().id : null }); rb.mem.shooting = false; rb.intake = true;
   });
@@ -2313,7 +2368,7 @@ function hud(inp) {
   netBar();
 }
 
-const padRoleTxt = (n, kind) => { const B = BTN_NAMES[kind] || BTN_NAMES.ps; return n === 1 ? `คนขับ: L เดิน/สไลด์ · R หมุน · ${B[2]} ช้า` : `คนยิง: ${B[5]}/${B[4]} ยิง · ${B[7]}/${B[6]} วาง · ${B[0]} intake · ${B[1]} คาย`; };
+const padRoleTxt = (role, kind) => { const B = BTN_NAMES[kind] || BTN_NAMES.ps; return role === 'all' ? 'ทุกปุ่ม' : role === 'drive' ? `คนขับ: L เดิน/สไลด์ · R หมุน · ${B[2]} ช้า` : `คนยิง: ${B[5]}/${B[4]} ยิง · ${B[7]}/${B[6]} วาง · ${B[0]} intake · ${B[1]} คาย`; };
 let padOpen = false;
 let padTests = null;  // ผลจากหน้าทดสอบจอย (dca-pad-tests) อ่านครั้งเดียวแล้วจำ · ล้างเมื่อหน้าทดสอบบันทึกใหม่หรือกลับมาที่แท็บนี้
 function padTested(p) {
@@ -2326,23 +2381,44 @@ function padTested(p) {
 }
 addEventListener('storage', e => { if (e.key === 'dca-pad-role') loadPadRole(); if (e.key === 'dca-pad-role' || e.key === 'dca-pad-tests' || e.key === null) padTests = null; });
 addEventListener('focus', () => { padTests = null; });
+const PADMODE = { split: ['แยกขับ / ยิง (2 จอยต่อหุ่น)', () => `Joy 1 ขับ + Joy 2 ยิง = R1 · Joy 3 ขับ + Joy 4 ยิง = ${DRV.padMate} (คู่ไหนต่อตัวเดียว = ตัวนั้นทำได้ทุกปุ่ม)`],
+  both: ['ช่วยกันคุมหุ่นตัวเดียว', () => 'ทุกจอยคุม R1 ได้ทุกปุ่ม'],
+  each: ['แยกหุ่นตามจอยที่ต่อจริง', () => `จอยตัวที่ 1 = R1 · ตัวที่ 2 = ${DRV.padMate} · ตัวที่ 3 ช่วยคุม R1 · ตัวที่ 4 ช่วยคุม ${DRV.padMate} · ทุกจอยทำได้ทุกปุ่ม`],
+  custom: ['กำหนดเองทีละจอย', () => 'เลือกหุ่นและหน้าที่ (ทุกปุ่ม / ขับ / ยิง) ของแต่ละจอยด้านล่าง · จอยหลายตัวคุมหุ่นตัวเดียวกันได้'] };
+const MATE_TH = { R2: 'R2 (พันธมิตรฝั่งแดง)', B1: 'B1 (คู่แข่งฝั่งน้ำเงิน)', B2: 'B2 (คู่แข่งฝั่งน้ำเงิน)' };
+const padModeOpts = () => Object.entries(PADMODE).map(([k, [t]]) => `<option value="${k}" ${DRV.padMode === k ? 'selected' : ''}>${t}</option>`).join('');
+const padModeNote = () => PADMODE[DRV.padMode][1]() + ' · เครื่องเดียวคุมได้สูงสุด 2 หุ่น หุ่นที่ไม่มีจอยคุม = AI · คีย์บอร์ดคุม R1 เสมอ · เล่นออนไลน์และสถานการณ์ฝึก: ทุกจอยคุมหุ่นของเราตัวเดียว';
+const padMateOpts = () => Object.entries(MATE_TH).map(([k, t]) => `<option value="${k}" ${DRV.padMate === k ? 'selected' : ''}>${t}</option>`).join('');
 function padPanel() {
+  const opt = (v, list) => list.map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('');
   const slot = n => `<div class="padSlot" style="border:1px solid var(--line,#444);border-radius:8px;padding:6px;margin-top:6px">
     <div><b>Joy ${n}</b> <span class="mut" id="padRoleTxt${n}"></span></div>
     <div id="padLive${n}" class="mut" style="font-size:12px;min-height:30px">ยังไม่เชื่อมต่อ</div>
-    <div style="margin-top:4px">Deadzone แกน <b id="dv_dead${n}">${DRV['dead' + n]}</b></div><input type="range" data-drv="dead${n}" min="0.02" max="0.25" step="0.01" value="${DRV['dead' + n]}">
+    <div data-maprow style="display:${DRV.padMode === 'custom' ? 'flex' : 'none'};gap:6px;flex-wrap:wrap;margin-top:4px;align-items:center">คุม <select data-map-rb="${n}" style="font:inherit">${opt(DRV.padMap[n - 1].rb, [['R1', 'หุ่นที่ 1 (R1)'], ['mate', 'หุ่นที่ 2'], ['off', 'ไม่ใช้']])}</select>
+      หน้าที่ <select data-map-role="${n}" style="font:inherit">${opt(DRV.padMap[n - 1].role, [['all', 'ทุกปุ่ม'], ['drive', 'ขับ'], ['mech', 'ยิง']])}</select></div>
+    <div data-slotctl="${n}" style="display:none"><div style="margin-top:4px">Deadzone แกน <b id="dv_dead${n}">${DRV['dead' + n]}</b></div><input type="range" data-drv="dead${n}" min="0.02" max="0.25" step="0.01" value="${DRV['dead' + n]}">
     <label style="display:block"><input type="checkbox" data-inv="${n}" ${DRV['invY' + n] ? 'checked' : ''}> กลับทิศแกนเดินหน้า/ถอย</label>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="sec" data-rumble="${n}">สั่นจอยนี้ (ดูว่าตัวไหน)</button><button class="sec" data-href="gamepad-test.html?pad=${n}" data-blank="1">ทดสอบ Joy ${n} ↗</button></div></div>`;
-  return `<details id="padBox" ${padOpen ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;margin-top:6px">ตั้งค่าและทดสอบจอย 2 ตัว (คนขับ / คนยิง)</summary>
-    <div style="margin-top:4px">การแบ่งหน้าที่ <select id="padMode2" style="font:inherit"><option value="split" ${DRV.padMode !== 'both' ? 'selected' : ''}>แยกกัน: Joy 1 ขับ · Joy 2 ยิง</option><option value="both" ${DRV.padMode === 'both' ? 'selected' : ''}>ทั้ง 2 จอยทำได้ทุกปุ่ม</option></select></div>
-    ${slot(1)}${slot(2)}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px"><button class="sec" data-rumble="${n}">สั่นจอยนี้ (ดูว่าตัวไหน)</button><button class="sec" data-href="gamepad-test.html?pad=${n}" data-blank="1">ทดสอบ Joy ${n} ↗</button></div></div></div>`;
+  return `<details id="padBox" ${padOpen ? 'open' : ''}><summary style="cursor:pointer;font-weight:700;margin-top:6px">ตั้งค่าและทดสอบจอย (สูงสุด 4 จอย · 2 หุ่น)</summary>
+    <div style="margin-top:4px">การใช้จอย<select id="padMode2" style="font:inherit;display:block;width:100%">${padModeOpts()}</select></div>
+    <div style="margin-top:4px">หุ่นที่ 2<select id="padMate2" data-padmate style="font:inherit;display:block;width:100%">${padMateOpts()}</select></div>
+    <div class="mut" style="font-size:12px" data-padnote>${esc(padModeNote())}</div>
+    <div id="padPlanTxt" style="font-size:12px;margin-top:4px"></div>
+    ${PADS.map(slot).join('')}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="sec" id="padSwap">สลับ Joy 1 ↔ 2</button></div>
-    <div class="mut" style="font-size:12px;margin-top:4px">สลับด้วยจอยเอง: Options ค้าง + ✕ = Joy 1 · Options ค้าง + ○ = Joy 2 (Logitech: Start ค้าง + A / Start ค้าง + B เหมือนใน Driver Station) · ถ้ายังไม่ตั้ง ตัวที่ต่อก่อนเป็น Joy 1</div></details>`;
+    <div class="mut" style="font-size:12px;margin-top:4px">ตั้งจอยเอง: Options ค้าง + ✕ / ○ / □ / △ = Joy 1 / 2 / 3 / 4 (Logitech: Start ค้าง + A / B / X / Y เหมือนใน Driver Station) · ถ้ายังไม่ตั้ง ตัวที่ต่อก่อนเป็น Joy 1</div></details>`;
 }
 function driveSel(id) { return `<div style="margin-top:4px"><b>Drive controls</b> <select id="${id}" style="font:inherit"><option value="field" ${DRV.driveMode !== 'robot' ? 'selected' : ''}>Field-centric</option><option value="robot" ${DRV.driveMode === 'robot' ? 'selected' : ''}>Robot-centric</option></select></div>
   <div class="mut" style="font-size:12px">Field-centric: ดันแกนขึ้น = หุ่นวิ่งออกจากฝั่งเราไปอีกฝั่งของสนาม ไม่ว่าหุ่นหันทางไหน · Robot-centric: ดันขึ้น = หุ่นเดินไปทางหน้าหุ่น · กล้องตามหลังหุ่นใช้ robot-centric เสมอ</div>`; }
 function setDriveMode(v) { DRV.driveMode = v; saveDrv(); for (const id of ['driveMode', 'driveMode2']) { const e = document.getElementById(id); if (e) e.value = v; } say('Drive controls: ' + (v === 'robot' ? 'Robot-centric' : 'Field-centric') + (v !== 'robot' && chaseCam() ? ' (ตอนนี้กล้องตามหลังหุ่น จึงยังเป็น robot-centric)' : ''), 2.5); }
-function setPadMode(v) { DRV.padMode = v; saveDrv(); const a = $('padMode'), b = document.getElementById('padMode2'); if (a) a.value = v; if (b) b.value = v; say(v === 'both' ? 'จอย 2 ตัว: ใช้ได้ทุกปุ่มทั้งคู่' : 'จอย 2 ตัว: Joy 1 ขับ / Joy 2 ยิง', 2); }
+function setPadMode(v) {
+  if (!PADMODE[v]) return; DRV.padMode = v; saveDrv();
+  for (const id of ['padMode', 'padMode2']) { const e = document.getElementById(id); if (e) e.value = v; }
+  document.querySelectorAll('[data-padnote]').forEach(e => e.textContent = padModeNote());
+  document.querySelectorAll('[data-maprow]').forEach(e => e.style.display = v === 'custom' ? 'flex' : 'none');
+  say('การใช้จอย: ' + PADMODE[v][0], 2);
+}
+function setPadMate(v) { if (!MATE_TH[v]) return; DRV.padMate = v; saveDrv(); document.querySelectorAll('[data-padmate]').forEach(e => e.value = v); document.querySelectorAll('[data-padnote]').forEach(e => e.textContent = padModeNote()); say('หุ่นที่ 2: ' + MATE_TH[v], 2); }
 function rumblePad(n) {
   const p = padNow['p' + n], g = p && navigator.getGamepads?.()[p.index], va = g?.vibrationActuator;
   if (!p) return say(`ยังไม่พบ Joy ${n}`, 1.5);
@@ -2354,25 +2430,38 @@ function padPanelWire(q) {
   q('padBox').ontoggle = e => { padOpen = e.target.open; };
   q('padMode2').onchange = e => setPadMode(e.target.value);
   q('padSwap').onclick = () => { const a = padNow.p1, b = padNow.p2; if (!a || !b) return say('ต้องต่อจอย 2 ตัวก่อนถึงจะสลับได้', 2); Object.assign(padRole, { p1: b.index, id1: b.id, p2: a.index, id2: a.id }); savePadRole(); say('สลับ Joy 1 ↔ 2 แล้ว', 1.5); };
+  const setMap = (n, k, v) => { DRV.padMap[n - 1] = { ...DRV.padMap[n - 1], [k]: v }; saveDrv(); say(`Joy ${n}: ${DRV.padMap[n - 1].rb === 'off' ? 'ไม่ใช้' : mateTxt(DRV.padMap[n - 1].rb) + ' · ' + PADROLE_TH[DRV.padMap[n - 1].role]}`, 1.5); };
+  document.querySelectorAll('#padBox [data-map-rb]').forEach(e => e.onchange = () => setMap(+e.dataset.mapRb, 'rb', e.value));
+  q('padMate2').onchange = e => setPadMate(e.target.value);
+  document.querySelectorAll('#padBox [data-map-role]').forEach(e => e.onchange = () => setMap(+e.dataset.mapRole, 'role', e.value));
   document.querySelectorAll('#padBox [data-rumble]').forEach(b => b.onclick = () => rumblePad(+b.dataset.rumble));
   document.querySelectorAll('#padBox [data-inv]').forEach(c => c.onchange = () => { DRV['invY' + c.dataset.inv] = c.checked; saveDrv(); });
 }
 function padLive() {
   if (!document.getElementById('padBox')?.open) return;
-  for (const n of [1, 2]) {
+  const pt = document.getElementById('padPlanTxt'); if (pt) pt.innerHTML = padPlanHtml();
+  for (const n of PADS) {
     const p = padNow['p' + n], el = document.getElementById('padLive' + n), rt = document.getElementById('padRoleTxt' + n); if (!el) continue;
-    rt.textContent = !p ? '' : padNow.split ? padRoleTxt(n, p.kind) : padNow.p1 && padNow.p2 ? 'ทุกปุ่ม' : 'ตัวเดียว ทุกปุ่ม';
-    if (!p) { el.className = 'mut'; el.textContent = n === 2 ? 'ยังไม่เชื่อมต่อ · ต่อจอยตัวที่ 2 แล้วกดปุ่มใดก็ได้' : 'ยังไม่เชื่อมต่อ'; continue; }
+    const a = padNow.plan.find(x => x.n === n);
+    rt.textContent = !p ? '' : a ? `→ ${a.rb} · ${padRoleTxt(a.role, p.kind)}` : '→ ไม่ได้ใช้';
+    const ctl = document.querySelector(`[data-slotctl="${n}"]`); if (ctl) ctl.style.display = p ? '' : 'none';
+    if (!p) { el.className = 'mut'; el.textContent = n > 1 ? `ยังไม่เชื่อมต่อ · ต่อจอยตัวที่ ${n} แล้วกดปุ่มใดก็ได้` : 'ยังไม่เชื่อมต่อ'; continue; }
     const f = v => (v >= 0 ? '+' : '') + (v || 0).toFixed(2);
     el.className = ''; el.innerHTML = `${esc(p.id.replace(/\s*\(.*$/, '').slice(0, 30))} · ${KIND_TH[p.kind]}${p.std ? '' : ' <span style="color:var(--yel)">(mapping ไม่ใช่ standard · ถ้าปุ่มไม่ตรง เปิดหน้าทดสอบจอย หรือสลับ Logitech เป็นโหมด X)</span>'} · ช่อง ${p.index} ${padTested(p) ? '<b class="ok">· ทดสอบผ่าน ✓</b>' : '<span class="mut">· ยังไม่ทดสอบ</span>'}<br>L ${f(p.ax[0])}, ${f(p.ax[1])} · R ${f(p.ax[2])}, ${f(p.ax[3])} · กด: <b>${p.held.length ? p.held.map(i => (BTN_NAMES[p.kind] || BTN_NAMES.ps)[i] || i).join(' ') : '—'}</b>`;
   }
 }
+/* สรุปว่าจอยไหนคุมหุ่นตัวไหน: Joy 1 → R1 ขับ · Joy 2 → R1 ยิง · Joy 3 → B1 ทุกปุ่ม */
+function padPlanHtml() {
+  const pl = padNow.plan || []; if (!pl.length) return '<span class="mut">ไม่พบจอย · เล่นด้วยคีย์บอร์ดได้เลย (ต่อจอยแล้วกดปุ่มใดก็ได้)</span>';
+  const col = rb => rb[0] === 'R' ? 'var(--red)' : 'var(--blu)', nm = id => esc(String(id || '').replace(/\s*\(.*$/, '').slice(0, 22));
+  const unused = PADS.filter(n => padNow['p' + n] && !pl.some(a => a.n === n));
+  return pl.map(a => `Joy ${a.n} → <b style="color:${col(a.rb)}">${a.rb}</b> ${PADROLE_TH[a.role]} <span class="mut">${nm(a.p.id)}</span>`).join('<br>')
+    + (unused.length ? `<br><span class="mut">Joy ${unused.join(', ')} ต่ออยู่แต่ไม่ได้ใช้</span>` : '');
+}
 function padHud(inp) {
   padLive();
-  const pt = $('padTxt'), pd = inp.pads || {}, nm = v => esc(v.replace(/\s*\(.*$/, '').slice(0, 28));
-  if (!pd.p1 && !pd.p2) { pt.className = 'mut'; pt.textContent = 'ไม่พบจอย · เล่นด้วยคีย์บอร์ดได้เลย (ต่อจอยแล้วกดปุ่มใดก็ได้เพื่อใช้จอย)'; }
-  else { pt.className = 'ok'; const one = pd.p1 || pd.p2;
-    pt.innerHTML = pd.p1 && pd.p2 ? `Joy 1 ${pd.split ? '(ขับ)' : '(ทุกปุ่ม)'}: ${nm(pd.p1)}<br>Joy 2 ${pd.split ? '(ยิง)' : '(ทุกปุ่ม)'}: ${nm(pd.p2)}` : `จอย 1 ตัว (ทุกปุ่ม): ${nm(one)} · ต่อจอยตัวที่ 2 ได้`; }
+  const pt = $('padTxt'), pl = padNow.plan || [];
+  pt.className = pl.length ? 'ok' : 'mut'; pt.innerHTML = padPlanHtml();
 }
 
 // =================== ลูป ===================
@@ -2406,13 +2495,13 @@ function autoQuality(now) {
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setPixelRatio(Math.min(pxr, devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); });  // ย้ายจอ / ซูมหน้าเว็บ = devicePixelRatio เปลี่ยน
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); sayMe('การ์ดจอหยุดทำงานชั่วคราว (WebGL context lost) · รอสักครู่ ถ้าภาพไม่กลับมาให้โหลดหน้าใหม่', 8); });
 renderer.domElement.addEventListener('webglcontextrestored', () => sayMe('ภาพกลับมาแล้ว', 2));
-addEventListener('gamepadconnected', e => { const n = [...(navigator.getGamepads?.() || [])].filter(g => g && g.connected).length; say(`พบจอยตัวที่ ${Math.min(n, 2)}: ${e.gamepad.id.slice(0, 32)}` + (n >= 2 ? (DRV.padMode === 'both' ? ' · ทั้ง 2 จอยคุมได้ทุกปุ่ม' : ' · Joy 1 ขับ / Joy 2 ยิง') : ''), 3); });
+addEventListener('gamepadconnected', e => { const n = [...(navigator.getGamepads?.() || [])].filter(g => g && g.connected).length; say(`พบจอยตัวที่ ${Math.min(n, 4)}: ${e.gamepad.id.slice(0, 32)}` + (n >= 2 ? ' · การใช้จอย: ' + PADMODE[DRV.padMode][0] : '') + (n > 4 ? ' · ใช้ได้สูงสุด 4 ตัว' : ''), 3); });
 addEventListener('gamepaddisconnected', e => {  // ไม่ล้าง Joy 1 / Joy 2 ที่ตั้งไว้: เสียบกลับแล้วได้หน้าที่เดิม · ล้างสถานะปุ่มค้างของช่องนั้น
   const k = e.gamepad.index; for (const id in padWas) if (id.startsWith(k + ':')) delete padWas[id]; delete padHold[k];
   say('จอยหลุด: ' + e.gamepad.id.slice(0, 32) + ' · เสียบกลับแล้วใช้ต่อได้เลย', 3);
 });
 $('driveHelp').innerHTML = driveSel('driveMode'); $('driveMode').onchange = e => setDriveMode(e.target.value);
-$('padMode').value = DRV.padMode || 'split'; $('padMode').onchange = e => setPadMode(e.target.value);
+$('padMode').innerHTML = padModeOpts(); $('padMode').onchange = e => setPadMode(e.target.value); $('padMate').innerHTML = padMateOpts(); $('padMate').onchange = e => setPadMate(e.target.value); document.querySelectorAll('[data-padnote]').forEach(e => e.textContent = padModeNote());
 window.BIOBUZZ = { get state() { return S; }, api, act: o => tick(DT, Object.assign(emptyInput(), o)), step: n => { for (let i = 0; i < n; i++) tick(DT, emptyInput()); }, startScenario, startMatch, projected, evalObj, endMatch, gateCheck: () => gateCheck(R1()), simFrame, net: { get NET() { return NET; }, get ME() { return ME; }, create: netCreate, join: netJoin, start: netStartMatch, preset: netPreset, leave: netLeave, back: netBack, hostMsg: netHostMsg, lobbyPush: netLobbyPush, showOnline, showLobby, showHistory, histLoad, rec: netRec } };
 if (/^[A-Za-z0-9_-]{8,48}$/.test(Q.get('hist') || '')) setTimeout(() => window.BBAna?.openHistory(Q.get('hist')).catch(e => sayMe(String(e?.message || e), 5)), 0);  // เปิดจาก History การฝึก (หน้า Home → ตั้งค่า)
 renderPanels(); if (SCN) showIntro(); else if (Q.get('mode') === 'free') startMatch('free'); else if (Q.get('mode') === 'online') showOnline(); else if (/^\d{6}$/.test(Q.get('room') || '')) showOnline(Q.get('room'), '', Q.get('watch') === '1'); else showMenu();

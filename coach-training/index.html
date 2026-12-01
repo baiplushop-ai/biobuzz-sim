@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.8" rel="stylesheet">
+<link href="../assets/brand.css?v=5.9" rel="stylesheet">
 <style>
 :root {
   --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0;
@@ -129,12 +129,14 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
 <body>
 <header class="bz">
   <button class="hbtn" id="navToggle">☰ บทเรียน</button>
-  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.8</div></div>
+  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.9</div></div>
   <div class="row" id="roleTabs"></div>
   <div class="prog"><div id="progBar" style="width:0%"></div></div>
   <span id="progTxt"></span>
-  <a class="pad" id="padChip1" href="../mockup/gamepad-test.html?pad=1" target="_blank" title="คลิกเพื่อทดสอบ Joy 1"><i></i><span id="padChipTxt1">Joy 1: ยังไม่เชื่อม</span></a>
-  <a class="pad" id="padChip2" href="../mockup/gamepad-test.html?pad=2" target="_blank" title="คลิกเพื่อทดสอบ Joy 2"><i></i><span id="padChipTxt2">Joy 2: ยังไม่เชื่อม</span></a>
+  <a class="pad" id="padChip1" href="../mockup/gamepad-test.html?pad=1" target="_blank" title="คลิกเพื่อทดสอบ Joy 1"><i></i><span id="padChipTxt1">Joy 1</span></a>
+  <a class="pad" id="padChip2" href="../mockup/gamepad-test.html?pad=2" target="_blank" title="คลิกเพื่อทดสอบ Joy 2"><i></i><span id="padChipTxt2">Joy 2</span></a>
+  <a class="pad" id="padChip3" href="../mockup/gamepad-test.html?pad=3" target="_blank" title="คลิกเพื่อทดสอบ Joy 3"><i></i><span id="padChipTxt3">Joy 3</span></a>
+  <a class="pad" id="padChip4" href="../mockup/gamepad-test.html?pad=4" target="_blank" title="คลิกเพื่อทดสอบ Joy 4"><i></i><span id="padChipTxt4">Joy 4</span></a>
   <button class="hbtn tmode hidden" id="teacherChip" title="โหมดครูเปิดอยู่: เปิดทุกบทโดยไม่ต้องผ่านตามลำดับ ผลและใบผ่านในโหมดนี้ไม่ใช่ผลจริง · คลิกเพื่อเปิดตั้งค่า">โหมดครู</button>
   <button class="hbtn liveChip hidden" id="liveChip" title="ห้องเล่นออนไลน์ที่เปิดอยู่ตอนนี้ · กดเพื่อดูรายการ คะแนน เวลา และเข้าชมการแข่งสด"><i></i>ห้องออนไลน์ <b id="liveN">–</b></button>
   <button class="hbtn" id="histBtn" title="รายงานผลประเมินผู้เล่น + Replay ย้อนหลัง (ต้องใช้รหัสพิเศษ)">📜 History การฝึก</button>
@@ -225,9 +227,9 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
   </div>
 </dialog>
 
-<script src="../mockup/scenarios.js?v=5.8"></script>
-<script src="../mockup/live-rooms.js?v=5.8"></script>
-<script type="module" src="../assets/hero3d.js?v=5.8"></script>
+<script src="../mockup/scenarios.js?v=5.9"></script>
+<script src="../mockup/live-rooms.js?v=5.9"></script>
+<script type="module" src="../assets/hero3d.js?v=5.9"></script>
 <script>
 // ======================================================================
 // หลักสูตร 4 บทบาท ไล่จากง่ายไปยาก แต่ละข้อมี: สถานการณ์ · สิ่งที่ต้องทำ ·
@@ -1400,7 +1402,7 @@ function renderHome() {
       <button class="btn" id="goFree">เปิด Free Control</button><button class="btn sec" id="goMenu">เมนู simulator ทั้งหมด</button></div>
       <div class="role free"><div class="ico">🌐</div><h3>เล่นออนไลน์ 2–4 เครื่อง</h3><p>สร้างห้องแล้วส่งรหัส 6 หลักให้เพื่อนเข้าร่วมจาก PC / laptop เครื่องอื่น เลือกทีมแดง / น้ำเงิน เลือกจำนวนผู้เล่น 2–4 คน ตำแหน่งที่ไม่มีคนให้ Bot ขับแทนได้ เปิดได้หลายห้องพร้อมกัน และมีประวัติการเล่นออนไลน์ย้อนหลัง</p>
       <button class="btn" id="goOnline">เปิดหน้าเล่นออนไลน์</button></div>
-      <div class="role free"><div class="ico">✅</div><h3>ทดสอบจอย Joy 1 / Joy 2</h3><p>เช็กจอยทีละตัวว่าเชื่อมต่อเรียบร้อย ปุ่มครบ แกนไปสุดทุกทิศ ไม่มี drift และทดสอบว่า 2 จอยทำงานแยกกันอิสระ รองรับ DualShock 4 และ Logitech F310 / F710 พร้อมวิธีต่อจอยและแก้ปัญหา ควรทำก่อนซ้อมทุกครั้ง · วันแข่งต้องต่อจอยด้วยสาย USB เท่านั้น เพราะ R904 ห้ามจอยไร้สายและ Bluetooth ระหว่างแมตช์ จึงควรซ้อมด้วยสาย USB ด้วย ส่วน Bluetooth และจอยไร้สายใช้ได้เฉพาะตอนซ้อมกับ simulator</p>
+      <div class="role free"><div class="ico">✅</div><h3>ทดสอบจอย Joy 1–4</h3><p>คอม 1 เครื่องต่อจอยได้สูงสุด 4 ตัว คุมหุ่นได้ 2 ตัว (แยกขับ / ยิง ช่วยกันคุม หรือแยกหุ่นตามจอย ตั้งใน simulator) · เช็กจอยทีละตัวว่าเชื่อมต่อเรียบร้อย ปุ่มครบ แกนไปสุดทุกทิศ ไม่มี drift และทดสอบว่า Joy 1 กับ Joy 2 ทำงานแยกกันอิสระ รองรับ DualShock 4 และ Logitech F310 / F710 พร้อมวิธีต่อจอยและแก้ปัญหา ควรทำก่อนซ้อมทุกครั้ง · วันแข่งต้องต่อจอยด้วยสาย USB เท่านั้น เพราะ R904 ห้ามจอยไร้สายและ Bluetooth ระหว่างแมตช์ จึงควรซ้อมด้วยสาย USB ด้วย ส่วน Bluetooth และจอยไร้สายใช้ได้เฉพาะตอนซ้อมกับ simulator</p>
       <div class="mut" style="font-size:13px">${pr ? '✓ ทดสอบปุ่มผ่านแล้ว' + (sk.length ? ` (ข้ามปุ่ม: ${esc(sk.join(', '))})` : '') : 'ยังไม่ได้ทดสอบปุ่มบนเครื่องนี้'} · ${(store.get('dca-pad-indep') || {}).ok === true ? '✓ 2 จอยแยกอิสระผ่านแล้ว' : 'ยังไม่ได้ทดสอบ 2 จอยแยกอิสระ'}</div>
       <a class="btn" href="${esc(padUrl())}" target="_blank">เปิดหน้าทดสอบจอย</a></div>
       <div class="role free"><div class="ico">📋</div><h3>ส่งผลให้โค้ช</h3><p>สรุปผลฝึกของเครื่องนี้ทุกบทบาท: ข้อที่ผ่านและยังไม่ผ่าน ข้อที่ตอบผิดบ่อย ผลสถานการณ์ 3D และผลทดสอบจอย คัดลอกเป็นข้อความส่งทาง LINE หรือดาวน์โหลดเป็นไฟล์ได้ · ถ้าตั้ง <b>รหัสทีม</b> ไว้ในหน้า ตั้งค่า ผลจะซิงก์ขึ้นเซิร์ฟเวอร์ให้โค้ชเห็นเอง</p>
@@ -1796,26 +1798,32 @@ $('navToggle').onclick = () => $('nav').classList.toggle('show');
 $('homeLink').onclick = () => go(null);
 addEventListener('hashchange', () => { const h = location.hash.slice(1); if ((h || null) !== ST.role) { ST.role = ROLES[h] ? h : null; save(); render(); } });
 { const h = location.hash.slice(1); if (ROLES[h]) ST.role = h; else if (location.hash === '#home') ST.role = null; }
-// ---------------- สถานะ Joy 1 / Joy 2 (มุมขวาบน) ----------------
-// ป้าย Joy 1 / Joy 2 (ลำดับเดียวกับ simulator และหน้าทดสอบ: ค่าที่ตั้งไว้ใน dca-pad-role หรือตัวที่ต่อก่อน = Joy 1)
-const padSeen = [false, false];
-const padKindTh = id => /054c|dualshock|dualsense|wireless controller|playstation|sony/i.test(id) ? 'DualShock 4' : /046d|logitech|f310|f710|dual action/i.test(id) ? 'Logitech' : /xbox|xinput|045e/i.test(id) ? 'Xbox' : 'จอย';
+// ---------------- สถานะ Joy 1-4 (มุมขวาบน) ----------------
+// ลำดับเดียวกับ simulator และหน้าทดสอบ: ค่าที่ตั้งไว้ใน dca-pad-role (ช่อง + รุ่นจอย) หรือตัวที่ต่อก่อน = Joy 1 · ป้ายสั้น ๆ รายละเอียดอยู่ใน tooltip
+const padSeen = [false, false, false, false];
+const padKindTh = id => /054c|dualshock|dualsense|wireless controller|playstation|sony/i.test(id) ? 'DS4' : /046d|logitech|f310|f710|dual action/i.test(id) ? 'Logitech' : /xbox|xinput|045e/i.test(id) ? 'Xbox' : 'จอย';
+const PAD_USE = { split: ['ขับ หุ่นที่ 1', 'ยิง หุ่นที่ 1', 'ขับ หุ่นที่ 2', 'ยิง หุ่นที่ 2'], both: ['หุ่นที่ 1', 'หุ่นที่ 1', 'หุ่นที่ 1', 'หุ่นที่ 1'], each: ['หุ่นที่ 1', 'หุ่นที่ 2', 'หุ่นที่ 1', 'หุ่นที่ 2'] };
 function padStatus() {
   const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(g => g && g.connected) : [];
   const pr = store.get('dca-pad-role'), role = isObj(pr) ? pr : {}, pt = store.get('dca-pad-tests'), tests = isObj(pt) ? pt : {};
-  const f = i => pads.find(g => g.index === i); let a = f(role.p1), b = f(role.p2); const rest = pads.filter(g => g !== a && g !== b); if (!a) a = rest.shift(); if (!b) b = rest.shift();
-  [a, b].forEach((p, k) => {
-    const n = k + 1, chip = $('padChip' + n), txt = $('padChipTxt' + n);
+  const dc = store.get('dca-drive-cfg'), mode = isObj(dc) && PAD_USE[dc.padMode] ? dc.padMode : isObj(dc) && dc.padMode === 'custom' ? 'custom' : 'split';
+  const got = [null, null, null, null];
+  [1, 2, 3, 4].forEach(n => { const g = pads.find(x => x.index === role['p' + n] && (!role['id' + n] || role['id' + n] === x.id) && !got.includes(x)); if (g) got[n - 1] = g; });
+  [1, 2, 3, 4].forEach(n => { if (!got[n - 1] && role['id' + n]) { const g = pads.find(x => x.id === role['id' + n] && !got.includes(x)); if (g) got[n - 1] = g; } });
+  const rest = pads.filter(g => !got.includes(g)); for (let i = 0; i < 4; i++) if (!got[i]) got[i] = rest.shift() || null;
+  got.forEach((p, k) => {
+    const n = k + 1, chip = $('padChip' + n), txt = $('padChipTxt' + n); if (!chip) return;
     try { const u = new URL(padUrl()); u.searchParams.set('pad', n); chip.href = u.href; } catch {}
+    const use = mode === 'custom' ? 'ตามที่ตั้งใน simulator' : PAD_USE[mode][k];
     if (p) {
       padSeen[k] = true; const ok = tests[p.index + '|' + p.id]?.ok === true || tests[p.id]?.ok === true;
-      chip.className = 'pad on'; txt.textContent = `Joy ${n}: ${padKindTh(p.id)}${ok ? ' ✓' : ''}`;
-      chip.title = `Joy ${n} (${n === 1 ? 'คนขับ' : 'คนยิง'})\n${p.id}\nmapping: ${p.mapping || 'ไม่ระบุ'}\n${ok ? 'ทดสอบปุ่มผ่านแล้ว' : 'คลิกเพื่อทดสอบปุ่มทั้งหมด'}`;
+      chip.className = 'pad on'; txt.textContent = `Joy ${n} ${padKindTh(p.id)}${ok ? ' ✓' : ''}`;
+      chip.title = `Joy ${n} · ${use}\n${p.id}\nmapping: ${p.mapping || 'ไม่ระบุ'}\n${ok ? 'ทดสอบปุ่มผ่านแล้ว' : 'คลิกเพื่อทดสอบปุ่มทั้งหมด'}`;
     } else if (!navigator.getGamepads) {
-      chip.className = 'pad off'; txt.textContent = `Joy ${n}: เบราว์เซอร์ไม่รองรับ`; chip.title = 'ใช้ Chrome, Edge หรือ Safari';
+      chip.className = 'pad off'; txt.textContent = `Joy ${n}`; chip.title = 'เบราว์เซอร์นี้ไม่รองรับจอย ใช้ Chrome, Edge หรือ Safari';
     } else {
-      chip.className = 'pad' + (padSeen[k] ? ' off' : ''); txt.textContent = `Joy ${n}: ${padSeen[k] ? 'หลุด' : 'ยังไม่เชื่อม'}`;
-      chip.title = padSeen[k] ? 'ตรวจสายหรือแบตเตอรี่ แล้วกดปุ่มบนจอยอีกครั้ง' : n === 2 ? 'ต่อจอยตัวที่ 2 (คนยิง) แล้วกดปุ่มใดก็ได้ 1 ครั้ง' : 'ต่อจอย (DualShock 4 หรือ Logitech F310) แล้วกดปุ่มใดก็ได้ 1 ครั้ง';
+      chip.className = 'pad' + (padSeen[k] ? ' off' : ''); txt.textContent = `Joy ${n}${padSeen[k] ? ' หลุด' : ''}`;
+      chip.title = padSeen[k] ? `Joy ${n} หลุด · ตรวจสายหรือแบตเตอรี่ แล้วกดปุ่มบนจอยอีกครั้ง` : `Joy ${n}: ยังไม่เชื่อม · ต่อจอยแล้วกดปุ่มใดก็ได้ 1 ครั้ง · ${use} (คอม 1 เครื่องใช้ได้สูงสุด 4 จอย คุมหุ่น 2 ตัว)`;
     }
   });
 }
