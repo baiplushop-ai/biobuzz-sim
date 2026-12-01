@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.9" rel="stylesheet">
+<link href="../assets/brand.css?v=6.0" rel="stylesheet">
+<script src="../assets/i18n.js?v=6.0"></script>
 <style>
 :root {
   --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0;
@@ -83,10 +84,11 @@ dialog::backdrop { background:rgba(0,0,0,.5) }
 </head>
 <body>
 <header class="bz">
-  <div><h1>📋 Scouting <span>BIOBUZZ</span></h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับเครื่องอื่นให้กดรีเฟรช">v5.9</div></div>
+  <div><h1>📋 Scouting <span>BIOBUZZ</span></h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับเครื่องอื่นให้กดรีเฟรช">v6.0</div></div>
   <span class="sp"></span>
   <button class="chip" id="syncChip" title="สถานะการส่งข้อมูลขึ้นเซิร์ฟเวอร์ (กดเพื่อซิงก์ตอนนี้)">⚪ ยังไม่ซิงก์</button>
   <a class="chip" href="../coach-training/#home" style="text-decoration:none">← หน้า Home</a>
+  <span id="langSlot"></span><script>if (window.BZLang) document.getElementById('langSlot').replaceWith(BZLang.switcher()); else document.getElementById('langSlot').remove();</script>
 </header>
 <nav class="tabs" id="tabs">
   <button data-tab="form" class="on">📝 จดแมตช์</button>
@@ -255,10 +257,10 @@ function openTeam(team) {
     ${s.n ? `<div class="kv"><div><b>${s.net}</b><span>คะแนนสุทธิเฉลี่ย*</span></div><div><b>${s.auto}</b><span>AUTO เฉลี่ย</span></div><div><b>${s.cell}</b><span>เข้า CELL / แมตช์</span></div><div><b>${s.acc ?? '—'}%</b><span>ความแม่น</span></div>
       <div><b>${s.flower}</b><span>FLOWER / แมตช์</span></div><div><b>${s.park}%</b><span>PARK ได้</span></div><div><b>${s.foul}</b><span>FOUL ให้คู่แข่ง / แมตช์</span></div><div><b>${s.broke}%</b><span>หุ่นมีปัญหา</span></div></div>
       <div class="q">คะแนนสุทธิแต่ละแมตช์</div>${spark(s.recs.filter(r => !r.noShow).map(r => recPts(r).net))}` : '<p class="mut">ยังไม่มีข้อมูลแมตช์</p>'}
-    ${p ? `<div class="q">🔧 ข้อมูล Pit</div><div style="font-size:14px">${p.name ? esc(p.name) + ' · ' : ''}${pitTxt(p)}${p.note ? `<br><span class="mut">${esc(p.note)}</span>` : ''}</div>` : ''}
+    ${p ? `<div class="q">🔧 ข้อมูล Pit</div><div style="font-size:14px">${p.name ? esc(p.name) + ' · ' : ''}${pitTxt(p)}${p.note ? `<br><span class="mut"><span data-notr>${esc(p.note)}</span></span>` : ''}</div>` : ''}
     <div class="q">บันทึกแต่ละแมตช์</div>
     <div class="tw" style="max-height:40vh"><table><thead><tr><th>แมตช์</th><th>AUTO</th><th>CELL</th><th>พลาด</th><th>FLOWER</th><th>PARK</th><th>FOUL</th><th>ยิงจาก</th><th>เกมรับ</th><th>สุทธิ</th></tr></thead><tbody>
-    ${s.recs.map(r => `<tr><td>Q${r.match} <span class="${r.alliance === 'red' ? 'r' : 'b'}">●</span> ${r.noShow ? '<span class="bad">ไม่มา</span>' : BR[r.broke]}</td>${r.noShow ? '<td colspan="9"></td>' : `<td>${r.aLeave ? 'L' : ''}${r.aPark ? 'P' : ''} ${r.aCell}</td><td>${r.tCell}</td><td>${r.aMiss + r.tMiss}</td><td>${r.tFlowerP + r.tFlowerN}</td><td>${PK[r.park]}</td><td>${r.minor ? r.minor + 'm ' : ''}${r.major ? r.major + 'M' : ''}${r.card !== 'none' ? (r.card === 'red' ? '🟥' : '🟨') : ''}</td><td>${Z[r.shotZone] || '—'}</td><td>${DEFN[r.defense]}</td><td><b>${r1(recPts(r).net)}</b></td>`}</tr>${r.note ? `<tr><td colspan="10" class="mut" style="text-align:left;white-space:normal">📝 ${esc(r.note)} <span style="font-size:11px">— ${esc(r.scout || r.src || '')}</span></td></tr>` : ''}`).join('')}</tbody></table></div>
+    ${s.recs.map(r => `<tr><td>Q${r.match} <span class="${r.alliance === 'red' ? 'r' : 'b'}">●</span> ${r.noShow ? '<span class="bad">ไม่มา</span>' : BR[r.broke]}</td>${r.noShow ? '<td colspan="9"></td>' : `<td>${r.aLeave ? 'L' : ''}${r.aPark ? 'P' : ''} ${r.aCell}</td><td>${r.tCell}</td><td>${r.aMiss + r.tMiss}</td><td>${r.tFlowerP + r.tFlowerN}</td><td>${PK[r.park]}</td><td>${r.minor ? r.minor + 'm ' : ''}${r.major ? r.major + 'M' : ''}${r.card !== 'none' ? (r.card === 'red' ? '🟥' : '🟨') : ''}</td><td>${Z[r.shotZone] || '—'}</td><td>${DEFN[r.defense]}</td><td><b>${r1(recPts(r).net)}</b></td>`}</tr>${r.note ? `<tr><td colspan="10" class="mut" style="text-align:left;white-space:normal">📝 <span data-notr>${esc(r.note)}</span> <span style="font-size:11px">— ${esc(r.scout || r.src || '')}</span></td></tr>` : ''}`).join('')}</tbody></table></div>
     <div class="row" style="margin-top:10px"><button type="button" class="btn sec" id="tAddPick">➕ เพิ่มใน Pick list</button></div>`;
   $('tAddPick').onclick = () => { addPick(team); toast('เพิ่มทีม ' + team + ' ใน Pick list แล้ว'); };
   if (!$('teamDlg').open) $('teamDlg').showModal();

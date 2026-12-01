@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.9" rel="stylesheet">
+<link href="../assets/brand.css?v=6.0" rel="stylesheet">
+<script src="../assets/i18n.js?v=6.0"></script>
 <style>
   :root { --bg:#141518; --panel:rgba(24,25,28,.9); --fg:#efefeb; --mut:#a3a7ad; --yel:#ffc20e; --red:#e4453c; --blu:#3a7bd5; --grn:#3ec97a; --line:rgba(255,255,255,.12); }
   * { box-sizing:border-box }
@@ -200,9 +201,9 @@ function loadFail() {
 }
 setTimeout(loadFail, 12000);
 </script>
-<script src="scenarios.js?v=5.9"></script>
-<script src="live-rooms.js?v=5.9"></script>
-<script src="analyst.js?v=5.9"></script>
+<script src="scenarios.js?v=6.0"></script>
+<script src="live-rooms.js?v=6.0"></script>
+<script src="analyst.js?v=6.0"></script>
 <script type="importmap">{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" } }</script>
 <script type="module" onerror="loadFail()">
 import * as THREE from 'three';
@@ -1041,7 +1042,7 @@ function relabel(plan) {
   S.robots.forEach((r, i) => { const g = robotMeshes[i]?.userData; if (!g) return; const js = plan.filter(a => a.rb === r.id).map(a => a.n), t = multi && js.length ? `${r.id} J${js.join('+')}` : r.id;
     if (g.lt === t) return; g.lt = t; const old = g.label, nl = makeLabel(t, r.alliance === 'red' ? '#e4453c' : '#3a7bd5', t.length > 4); nl.position.copy(old.position); nl.visible = old.visible; old.parent.add(nl); old.parent.remove(old); old.material.map.dispose(); old.material.dispose(); g.label = nl; });
 }
-function makeLabel(text, color, wide = false) { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 256, 96); x.font = `bold ${wide ? 50 : 60}px Sarabun, sans-serif`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 48, 244); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(0.4, 0.15, 1); return s; }
+function makeLabel(text, color, wide = false) { text = window.BZLang ? BZLang.t(text) : text; const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 256, 96); x.font = `bold ${wide ? 50 : 60}px Sarabun, sans-serif`; x.fillStyle = color; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 128, 48, 244); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(0.4, 0.15, 1); return s; }
 // ปืนยิง: ปลายปืนอยู่ตรงจุดปล่อยลูกจริง (ความสูง lh, หน้าศูนย์กลางหุ่น 5 ซม. เหมือน shotStart / launch) และเงยขึ้นไปทางด้านหน้าหุ่น (ฝั่ง intake) ตามมุมยิง
 const BARREL = 0.16;
 function aimBarrel(sh, elevDeg, lh) { const el = elevDeg * Math.PI / 180; sh.rotation.set(-(Math.PI / 2 - el), 0, 0); sh.position.set(0, lh - Math.sin(el) * BARREL / 2, -0.05 + Math.cos(el) * BARREL / 2); }
@@ -1464,7 +1465,7 @@ function showIntro() {
 function showMenu() {
   const groups = { coach: [], driver: [], operator: [], hp: [] };
   Object.entries(SCN_ALL).forEach(([id, s]) => (groups[s.role || 'coach'] || groups.coach).push(`<a href="?s=${encodeURIComponent(id)}"><b>${esc(id)}</b> ${esc(s.title)}</a>`));
-  ov(true, `<h2 style="text-transform:uppercase;letter-spacing:.02em">BIOBUZZ <span style="color:var(--fg)">Simulator</span> · 3D <span class="mut" style="font-size:12px;font-weight:400">v5.9</span></h2><p>สนามตามขนาดในคู่มือ 2026‑27 · ขับ RED 1 ด้วยจอย (DualShock 4 / Logitech) หรือคีย์บอร์ดของ laptop / PC</p>${devHint()}
+  ov(true, `<h2 style="text-transform:uppercase;letter-spacing:.02em">BIOBUZZ <span style="color:var(--fg)">Simulator</span> · 3D <span class="mut" style="font-size:12px;font-weight:400">v6.0</span></h2><p>สนามตามขนาดในคู่มือ 2026‑27 · ขับ RED 1 ด้วยจอย (DualShock 4 / Logitech) หรือคีย์บอร์ดของ laptop / PC</p>${devHint()}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="mFree">Free Control (คนขับบังคับหุ่นอิสระ)</button><button id="mTele" class="sec">แมตช์ TELEOP 2:00</button><button id="mFull" class="sec">แมตช์เต็ม AUTO + TELEOP</button><button class="sec" data-href="gamepad-test.html">🎮 ทดสอบจอย</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="mNet">🌐 เล่นออนไลน์ 2–4 เครื่อง (สร้างห้อง / เข้าร่วม)</button><button id="mHist" class="sec">📜 ประวัติการเล่นออนไลน์</button><button id="mOpen" class="sec" title="เปิดไฟล์ .json ที่บันทึกจากกล่องผลประเมินผู้เล่น (ผู้ชมพิเศษ) เพื่อดูรายงานและ Replay อีกครั้ง">📂 เปิดไฟล์รายงาน / Replay</button>${window.BBAna?.reports?.length ? '<button id="mLastRep" class="sec">📊 รายงานล่าสุด (' + window.BBAna.reports.length + ')</button>' : ''}</div>
     <div id="mcfg" class="mcfg"></div>
@@ -2249,7 +2250,7 @@ function chatPaint(jump) {
   const near = jump || b.scrollHeight - b.scrollTop - b.clientHeight < 40;  // กำลังเลื่อนอ่านข้อความเก่า = ไม่ดึงลงล่างให้
   const items = [...(R.log || []).map(e => ({ ts: e.ts, ev: e.t })), ...(R.chat || []).map(m => ({ ...m, ts: +m.ts || 0 }))].sort((a, b) => a.ts - b.ts);
   b.innerHTML = items.length ? items.map(e => e.ev != null ? `<div class="cEv"><span>${esc(e.ev)}</span><span class="ct">${fmtClock(e.ts).slice(0, 5)}</span></div>`
-    : `<div class="cMsg${e.id === NET.id ? ' me' : ''}"><span class="cx"><span class="cn" style="color:${e.c === 'r' ? 'var(--red)' : e.c === 'b' ? '#6aa2ff' : 'var(--mut)'}">${esc(String(e.n || ''))}${e.id === 'H' ? ' · host' : ''}:</span> ${esc(String(e.x || ''))}</span><span class="ct">${fmtClock(e.ts).slice(0, 5)}</span></div>`).join('')
+    : `<div class="cMsg${e.id === NET.id ? ' me' : ''}"><span class="cx" data-notr><span class="cn" style="color:${e.c === 'r' ? 'var(--red)' : e.c === 'b' ? '#6aa2ff' : 'var(--mut)'}">${esc(String(e.n || ''))}${e.id === 'H' ? ' · host' : ''}:</span> ${esc(String(e.x || ''))}</span><span class="ct">${fmtClock(e.ts).slice(0, 5)}</span></div>`).join('')
     : '<div class="cEv">ยังไม่มีข้อความ · พิมพ์ทักทายเพื่อนได้เลย 👋</div>';
   if (near) { b.style.scrollBehavior = 'auto'; b.scrollTop = b.scrollHeight; b.style.scrollBehavior = ''; }
 }

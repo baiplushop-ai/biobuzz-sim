@@ -138,7 +138,9 @@ export default async req => {
   if (!ps.length) return json({ ok: false, why: 'nokey', msg: 'ยังไม่ได้ตั้งคีย์ AI ใน Netlify (OPENROUTER_API_KEY)' }, 501);
   if (!d.report || typeof d.report !== 'object' || !Array.isArray(d.report.players) || !d.report.players.length) return json({ ok: false, why: 'report' }, 400);
   if (!(await quota())) return json({ ok: false, why: 'quota', msg: `เกินโควตา ${hourly()} ครั้ง/ชม.` }, 429);
-  const brief = d.mode === 'brief', content = `${brief ? BRIEF : FULL}\n\nข้อมูล (JSON):\n${JSON.stringify(d.report)}`;
+  /* หน้าเว็บตั้งเป็น English: ให้ AI ตอบเป็นภาษาอังกฤษทั้งหมด (หัวข้อด้วย) ศัพท์เกมคงเดิม */
+  const en = d.lang === 'en', lang = en ? '\n\nLANGUAGE: Write the entire answer in English, including the section headings (translate the Thai headings above). Keep FTC game terms such as HIVE, CELL, POLLEN, NECTAR, FLOWER, PARK, TELEOP as they are.' : '';
+  const brief = d.mode === 'brief', content = `${brief ? BRIEF : FULL}${lang}\n\nข้อมูล (JSON):\n${JSON.stringify(d.report)}`;
   // AI อาจใช้เวลา 20-40 วิ แต่ Netlify ตัดการเชื่อมต่อที่เงียบเกิน ~26 วิ → ตอบแบบ stream: ส่งช่องว่าง 1 ตัวทุก 5 วิระหว่างรอ แล้วต่อด้วย JSON
   // (JSON.parse ข้ามช่องว่างนำหน้าได้) · ผลผิดพลาดหลังเริ่ม stream บอกรหัสใน status แทน HTTP status
   // ลองรุ่นฟรีก่อนโดยจำกัดเวลา (ช้า / ตอบว่าง / เต็มโควตา = ใช้รุ่นเสียเงินต่อทันทีด้วยเวลาที่เหลือ) · คิดเงินเฉพาะรุ่นที่ตอบจริง

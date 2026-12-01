@@ -14,7 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c1e">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700;800&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
-<link href="../assets/brand.css?v=5.9" rel="stylesheet">
+<link href="../assets/brand.css?v=6.0" rel="stylesheet">
+<script src="../assets/i18n.js?v=6.0"></script>
 <style>
 :root {
   --bg:#f6f4ee; --surface:#ffffff; --surface2:#f0ede4; --fg:#1d1f24; --mut:#626a75; --line:#dedad0;
@@ -129,7 +130,7 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
 <body>
 <header class="bz">
   <button class="hbtn" id="navToggle">☰ บทเรียน</button>
-  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v5.9</div></div>
+  <div class="brand"><h1 id="homeLink">Drive Team <span>Academy</span> · BIOBUZZ</h1><div class="ver" title="เวอร์ชันของเว็บ ถ้าเลขไม่ตรงกับในทีม ให้กดรีเฟรช">v6.0</div></div>
   <div class="row" id="roleTabs"></div>
   <div class="prog"><div id="progBar" style="width:0%"></div></div>
   <span id="progTxt"></span>
@@ -143,7 +144,9 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
   <a class="hbtn" href="../scouting/" style="text-decoration:none" title="จดข้อมูลทีมอื่นทีละแมตช์ในวันแข่ง และทำ Pick list สำหรับ Alliance Selection (ใช้บนมือถือได้ ไม่มีเน็ตก็จดได้)">📋 Scouting</a>
   <button class="hbtn" id="btnReport">ส่งผลให้โค้ช</button>
   <button class="hbtn" id="btnSettings">ตั้งค่า</button>
+  <span id="langSlot"></span>
 </header>
+<script>if (window.BZLang) document.getElementById('langSlot').replaceWith(BZLang.switcher()); else document.getElementById('langSlot').remove();</script>
 <div id="banners"></div>
 <div id="homeView" class="home"></div>
 <div class="layout hidden" id="roleView">
@@ -214,7 +217,7 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
     <label style="flex:1;min-width:200px">ชื่อผู้ฝึก<br><input type="text" id="repName" maxlength="60"></label>
     <label style="flex:1;min-width:200px">ทีม / เลขทีม<br><input type="text" id="repTeam" maxlength="60"></label>
   </div>
-  <textarea id="repTxt" rows="14" readonly style="margin-top:10px" aria-label="ข้อความสรุปผลฝึก"></textarea>
+  <textarea id="repTxt" data-tr rows="14" readonly style="margin-top:10px" aria-label="ข้อความสรุปผลฝึก"></textarea>
   <div class="row" style="margin-top:10px">
     <button class="btn" id="repCopy">คัดลอกข้อความ</button>
     <button class="btn sec" id="repJson">ดาวน์โหลดไฟล์ .json</button>
@@ -227,9 +230,9 @@ textarea { font:inherit; font-size:13px; line-height:1.5; padding:8px; border-ra
   </div>
 </dialog>
 
-<script src="../mockup/scenarios.js?v=5.9"></script>
-<script src="../mockup/live-rooms.js?v=5.9"></script>
-<script type="module" src="../assets/hero3d.js?v=5.9"></script>
+<script src="../mockup/scenarios.js?v=6.0"></script>
+<script src="../mockup/live-rooms.js?v=6.0"></script>
+<script type="module" src="../assets/hero3d.js?v=6.0"></script>
 <script>
 // ======================================================================
 // หลักสูตร 4 บทบาท ไล่จากง่ายไปยาก แต่ละข้อมี: สถานการณ์ · สิ่งที่ต้องทำ ·
@@ -1385,7 +1388,8 @@ function optOrder(role, d, qi) {
 let HERO = null;
 function heroEl() {
   if (!HERO) { HERO = document.createElement('div'); HERO.className = 'bz-hero'; HERO.id = 'bzHero';
-    HERO.innerHTML = `<img class="bz-static" src="../assets/biobuzz-cover.jpg?v=5.8" width="1200" height="630" alt="BIOBUZZ Simulator by KMUTNB Gears · เล่นได้ทั้ง keyboard / controller · ซ้อมกับ AI / ซ้อมออนไลน์กับทีมอื่น"><canvas class="bz-3d" aria-hidden="true"></canvas><img class="bz-front" src="../assets/hero-front.webp?v=5.8" width="1200" height="630" alt="" aria-hidden="true">`; }
+    const en = window.BZLang?.lang === 'en' ? '-en' : '';
+    HERO.innerHTML = `<img class="bz-static" src="../assets/biobuzz-cover${en}.jpg?v=6.0" width="1200" height="630" alt="BIOBUZZ Simulator by KMUTNB Gears · เล่นได้ทั้ง keyboard / controller · ซ้อมกับ AI / ซ้อมออนไลน์กับทีมอื่น"><canvas class="bz-3d" aria-hidden="true"></canvas><img class="bz-front" src="../assets/hero-front${en}.webp?v=6.0" width="1200" height="630" alt="" aria-hidden="true">`; }
   return HERO;
 }
 function renderHome() {
