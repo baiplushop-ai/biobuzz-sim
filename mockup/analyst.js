@@ -83,8 +83,9 @@
           const dr = [...p.drops].reverse().find(x => !x.used && f.el - x.el < 2) || { el: f.el, d: r.d, brg: r.brg, v: spd, w, gmin: r.gmin, gmax: r.gmax };
           dr.used = true;
           if (p.s0 != null && dr.el >= (M.startEl ?? 0)) {
-            const sh = { el: r1(dr.el), t: fmtEl(dr.el), d: +dr.d.toFixed(2), gate: dr.d >= dr.gmin && dr.d <= dr.gmax, still: dr.v <= 0.1 && dr.w <= 0.17, aim: dr.brg <= 37, v: +dr.v.toFixed(2), hit: null };
-            p.shotsEv.push(sh); evPush(p, Object.assign({ k: 'shot' }, sh));
+            const sh = { k: 'shot', el: r1(dr.el), t: fmtEl(dr.el), d: +dr.d.toFixed(2), gate: dr.d >= dr.gmin && dr.d <= dr.gmax, still: dr.v <= 0.1 && dr.w <= 0.17, aim: dr.brg <= 37, v: +dr.v.toFixed(2), hit: null };
+            /* ใช้ออบเจกต์เดียวกันในรายการเหตุการณ์ ผลเข้า / พลาดที่รู้ทีหลัง (ภายใน ~5 วิ) จึงตรงกับในจังหวะสำคัญและข้อมูลที่ส่งให้ AI */
+            p.shotsEv.push(sh); evPush(p, sh);
             if (play) bucketOf(p).shots++;
           }
           endIdle(p); endHold(p);
