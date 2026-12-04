@@ -1403,7 +1403,8 @@ function renderHome() {
     <div class="card" id="homeLive"></div>
     <div class="roles">
       <div class="role free"><div class="ico">🕹️</div><h3>Free Control</h3><p>คนขับบังคับหุ่นได้ทุกฟังก์ชันเหมือนหุ่นจริงบนสนามเต็ม: เดิน สไลด์ หมุน เก็บลูก ยิง วาง FLOWER ดึงลูก คายลูก ไม่จับเวลา ตั้งค่าหุ่นให้ตรงกับหุ่นจริงของทีมได้ (ความเร็ว อัตราเร่ง การหมุน การสไลด์ mecanum เส้นโค้งจอย deadzone) และค่านี้ใช้กับทุกสถานการณ์</p>
-      <button class="btn" id="goFree">เปิด Free Control</button><button class="btn sec" id="goMenu">เมนู simulator ทั้งหมด</button></div>
+      <button class="btn" id="goFree">เปิด Free Control</button><button class="btn sec" id="goMenu">เมนู simulator ทั้งหมด</button>
+        <div style="margin-top:8px"><button class="btn sec" id="goAuto">🤖 Auto Robot · 30 plans</button></div></div>
       <div class="role free"><div class="ico">🌐</div><h3>เล่นออนไลน์ 2–4 เครื่อง</h3><p>สร้างห้องแล้วส่งรหัส 6 หลักให้เพื่อนเข้าร่วมจาก PC / laptop เครื่องอื่น เลือกทีมแดง / น้ำเงิน เลือกจำนวนผู้เล่น 2–4 คน ตำแหน่งที่ไม่มีคนให้ Bot ขับแทนได้ เปิดได้หลายห้องพร้อมกัน และมีประวัติการเล่นออนไลน์ย้อนหลัง</p>
       <button class="btn" id="goOnline">เปิดหน้าเล่นออนไลน์</button></div>
       <div class="role free"><div class="ico">✅</div><h3>ทดสอบจอย Joy 1–4</h3><p>คอม 1 เครื่องต่อจอยได้สูงสุด 4 ตัว คุมหุ่นได้ 2 ตัว (แยกขับ / ยิง ช่วยกันคุม หรือแยกหุ่นตามจอย ตั้งใน simulator) · เช็กจอยทีละตัวว่าเชื่อมต่อเรียบร้อย ปุ่มครบ แกนไปสุดทุกทิศ ไม่มี drift และทดสอบว่า Joy 1 กับ Joy 2 ทำงานแยกกันอิสระ รองรับ DualShock 4 และ Logitech F310 / F710 พร้อมวิธีต่อจอยและแก้ปัญหา ควรทำก่อนซ้อมทุกครั้ง · วันแข่งต้องต่อจอยด้วยสาย USB เท่านั้น เพราะ R904 ห้ามจอยไร้สายและ Bluetooth ระหว่างแมตช์ จึงควรซ้อมด้วยสาย USB ด้วย ส่วน Bluetooth และจอยไร้สายใช้ได้เฉพาะตอนซ้อมกับ simulator</p>
@@ -1419,7 +1420,7 @@ function renderHome() {
     <div class="card"><h4>ฝึกเป็นทีม</h4><ul class="act"><li>Drive Coach กับ Driver ใช้สถานการณ์ร่วมกันได้ เช่น 5.3 คู่แข่งเล่นเกมรับ ผ่านรอบเดียวนับให้ทั้งสองบทบาท</li><li>สถานการณ์ของ Human Player ให้หุ่นทุกตัวขับโดย AI คนฝึกกดปุ่ม H เพื่อปล่อย NECTAR</li><li>ความคืบหน้าเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ถ้าเปลี่ยนเครื่องต้องเริ่มนับใหม่ ใช้ปุ่ม "ส่งผลให้โค้ช" เพื่อส่งสรุปผลของเครื่องนี้ให้โค้ช</li></ul></div>`;
   $('heroSlot').replaceWith(heroEl());
   $('homeView').querySelectorAll('button[data-role]').forEach(b => b.onclick = () => go(b.dataset.role));
-  $('goFree').onclick = () => openSim('?mode=free'); $('goMenu').onclick = () => openSim(''); $('goOnline').onclick = () => openSim('?mode=online');
+  $('goFree').onclick = () => openSim('?mode=free'); $('goMenu').onclick = () => openSim(''); $('goAuto').onclick = () => { location.href = '../mockup/auto-robot.html'; }; $('goOnline').onclick = () => openSim('?mode=online');
   $('homeReport').onclick = openReport; $('homeTeam').onclick = teamOpen;
   if (window.LiveRooms) LiveRooms.mount($('homeLive'), { onWatch: watchRoom }); else $('homeLive').remove();
   const imp = $('impFile'); if (imp) imp.onchange = () => importReports(imp.files);

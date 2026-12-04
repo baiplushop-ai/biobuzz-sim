@@ -58,6 +58,9 @@ ul.assume{font-size:13px;padding-left:18px;margin:0}
 #gate.shake .box{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .hide{display:none!important}
+.cb{margin:0 0 8px}
+.cbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.cp{padding:4px 10px;font-size:13px}
 .card,.layout>div{min-width:0}
 pre{max-width:100%}
 @media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.grid2{grid-template-columns:1fr}}
@@ -141,7 +144,8 @@ const UI = {
     pts: 'แต้มเฉลี่ย', tp1: 'P(TIP ≥1)', tp2: 'P(TIP 2 ครั้ง)', probNote: 'ค่าจากแบบจำลองวิเคราะห์ ไม่ใช่ภาพ 3D',
     assume: 'สมมติฐานที่ใช้', steps: 'ลำดับการทำงานของแผน', ourRobot: 'หุ่นเรา (R1)', partner: 'พันธมิตร (R2)',
     code: 'ตรรกะที่หุ่นต้องเขียนโค้ด (แนวทาง Road Runner / Actions)', codeNote: 'โค้ดด้านล่างสร้างจากลำดับของแผนนี้ ภาษาโค้ดเป็นอังกฤษ คอมเมนต์ท้ายบรรทัดคือกติกาที่เกี่ยวข้อง',
-    gBase: 'A–J · ทีมฐาน', gPartner: 'P1–P10 · เมื่อพันธมิตรยิงได้', gFault: 'X1–X10 · เมื่อหุ่นมีปัญหา'
+    gBase: 'A–J · ทีมฐาน', gPartner: 'P1–P10 · เมื่อพันธมิตรยิงได้', gFault: 'X1–X10 · เมื่อหุ่นมีปัญหา',
+    copy: 'คัดลอกโค้ด', copied: 'คัดลอกแล้ว ✓', copyAll: 'คัดลอกทั้งหมด', copyNote: 'คัดลอกเฉพาะบรรทัดโค้ด ไม่มีคอมเมนต์และคำอธิบายติดไป'
   },
   en: {
     h1s: '· 30 plans', subLine: 'Press play to watch our robot run that plan in the real 3D simulator. The analysis numbers are a model under the stated assumptions.',
@@ -154,7 +158,8 @@ const UI = {
     pts: 'Avg pts', tp1: 'P(TIP ≥1)', tp2: 'P(2 TIPs)', probNote: 'From the analysis model, not the 3D view',
     assume: 'Assumptions used', steps: 'Plan sequence', ourRobot: 'Our robot (R1)', partner: 'Partner (R2)',
     code: 'Programming logic the robot needs (Road Runner / Actions style)', codeNote: 'Generated from this plan. Code is English; trailing comments name the FTC rule involved.',
-    gBase: 'A–J · core plans', gPartner: 'P1–P10 · when the partner can shoot', gFault: 'X1–X10 · when the robot has a problem'
+    gBase: 'A–J · core plans', gPartner: 'P1–P10 · when the partner can shoot', gFault: 'X1–X10 · when the robot has a problem',
+    copy: 'Copy code', copied: 'Copied ✓', copyAll: 'Copy all', copyNote: 'Copies only the code lines. No comments or explanations are included.'
   }
 };
 const TR = k => UI[LANG][k];
@@ -441,29 +446,46 @@ function build(plan, p, seed) {
 }
 
 
-/* ===================== ตรรกะโค้ดที่หุ่นต้องเขียน (สร้างจากลำดับการทำงานของแผน) ===================== */
+/* ===================== ตรรกะโค้ดที่หุ่นต้องเขียน (สร้างจากลำดับการทำงานของแผน) =====================
+   แต่ละบรรทัด: [โค้ด, หมายเหตุกติกา, ระดับการย่อหน้า] · ปุ่มคัดลอกเอาเฉพาะคอลัมน์โค้ด */
 function codeOf(plan, id) {
-  const acts = plan[id] || [];
-  const out = [`// ${id === 'R1' ? 'OUR robot (R1)' : 'PARTNER robot'} · plan ${plan.id}`];
+  const acts = plan[id] || [], L = [];
+  const add = (c, n = '', ind = 0) => L.push([c, n, ind]);
   for (const a of acts) {
-    if (a.a === 'wait') out.push(`sleep(${a.s}s)                 // G401: hands off the robot during AUTO`);
-    else if (a.a === 'move') out.push(`drive.toPose(${a.to}, heading=${a.face ? 'aim at CELL ' + a.face : a.h != null ? a.h + '°' : 'keep'})   // G402: stay on our side`);
-    else if (a.a === 'leave') out.push(`drive.forward(12in)              // LEAVE: off the wall → +3`);
-    else if (a.a === 'park') out.push(`drive.toPose(PARK)                // PARK: partly in LOADING ZONE at 0:30 → +5 (G404, G421)`);
-    else if (a.a === 'intake') out.push(a.src === 'fallen' ? `waitUntil(flipDone + 1.0)      // G409: wait for balls to touch the floor\nintake.untilCount(4)            // G407: never hold more than 4` : `intake.run(${a.dur}s, until count = 4)   // G407: stop at 4 balls · source: ${a.src}`);
-    else if (a.a === 'shoot') out.push(`shooter.setRpm(rpmTable.lookup(dist(pose, hive.upCell)))   // hood fixed, interpolated table\nfor (i = 1..${a.n}):\n    if (hive.flipping) waitUntilStill()     // 10.5.1: never shoot into a flipping HIVE\n    aimAt(hive.upCell); waitStill(0.3s); fire()\n    if (expectedWeight(hive.upCell) >= 7.4) waitLandingAndDetectTip(0.9s)   // G417 check`);
+    if (a.a === 'wait') add(`sleep(${a.s});`, 'G401: hands off the robot during AUTO');
+    else if (a.a === 'move') {
+      const face = a.face === 'up' ? 'aimAtUpCell()' : a.face ? `aimAt(CELL_${a.face})` : a.h != null ? `Math.toRadians(${a.h})` : 'null';
+      add(`drive.goTo(${a.to}, ${face});`, a.face ? 'G402: stay on our side (x < 0)' : '');
+    }
+    else if (a.a === 'leave') add('drive.forward(12);', 'LEAVE: off the wall → +3');
+    else if (a.a === 'park') add('drive.goTo(PARK);', 'PARK: partly in LOADING ZONE at 0:30 → +5 (G404, G421)');
+    else if (a.a === 'intake') {
+      if (a.src === 'fallen') add('waitUntil(hive.flipDone + 1.0);', 'G409: wait for balls to touch the floor');
+      add(`intake.collect(${a.max ?? 4}, ${a.dur});`, `G407: never hold more than 4 · source: ${a.src}${a.fail ? ' (test: this pickup fails)' : ''}`);
+    }
+    else if (a.a === 'shoot') {
+      add('shooter.setRpm(rpmTable.lookup(distance(pose, hive.upCell)));', 'hood fixed, interpolated table (Shooter Data)');
+      add(`for (int i = 0; i < ${a.n}; i++) {`, '');
+      add('waitUntilHiveStill();', '10.5.1: never shoot into a flipping HIVE', 1);
+      add('aimAt(hive.upCell);', 'G417: never hit the HIVE frame', 1);
+      add('waitStill(0.3);', '', 1);
+      add('shooter.fire();', '', 1);
+      add('if (expectedWeight(hive.upCell) >= 7.4) waitForTipCheck(0.9);', 'TIP check (AprilTag under CELL)', 1);
+      add('}', '');
+    }
+    else if (a.a === 'dead') add(`waitUntil(${a.at}); halt();`, 'DISABLED: robot stops mid-match (test)');
   }
-  return out.join('\n');
+  return L;
 }
 const COMMON = [
-  '// shared logic (every plan)',
-  'initMenu(plan, side, startPose, delay)   // pick A–J, red/blue, start pose, delay · before Start (G305, G401)',
-  'if (side == BLUE) mirror(poses)           // rotate every pose 180°: x → -x, y → -y, heading + 180°',
-  'timeGuard(): if (elapsed + nextStep + timeToPark + 0.3 > 30) goTo(PARK)   // never miss PARK',
-  'hive.update(TIP sensor)                   // AprilTag under CELL · flipping = damper moving · fallback: 3 shots then 2 s wait',
-  'savePose() → static field for TELEOP field-centric drive'
-].join('\n');
-
+  ['initMenu(plan, side, startPose, delay);', 'pick A–J, side, start pose, delay · before Start (G305, G401)'],
+  ['if (side == BLUE) mirror(poses);', 'rotate every pose 180°: x → -x, y → -y, heading + 180°'],
+  ['if (elapsed + nextStep + timeToPark + 0.3 > 30) drive.goTo(PARK);', 'time guard: never miss PARK'],
+  ['hive.updateFromTipSensor();', 'AprilTag under CELL · flipping = damper moving'],
+  ['savePose();', 'static field for TELEOP field-centric drive']
+];
+const codeLines = L => L.map(([c, n, ind]) => '    '.repeat(ind) + c);
+const codeView = L => L.map(([c, n, ind]) => '    '.repeat(ind) + c + (n ? '    // ' + n : '')).join('\n');
 
 /* ===================== ประกอบหน้า · ส่งแผนเข้าสนาม 3D (index.html?ar=1) ===================== */
 const $ = id => document.getElementById(id);
@@ -550,8 +572,19 @@ function expect(pl, N = 300) {
   return res;
 }
 
+/* คัดลอกโค้ด: เก็บเฉพาะคอลัมน์โค้ด (ไม่มีหมายเหตุ ไม่มีอักษรอื่น) */
+let CLIP = [];
+function codeBox(L, label) {
+  const copy = codeLines(L).join('\n'); CLIP.push(copy); const k = CLIP.length - 1;
+  return `<div class="cb"><div class="cbar"><span class="mut" style="font-size:13px">${label}</span><button class="cp sec" data-k="${k}">${TR('copy')}</button></div><pre>${esc(codeView(L))}</pre></div>`;
+}
+async function copyText(t, btn) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
+  const old = btn.textContent; btn.textContent = TR('copied'); setTimeout(() => { btn.textContent = old; }, 1500);
+}
 function showPlan(i) {
-  cur = PLANS[i];
+  cur = PLANS[i]; CLIP = [];
   document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   const ex = expect(cur);
   $('detail').innerHTML = `
@@ -581,10 +614,15 @@ function showPlan(i) {
     ${stepsHtml(cur, 'M', TR('partner'))}
     <h4>${TR('code')}</h4>
     <p class="mut" style="font-size:12.5px">${TR('codeNote')}</p>
-    <pre>${esc(COMMON)}</pre>
-    <h4>R1 · ${tx('หุ่นเรา', 'our robot')}</h4><pre>${esc(codeOf(cur, 'R1'))}</pre>
-    <h4>M · ${tx('พันธมิตร', 'partner')}</h4><pre>${esc(codeOf(cur, 'M'))}</pre>`;
+    <p class="mut" style="font-size:12.5px">${TR('copyNote')}</p>
+    <div style="margin-bottom:6px"><button class="cp" id="cpAll">${TR('copyAll')}</button></div>
+    ${codeBox(COMMON.map(([c, n]) => [c, n, 0]), tx('ใช้ร่วมทุกแผน', 'shared by every plan'))}
+    ${codeBox(codeOf(cur, 'R1'), 'R1 · ' + tx('หุ่นเรา', 'our robot'))}
+    ${codeBox(codeOf(cur, 'M'), 'M · ' + tx('พันธมิตร', 'partner'))}
+    `;
   reloadSim();
+  $('detail').querySelectorAll('button.cp[data-k]').forEach(btn => btn.onclick = () => copyText(CLIP[+btn.dataset.k], btn));
+  const all = $('cpAll'); if (all) all.onclick = () => copyText(CLIP.join('\n\n'), all);
 }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
