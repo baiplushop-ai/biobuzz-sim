@@ -86,6 +86,16 @@ ul.assume{font-size:13px;padding-left:18px;margin:0}
 #gate.shake .box{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .hide{display:none!important}
+.setCard{padding:10px 12px}
+#setBody{max-height:380px;overflow:auto}
+#setBody select,#setBody .srow input{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:12.5px}
+.settbl{font-size:12.5px}
+.settbl th,.settbl td{padding:4px 6px;vertical-align:top}
+.settbl code{display:inline-block;font-size:11px;background:#0d0f12;border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap;margin:1px 0}
+.settbl code.red{border-color:#ff4d4d77}.settbl code.blue{border-color:#5aa8ff77}
+.settbl .sv{padding:3px 8px;font-size:12px;white-space:nowrap}
+.settbl .ept{color:var(--y);white-space:nowrap}
+.setCard .edBtns button{padding:5px 10px;font-size:12.5px}
 .topgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:12px;align-items:start}
 .rulesCard .rules{grid-template-columns:1fr;gap:5px}
 .rulesCard .rule{display:grid;grid-template-columns:58px 1fr;gap:0 8px;padding:6px 9px;font-size:12px;border-left-width:3px}
@@ -142,7 +152,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.5</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.6</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -161,6 +171,11 @@ pre{max-width:100%}
       <div id="edBody"></div>
     </section>
   </div>
+
+  <section class="card setCard">
+    <h2 id="tSet" style="font-size:15px"></h2>
+    <div id="setBody"></div>
+  </section>
 
   <div class="layout">
     <aside class="card side">
@@ -209,7 +224,7 @@ const UI = {
     pts: 'แต้มเฉลี่ย', tp1: 'P(TIP ≥1)', tp2: 'P(TIP 2 ครั้ง)', probNote: 'ค่าจากแบบจำลองวิเคราะห์ ไม่ใช่ภาพ 3D',
     assume: 'สมมติฐานที่ใช้', steps: 'ลำดับการทำงานของแผน', ourRobot: 'หุ่นเรา (R1)', partner: 'พันธมิตร (R2)',
     code: 'ตรรกะที่หุ่นต้องเขียนโค้ด (แนวทาง Road Runner / Actions)', codeNote: 'โค้ดด้านล่างสร้างจากลำดับของแผนนี้ ภาษาโค้ดเป็นอังกฤษ คอมเมนต์ท้ายบรรทัดคือกติกาที่เกี่ยวข้อง',
-    gCustom: 'แผนของทีม (กำหนดเอง)', noCustom: 'ยังไม่มี · สร้างได้ที่ช่องกำหนดแผนด้านบน', tEditor: 'กำหนดแผนเอง · ใหม่ / คัดลอก / แก้ / ลบ / บันทึก',
+    tSet: 'ชุดแผน (แผนผสม) · เรียงลำดับการเลือกสำหรับวันแข่ง', gCustom: 'แผนของทีม (กำหนดเอง)', noCustom: 'ยังไม่มี · สร้างได้ที่ช่องกำหนดแผนด้านบน', tEditor: 'กำหนดแผนเอง · ใหม่ / คัดลอก / แก้ / ลบ / บันทึก',
     gBase: 'A–J · ทีมฐาน', gPartner: 'P1–P10 · เมื่อพันธมิตรยิงได้', gFault: 'X1–X10 · เมื่อหุ่นมีปัญหา',
     copy: 'คัดลอกโค้ด', copied: 'คัดลอกแล้ว ✓', copyAll: 'คัดลอกทั้งหมด', copyNote: 'คัดลอกเฉพาะบรรทัดโค้ด ไม่มีคอมเมนต์และคำอธิบายติดไป'
   },
@@ -224,7 +239,7 @@ const UI = {
     pts: 'Avg pts', tp1: 'P(TIP ≥1)', tp2: 'P(2 TIPs)', probNote: 'From the analysis model, not the 3D view',
     assume: 'Assumptions used', steps: 'Plan sequence', ourRobot: 'Our robot (R1)', partner: 'Partner (R2)',
     code: 'Programming logic the robot needs (Road Runner / Actions style)', codeNote: 'Generated from this plan. Code is English; trailing comments name the FTC rule involved.',
-    gCustom: 'Team plans (custom)', noCustom: 'None yet · create one in the plan builder above', tEditor: 'Build your own plan · new / copy / edit / delete / save',
+    tSet: 'Plan sets (mixed plans) · choice order for match day', gCustom: 'Team plans (custom)', noCustom: 'None yet · create one in the plan builder above', tEditor: 'Build your own plan · new / copy / edit / delete / save',
     gBase: 'A–J · core plans', gPartner: 'P1–P10 · when the partner can shoot', gFault: 'X1–X10 · when the robot has a problem',
     copy: 'Copy code', copied: 'Copied ✓', copyAll: 'Copy all', copyNote: 'Copies only the code lines. No comments or explanations are included.'
   }
@@ -737,7 +752,7 @@ async function copyText(t, btn) {
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   const old = btn.textContent; btn.textContent = TR('copied'); setTimeout(() => { btn.textContent = old; }, 1500);
 }
-const APP_VER = 'v6.1.5';
+const APP_VER = 'v6.1.6';
 /* ===================== OpMode Java (Road Runner 1.0) · ร่างโค้ดของหุ่นเรา (R1) จากแผน ===================== */
 const ascii = s => String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
 const jnum = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? r.toFixed(1) : String(r); };
@@ -901,10 +916,10 @@ public abstract class PlanAutoBase extends LinearOpMode {
     }
 }
 `;
-function javaPlan(pl, blue) {
+function javaPlan(pl, blue, o = {}) {
   const side = blue ? 'Blue' : 'Red', SIDE = blue ? 'BLUE' : 'RED';
   const pid = pl.id.replace(/[^A-Za-z0-9]/g, '') || 'X';
-  const cls = `Auto_${pid}_${side}`;
+  const cls = o.cls || `Auto_${pid}_${side}`;
   const title = ascii(pl.name.en) || pid;
   const acts = pl.R1 || [];
   const parks = acts.length > 0 && acts[acts.length - 1].a === 'park';
@@ -949,7 +964,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
  * Partner robot (R2) plan, agree on it before the match:
 ${partner}${notes ? '\n' + notes : ''}
  */
-@Autonomous(name = "AUTO ${SIDE} ${pid} ${title}", group = "${SIDE}", preselectTeleOp = "TeleOp")
+@Autonomous(name = "${o.name || `AUTO ${SIDE} ${pid} ${title}`}", group = "${SIDE}", preselectTeleOp = "TeleOp")
 public class ${cls} extends PlanAutoBase {
     @Override protected boolean blue() { return ${blue}; }
     @Override protected String planName() { return "${pid} ${title}"; }
@@ -1072,8 +1087,8 @@ function edDelete() {
   CUSTOM = CUSTOM.filter(c => c.id !== cur.id); saveCustom(); ED = null; syncCustom(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
 }
 function edExport() {
-  if (!CUSTOM.length) return alert(tx('ยังไม่มีแผนของทีมให้ส่งออก', 'No team plans to export yet'));
-  download('biobuzz-auto-plans.json', JSON.stringify({ app: 'BIOBUZZ Auto Robot', ver: APP_VER, exported: new Date().toISOString(), plans: CUSTOM }, null, 2));
+  if (!CUSTOM.length && !SETS.length) return alert(tx('ยังไม่มีแผนหรือชุดแผนของทีมให้ส่งออก', 'No team plans or sets to export yet'));
+  download('biobuzz-auto-plans.json', JSON.stringify({ app: 'BIOBUZZ Auto Robot', ver: APP_VER, exported: new Date().toISOString(), plans: CUSTOM, sets: SETS }, null, 2));
 }
 function edImport() {
   const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
@@ -1082,10 +1097,11 @@ function edImport() {
     if (x.size > 2e6) return alert(tx('ไฟล์ใหญ่เกินไป', 'File too large'));
     try {
       const d = JSON.parse(await x.text()), list = Array.isArray(d) ? d : Array.isArray(d.plans) ? d.plans : [];
-      let n = 0;
-      for (const raw of list.slice(0, 100)) { const c = cleanPlan(raw); if (!c.name || !c.R1.length) continue; c.id = nextId(); c.updated = c.updated || new Date().toISOString(); CUSTOM.push(c); n++; }
-      if (!saveCustom()) return alert(tx('บันทึกในเครื่องนี้ไม่ได้', 'Could not save on this device'));
-      syncCustom(); applyLang(); renderEditor(); alert(tx(`นำเข้าแล้ว ${n} แผน`, `Imported ${n} plan(s)`));
+      let n = 0, ns = 0; const map = {};
+      for (const raw of list.slice(0, 100)) { const c = cleanPlan(raw); if (!c.name || !c.R1.length) continue; const old = c.id; c.id = nextId(); map[old] = c.id; c.updated = c.updated || new Date().toISOString(); CUSTOM.push(c); n++; }
+      for (const raw of (Array.isArray(d.sets) ? d.sets : []).slice(0, 50)) { const st = cleanSet(raw); if (!st.name || !st.items.length) continue; st.items.forEach(it => { if (map[it.plan]) it.plan = map[it.plan]; }); st.id = nextSetId(); SETS.push(st); ns++; }
+      if (!saveCustom() || !saveSets()) return alert(tx('บันทึกในเครื่องนี้ไม่ได้', 'Could not save on this device'));
+      syncCustom(); applyLang(); renderEditor(); alert(tx(`นำเข้าแล้ว ${n} แผน · ${ns} ชุดแผน`, `Imported ${n} plan(s) · ${ns} set(s)`));
     } catch (e) { alert(tx('อ่านไฟล์ไม่ได้: ', 'Could not read the file: ') + String(e && e.message || e).slice(0, 80)); }
   };
   f.click();
@@ -1140,6 +1156,160 @@ function renderEditor() {
     if (b.dataset.op === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
     renderEditor();
   });
+}
+
+/* ===================== ชุดแผน (แผนผสม) · รวมหลายแผนเรียงตามลำดับที่ควรเลือกตอนแข่ง · 1 แผน = 1 OpMode ต่อสี ===================== */
+const SKEY = 'bz-auto-sets';
+const SET_EXAMPLE = {
+  id: 'S0', builtin: true, sides: ['RED', 'BLUE'], author: 'Auto Robot',
+  name: { th: 'ชุดแผนวันแข่ง (ตัวอย่าง)', en: 'Match-day set (example)' },
+  remark: { th: 'เรียงลำดับที่ควรเลือก: แผนหลักก่อน → แผนที่ได้แต้มเพิ่มเมื่อพันธมิตรยิงได้ → แผนสำรองตามความหนักของปัญหา (ปืนเสีย → ระบบขับมีปัญหา)', en: 'Ordered by how to choose: main plan first → the plan that scores more when the partner can shoot → backups by how serious the fault is (shooter broken → drive problem)' },
+  items: [
+    { plan: 'E', label: { th: 'แผนหลัก', en: 'Main' }, when: { th: 'หุ่นพร้อมครบ · พันธมิตรไม่มี AUTO ยิง หรือไม่แน่ใจ (ค่าเริ่มต้น)', en: 'Robot fully ready · partner has no AUTO shooting or unsure (default)' } },
+    { plan: 'G', label: { th: 'พันธมิตรยิงได้', en: 'Partner shoots' }, when: { th: 'หุ่นพร้อมครบ · Scouting ยืนยันว่าพันธมิตรยิง pre-load ได้ และยอมให้เรายิงก่อน', en: 'Robot fully ready · Scouting confirms the partner fires its preload and lets us shoot first' } },
+    { plan: 'B', label: { th: 'ปืนเสีย', en: 'Shooter broken' }, when: { th: 'ปืนหรือระบบป้อนลูกมีปัญหา แต่ระบบขับและ odometry ใช้ได้', en: 'Shooter or feeder faulty, drive and odometry work' } },
+    { plan: 'A', label: { th: 'สำรอง', en: 'Backup' }, when: { th: 'ระบบขับ / odometry มีปัญหา หรือหุ่นเพิ่งซ่อมเสร็จ ไม่แน่ใจ', en: 'Drive / odometry problem, or the robot was just repaired and is untested' } }
+  ]
+};
+const lab = x => (x == null ? '' : typeof x === 'string' ? x : tx(x.th, x.en));
+const labEn = x => (x == null ? '' : typeof x === 'string' ? x : x.en);
+function cleanSet(s) {
+  const sides = (Array.isArray(s.sides) ? s.sides : []).filter(v => v === 'RED' || v === 'BLUE');
+  return { id: strIn(s.id, 8), name: strIn(s.name, 60).trim(), author: strIn(s.author, 40).trim(), remark: strIn(s.remark, 400).trim(), sides: sides.length ? [...new Set(sides)] : ['RED', 'BLUE'],
+    items: (Array.isArray(s.items) ? s.items : []).slice(0, 12).map(it => ({ plan: strIn(it && it.plan, 8), label: strIn(it && it.label, 40).trim(), when: strIn(it && it.when, 200).trim() })).filter(it => it.plan), updated: strIn(s.updated, 30) };
+}
+function loadSets() { try { const a = JSON.parse(localStorage.getItem(SKEY) || '[]'); return Array.isArray(a) ? a.map(cleanSet).filter(s => /^S\d+$/.test(s.id) && s.id !== 'S0' && s.name) : []; } catch (e) { return []; } }
+function saveSets() { try { localStorage.setItem(SKEY, JSON.stringify(SETS)); return true; } catch (e) { return false; } }
+let SETS = [], curSetId = 'S0', SED = null;
+const allSets = () => [SET_EXAMPLE, ...SETS];
+const getSet = id => allSets().find(s => s.id === id) || SET_EXAMPLE;
+const planById = id => PLANS.find(p => p.id === id && !p.draft);
+function nextSetId() { const used = new Set(SETS.map(s => s.id)); let n = 1; while (used.has('S' + n)) n++; return 'S' + n; }
+function opName(set, i, side) {
+  const it = set.items[i], pl = planById(it.plan), pid = it.plan.replace(/[^A-Za-z0-9]/g, '');
+  const l = ascii(labEn(it.label)) || (pl ? ascii(pl.name.en) : '') || pid;
+  return { name: `AUTO ${side} ${i + 1}-${pid} ${l}`.slice(0, 60), cls: `Auto${i + 1}${pid}_${side === 'BLUE' ? 'Blue' : 'Red'}` };
+}
+const JAVA_DIR = 'TeamCode/src/main/java/org/firstinspires/ftc/teamcode/auto/';
+function setFiles(set) {
+  const files = [];
+  set.sides.forEach(side => set.items.forEach((it, i) => {
+    const pl = planById(it.plan); if (!pl) return;
+    const o = opName(set, i, side); files.push({ name: JAVA_DIR + o.cls + '.java', text: javaPlan(pl, side === 'BLUE', o) });
+  }));
+  files.push({ name: JAVA_DIR + 'PlanAutoBase.java', text: JAVA_BASE() }, { name: JAVA_DIR + 'AutoParts.java', text: JAVA_PARTS });
+  const rows = set.items.map((it, i) => { const pl = planById(it.plan); return `${i + 1}. ${set.sides.map(sd => opName(set, i, sd).name).join('  |  ')}\n   ${lab(it.when) || (pl ? tx(pl.when.th, pl.when.en) : '')}\n   ${pl ? tx('แต้ม AUTO ทั้งทีมที่คาดหวัง', 'expected team AUTO pts') + ' ~' + expTxt(pl.id) : tx('ไม่พบแผน', 'plan not found')}`; }).join('\n\n');
+  files.push({ name: 'README-auto-set.txt', text: `${lab(set.name)} (${set.id}) · ${APP_VER}\n${tx('ผู้กำหนด', 'Planned by')}: ${set.author || '-'}\n${lab(set.remark)}\n\n${tx('ลำดับการเลือก OpMode ก่อนแมตช์', 'OpMode choice order before each match')}:\n\n${rows}\n\n${tx('ก่อนกด Start: คุยกับพันธมิตร → เลือก OpMode ตามลำดับด้านบน → INIT → อ่านบรรทัดยืนยัน (แผน · สี · แบต · tag) → เปิดตัวจับเวลา 30 วิ (G305)', 'Before Start: talk with the partner → pick the OpMode in the order above → INIT → read the confirmation line (plan · colour · battery · tag) → start the 30 s timer (G305)')}\n${tx('คัดลอกโฟลเดอร์ TeamCode ไปวางทับในโปรเจกต์ FTC ของทีม แล้วเติม TODO ใน AutoParts.java', 'Copy the TeamCode folder into the team FTC project, then finish the TODOs in AutoParts.java')}\n` });
+  return files;
+}
+/* zip แบบไม่บีบอัด (store) พอสำหรับไฟล์ข้อความ */
+function crc32(b) { let crc = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) { let c = (crc ^ b[i]) & 0xFF; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xEDB88320 : c >>> 1; crc = (crc >>> 8) ^ c; } return (crc ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x5D81, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nm, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x5D81, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nm.length, true);
+    c.setUint16(30, 0, true); c.setUint16(32, 0, true); c.setUint16(34, 0, true); c.setUint16(36, 0, true); c.setUint32(38, 0, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const size = central.reduce((s, a) => s + a.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(e.buffer)], { type: 'application/zip' });
+}
+function downloadBlob(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+function setRow(it, i, n) {
+  const planOpts = PLANS.filter(p => !p.draft).map(p => `<option value="${esc(p.id)}"${p.id === it.plan ? ' selected' : ''}>${esc(p.id)} · ${esc(tx(p.name.th, p.name.en))}</option>`).join('');
+  return `<div class="srow" data-k="${i}"><span class="n">${i + 1}</span>
+    <select data-f="plan">${planOpts}</select>
+    <label>${tx('ชื่อสั้นใน OpMode (อังกฤษ)', 'OpMode label (English)')} <input data-f="label" maxlength="40" value="${esc(it.label)}" style="width:130px"></label>
+    <label style="flex:1;min-width:180px">${tx('ใช้เมื่อ', 'Use when')} <input data-f="when" maxlength="200" value="${esc(it.when)}" style="flex:1"></label>
+    <span class="sbtn"><button class="sec" data-op="up"${i === 0 ? ' disabled' : ''}>↑</button><button class="sec" data-op="down"${i === n - 1 ? ' disabled' : ''}>↓</button><button class="sec" data-op="del">✕</button></span></div>`;
+}
+function sedStart(src) {
+  const s = getSet(curSetId);
+  if (src === 'new') SED = { id: null, name: '', author: '', remark: '', sides: ['RED', 'BLUE'], items: [{ plan: 'E', label: 'Main', when: '' }] };
+  else if (src === 'copy') SED = { id: null, name: lab(s.name) + tx(' (สำเนา)', ' (copy)'), author: s.builtin ? '' : s.author, remark: lab(s.remark), sides: [...s.sides], items: s.items.map(it => ({ plan: it.plan, label: labEn(it.label), when: lab(it.when) })) };
+  else if (src === 'edit' && !s.builtin) SED = JSON.parse(JSON.stringify(s));
+  renderSets();
+}
+function sedSave() {
+  const c = cleanSet({ ...SED, id: SED.id || nextSetId(), updated: new Date().toISOString() }), err = m => { const e = $('setErr'); if (e) e.textContent = m; };
+  if (!c.name) return err(tx('ใส่ชื่อชุดแผนก่อน', 'Enter a set name'));
+  if (!c.author) return err(tx('ใส่ชื่อผู้กำหนดก่อน', 'Enter who planned it'));
+  if (!c.items.length) return err(tx('ชุดต้องมีอย่างน้อย 1 แผน', 'A set needs at least 1 plan'));
+  const i = SETS.findIndex(x => x.id === c.id); if (i >= 0) SETS[i] = c; else SETS.push(c);
+  if (!saveSets()) return err(tx('บันทึกในเครื่องนี้ไม่ได้', 'Could not save on this device'));
+  SED = null; curSetId = c.id; renderSets();
+}
+function renderSets() {
+  const body = $('setBody'); if (!body) return;
+  const sel = `<select id="setSel">${allSets().map(s => `<option value="${esc(s.id)}"${s.id === curSetId ? ' selected' : ''}>${esc(s.id)} · ${esc(lab(s.name))}</option>`).join('')}</select>`;
+  if (SED) {
+    body.innerHTML = `<div class="mut" style="font-size:12px;margin-bottom:6px">${SED.id ? tx('กำลังแก้ไขชุด', 'Editing set') + ' ' + esc(SED.id) : tx('ชุดแผนใหม่ (ยังไม่บันทึก)', 'New set (not saved yet)')}</div>
+      <div class="edForm">
+        <label>${tx('ชื่อชุดแผน', 'Set name')} *<input id="sName" maxlength="60" value="${esc(SED.name)}"></label>
+        <label>${tx('ผู้กำหนด', 'Planned by')} *<input id="sAuthor" maxlength="40" value="${esc(SED.author)}"></label>
+        <label class="w2">${tx('หมายเหตุ (remark)', 'Remark')}<textarea id="sRemark" maxlength="400" rows="2">${esc(SED.remark)}</textarea></label>
+      </div>
+      <div class="edBtns"><span class="mut" style="font-size:12px">${tx('สร้าง OpMode ฝั่ง', 'Make OpModes for')}</span>
+        <label class="chk"><input type="checkbox" id="sRed"${SED.sides.includes('RED') ? ' checked' : ''}>RED</label><label class="chk"><input type="checkbox" id="sBlue"${SED.sides.includes('BLUE') ? ' checked' : ''}>BLUE</label></div>
+      <div class="mut" style="font-size:12px;margin-top:8px">${tx('แผนในชุด เรียงตามลำดับที่ควรเลือก (ข้อ 1 = ค่าเริ่มต้น)', 'Plans in the set, in the order to choose them (1 = default)')}</div>
+      <div id="setItems">${SED.items.map((it, i) => setRow(it, i, SED.items.length)).join('')}</div>
+      <div class="edBtns"><button class="sec" id="sAdd">＋ ${tx('เพิ่มแผนในชุด', 'Add a plan')}</button></div>
+      <div class="edBtns"><button id="sSave">💾 ${tx('บันทึกชุด', 'Save set')}</button><button class="sec" id="sCancel">${tx('ยกเลิก', 'Cancel')}</button><span class="err" id="setErr"></span></div>`;
+    [['sName', 'name'], ['sAuthor', 'author'], ['sRemark', 'remark']].forEach(([id, k]) => { $(id).oninput = e => { SED[k] = e.target.value; }; });
+    const sides = () => { SED.sides = [$('sRed').checked && 'RED', $('sBlue').checked && 'BLUE'].filter(Boolean); };
+    $('sRed').onchange = sides; $('sBlue').onchange = sides;
+    $('sAdd').onclick = () => { SED.items.push({ plan: 'E', label: '', when: '' }); renderSets(); };
+    $('sSave').onclick = sedSave; $('sCancel').onclick = () => { SED = null; renderSets(); };
+    const box = $('setItems');
+    const onF = e => { const el = e.target, row = el.closest('.srow'); if (!row || !el.dataset.f) return; SED.items[+row.dataset.k][el.dataset.f] = el.value; };
+    box.addEventListener('input', onF); box.addEventListener('change', onF);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button[data-op]'); if (!b) return;
+      const i = +b.closest('.srow').dataset.k, L = SED.items;
+      if (b.dataset.op === 'del') L.splice(i, 1);
+      if (b.dataset.op === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+      if (b.dataset.op === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+      renderSets();
+    });
+    return;
+  }
+  const s = getSet(curSetId);
+  const rows = s.items.map((it, i) => {
+    const pl = planById(it.plan);
+    return `<tr><td><b>${i + 1}</b></td>
+      <td>${s.sides.map(sd => `<code class="${sd === 'RED' ? 'red' : 'blue'}">${esc(opName(s, i, sd).name)}</code>`).join('<br>')}</td>
+      <td>${pl ? `${esc(pl.id)} · ${esc(tx(pl.name.th, pl.name.en))}` : `<span class="err">${tx('ไม่พบแผน', 'plan not found')} ${esc(it.plan)}</span>`}<div class="mut" style="font-size:12px">${esc(lab(it.label))}</div></td>
+      <td>${esc(lab(it.when) || (pl ? tx(pl.when.th, pl.when.en) : ''))}</td>
+      <td><b class="ept">${pl ? '≈ ' + expTxt(pl.id) : '–'}</b></td>
+      <td>${pl ? `<button class="sec sv" data-id="${esc(pl.id)}">▶ ${tx('ดูใน sim', 'View in sim')}</button>` : ''}</td></tr>`;
+  }).join('');
+  body.innerHTML = `<div class="edBtns" style="margin-top:0">${sel}
+      <button class="sec" id="sNew">＋ ${tx('ชุดใหม่', 'New set')}</button><button class="sec" id="sCopy">⧉ ${tx('คัดลอกชุดนี้', 'Copy this set')}</button>
+      ${s.builtin ? '' : `<button class="sec" id="sEdit">✎ ${tx('แก้ไข', 'Edit')}</button><button class="sec danger" id="sDel">🗑 ${tx('ลบ', 'Delete')}</button>`}</div>
+    <p style="margin:8px 0 4px"><b>${esc(lab(s.name))}</b> <span class="mut" style="font-size:12px">· ${tx('ผู้กำหนด', 'by')} ${esc(s.author || '-')} · ${s.sides.join(' + ')} · ${s.items.length} ${tx('แผน', 'plans')} = ${s.items.length * s.sides.length} OpMode</span></p>
+    ${lab(s.remark) ? `<p class="mut" style="font-size:13px;margin:0 0 6px">${esc(lab(s.remark))}</p>` : ''}
+    <div style="overflow-x:auto"><table class="settbl"><tr><th>#</th><th>OpMode</th><th>${tx('แผน', 'Plan')}</th><th>${tx('เลือกเมื่อ', 'Choose when')}</th><th>${tx('แต้ม', 'Pts')}</th><th></th></tr>${rows}</table></div>
+    <div class="edBtns"><button id="sZip">⬇ ${tx('ดาวน์โหลดชุด OpMode (.zip)', 'Download OpMode set (.zip)')}</button><button class="sec" id="sNames">📋 ${tx('คัดลอกรายชื่อ OpMode', 'Copy OpMode names')}</button>
+      <span class="mut" style="font-size:12px">${tx('ในไฟล์: Java ทุก OpMode + PlanAutoBase + AutoParts + README ลำดับการเลือก', 'Contains: every OpMode Java file + PlanAutoBase + AutoParts + README with the choice order')}</span></div>`;
+  $('setSel').onchange = e => { curSetId = e.target.value; renderSets(); };
+  $('sNew').onclick = () => sedStart('new'); $('sCopy').onclick = () => sedStart('copy');
+  if (!s.builtin) {
+    $('sEdit').onclick = () => sedStart('edit');
+    $('sDel').onclick = () => { if (!confirm(tx(`ลบชุดแผน ${s.id} "${s.name}" ออกจากเครื่องนี้? กู้คืนไม่ได้`, `Delete set ${s.id} "${s.name}" from this device? This cannot be undone.`))) return; SETS = SETS.filter(x => x.id !== s.id); saveSets(); curSetId = 'S0'; renderSets(); };
+  }
+  $('sZip').onclick = () => downloadBlob(`biobuzz-auto-${s.id}.zip`, makeZip(setFiles(s)));
+  $('sNames').onclick = () => copyText(s.items.map((it, i) => s.sides.map(sd => opName(s, i, sd).name).join('\n')).join('\n'), $('sNames'));
+  body.querySelectorAll('button.sv').forEach(b => b.onclick = () => { showPlan(PLANS.findIndex(p => p.id === b.dataset.id)); const st = document.querySelector('.stage'); if (st) st.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 }
 
 function showPlan(i) { showPlanObj(PLANS[i]); }
@@ -1201,7 +1371,7 @@ function applyLang() {
   document.documentElement.lang = LANG === 'en' ? 'en' : 'th';
   document.title = 'Auto Robot · BIOBUZZ 2026-27';
   $('subLine').textContent = TR('subLine'); $('h1s').textContent = TR('h1s');
-  $('tEditor').textContent = TR('tEditor'); $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
+  $('tSet').textContent = TR('tSet'); $('tEditor').textContent = TR('tEditor'); $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
   $('play').textContent = playing ? TR('pause') : TR('play'); $('restart').textContent = '⟲ ' + TR('restart');
   $('lSpeed').textContent = TR('speed');
   $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
@@ -1210,7 +1380,7 @@ function applyLang() {
   const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
   $('plans').innerHTML = groupedHtml();
   $('plans').querySelectorAll('button').forEach(b => b.onclick = () => showPlan(+b.dataset.i));
-  renderEditor();
+  renderEditor(); renderSets();
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
   if (cur) document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', PLANS[+b.dataset.i] === cur));
 }
@@ -1234,7 +1404,7 @@ window.addEventListener('pagehide', () => setPlay(false));
 const PASS = 'Plupluplu';
 function unlock() {
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
-  CUSTOM = loadCustom(); syncCustom(); expAll(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
+  CUSTOM = loadCustom(); SETS = loadSets(); syncCustom(); expAll(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
 }
 $('gGo').onclick = () => {
   if ($('gIn').value === PASS) return unlock();
