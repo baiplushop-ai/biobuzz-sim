@@ -86,6 +86,16 @@ ul.assume{font-size:13px;padding-left:18px;margin:0}
 #gate.shake .box{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .hide{display:none!important}
+.mplist{margin-top:12px;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.mp{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#191b1f;font-size:13px}
+.mp.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y) inset}
+.mp .mpn{font-weight:800;color:var(--y);min-width:16px;margin-top:2px}
+.mp .t{flex:1;min-width:200px}
+.mp small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.mp small.st{color:#c9ced4}
+.mp .ep2{color:var(--y);font-weight:800;white-space:nowrap;margin-left:4px}
+.mpb{display:flex;gap:4px;flex-wrap:wrap}
+.mpb button{padding:3px 9px;font-size:12.5px}
 .setCard{padding:10px 12px}
 #setBody{max-height:380px;overflow:auto}
 #setBody select,#setBody .srow input{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font:inherit;font-size:12.5px}
@@ -152,7 +162,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.6</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.7</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -752,7 +762,7 @@ async function copyText(t, btn) {
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   const old = btn.textContent; btn.textContent = TR('copied'); setTimeout(() => { btn.textContent = old; }, 1500);
 }
-const APP_VER = 'v6.1.6';
+const APP_VER = 'v6.1.7';
 /* ===================== OpMode Java (Road Runner 1.0) · ร่างโค้ดของหุ่นเรา (R1) จากแผน ===================== */
 const ascii = s => String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
 const jnum = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? r.toFixed(1) : String(r); };
@@ -1081,6 +1091,34 @@ function edSave() {
   if (!saveCustom()) return edError(tx('บันทึกในเครื่องนี้ไม่ได้ (พื้นที่เต็มหรือปิด storage)', 'Could not save on this device (storage full or blocked)'));
   ED = null; syncCustom(); applyLang(); showPlanObj(PLANS.find(p => p.id === c.id));
 }
+/* รายการแผนที่ทีมบันทึกไว้ (แสดงใต้ปุ่มในช่องกำหนดแผน) · เรียงตามลำดับที่ทีมจัด ↑ ↓ ลำดับเดียวกับช่องซ้าย */
+function myPlansHtml() {
+  if (!CUSTOM.length) return `<div class="mplist"><div class="mut" style="font-size:13px">${tx('ยังไม่มีแผนที่บันทึก กด ＋ แผนใหม่ หรือ ⧉ คัดลอกแผนที่เปิดอยู่', 'No saved plans yet. Press ＋ New plan or ⧉ Copy the open plan')}</div></div>`;
+  const dt = v => { const d = new Date(v); return isNaN(d) ? '' : d.toLocaleString(LANG === 'en' ? 'en-GB' : 'th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); };
+  return `<div class="mplist"><div class="mut" style="font-size:12px;font-weight:700">${tx('แผนที่บันทึกไว้', 'Saved plans')} (${CUSTOM.length})</div>` + CUSTOM.map((c, i) => {
+    const p = PLANS.find(x => x.id === c.id), on = cur && cur.id === c.id;
+    return `<div class="mp${on ? ' on' : ''}" data-id="${esc(c.id)}">
+      <span class="mpn">${i + 1}</span>
+      <div class="t"><b>${esc(c.id)} · ${esc(c.name)}</b> <span class="ep2">≈ ${expTxt(c.id)} ${tx('แต้ม', 'pts')}</span>
+        <small>${tx('โดย', 'by')} ${esc(c.author || '-')}${c.updated ? ' · ' + esc(dt(c.updated)) : ''} · R1 ${c.R1.length} ${tx('ขั้น', 'steps')} · R2 ${c.M.length} ${tx('ขั้น', 'steps')}${c.remark ? ' · ' + esc(c.remark) : ''}</small>
+        <small class="st">${esc(p ? autoSum(p).th : '')}</small></div>
+      <span class="mpb"><button class="sec" data-mp="view" title="${tx('ดูใน sim', 'View in sim')}">▶</button><button class="sec" data-mp="edit" title="${tx('แก้ไข', 'Edit')}">✎</button><button class="sec" data-mp="up"${i === 0 ? ' disabled' : ''} title="${tx('เลื่อนขึ้น', 'Move up')}">↑</button><button class="sec" data-mp="down"${i === CUSTOM.length - 1 ? ' disabled' : ''} title="${tx('เลื่อนลง', 'Move down')}">↓</button><button class="sec danger" data-mp="del" title="${tx('ลบ', 'Delete')}">🗑</button></span></div>`;
+  }).join('') + '</div>';
+}
+function hookMyPlans(root) {
+  root.querySelectorAll('.mp [data-mp]').forEach(b => b.onclick = () => {
+    const id = b.closest('.mp').dataset.id, i = CUSTOM.findIndex(c => c.id === id), op = b.dataset.mp;
+    if (i < 0) return;
+    const open = () => showPlanObj(PLANS.find(p => p.id === id));
+    if (op === 'view') { open(); const st = document.querySelector('.stage'); if (st) st.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (op === 'edit') { open(); edStart('edit'); }
+    if (op === 'del') { open(); edDelete(); }
+    if (op === 'up' || op === 'down') {
+      const j = op === 'up' ? i - 1 : i + 1; if (j < 0 || j >= CUSTOM.length) return;
+      [CUSTOM[i], CUSTOM[j]] = [CUSTOM[j], CUSTOM[i]]; saveCustom(); syncCustom(); applyLang();
+    }
+  });
+}
 function edDelete() {
   if (!cur || !cur.custom) return;
   if (!confirm(tx(`ลบแผน ${cur.id} "${cur.name.th}" ออกจากเครื่องนี้? กู้คืนไม่ได้ (ถ้าเคยส่งออกไฟล์ไว้ นำเข้าใหม่ได้)`, `Delete plan ${cur.id} "${cur.name.en}" from this device? This cannot be undone (re-import it if you exported a file).`))) return;
@@ -1113,7 +1151,9 @@ function renderEditor() {
     body.innerHTML = `<p class="mut" style="margin:0 0 8px;font-size:13px">${tx('สร้างแผนใหม่ หรือคัดลอกแผนที่เปิดอยู่มาปรับ แล้วกด ▶ ทดลองใน sim · บันทึกแล้วแผนจะอยู่ในกลุ่ม "แผนของทีม" ด้านซ้าย (เก็บในเครื่องนี้ · ส่งออก / นำเข้า เพื่อแชร์ให้เครื่องอื่นในทีม)', 'Create a new plan or copy the open plan, then press ▶ Try in sim. Saved plans appear under "Team plans" on the left (stored on this device; export / import to share with the team).')}</p>
       <div class="edBtns"><button id="edNew">＋ ${tx('แผนใหม่', 'New plan')}</button><button class="sec" id="edCopy">⧉ ${tx('คัดลอกแผนที่เปิดอยู่', 'Copy the open plan')} (${cur ? esc(cur.id) : '-'})</button>
       ${own ? `<button class="sec" id="edEdit">✎ ${tx('แก้ไข', 'Edit')} ${esc(cur.id)}</button><button class="sec danger" id="edDel">🗑 ${tx('ลบ', 'Delete')} ${esc(cur.id)}</button>` : ''}</div>
-      <div class="edBtns"><button class="sec" id="edExp">⬇ ${tx('ส่งออกแผนของทีม (.json)', 'Export team plans (.json)')}</button><button class="sec" id="edImp">⬆ ${tx('นำเข้าไฟล์แผน', 'Import plan file')}</button><span class="mut" style="font-size:12px">${tx('แผนของทีมในเครื่องนี้', 'Team plans on this device')}: ${CUSTOM.length}</span></div>`;
+      <div class="edBtns"><button class="sec" id="edExp">⬇ ${tx('ส่งออกแผนของทีม (.json)', 'Export team plans (.json)')}</button><button class="sec" id="edImp">⬆ ${tx('นำเข้าไฟล์แผน', 'Import plan file')}</button><span class="mut" style="font-size:12px">${tx('แผนของทีมในเครื่องนี้', 'Team plans on this device')}: ${CUSTOM.length}</span></div>
+      ${myPlansHtml()}`;
+    hookMyPlans(body);
     $('edNew').onclick = () => edStart('new'); $('edCopy').onclick = () => edStart('copy');
     if (own) { $('edEdit').onclick = () => edStart('edit'); $('edDel').onclick = edDelete; }
     $('edExp').onclick = edExport; $('edImp').onclick = edImport;
