@@ -84,7 +84,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.2</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -164,14 +164,14 @@ const UI = {
 };
 const TR = k => UI[LANG][k];
 const RULES = [
-  { pts: '+3', th: 'LEAVE', tx: 'หุ่นเลิกแตะกำแพงสนาม ประเมินตอนจบ AUTO (Table 10-2)', en: 'Robot is off the field wall when AUTO ends (Table 10-2)' },
-  { pts: '+5', th: 'PARK', tx: 'หุ่นอยู่ใน LOADING ZONE ของสีเราอย่างน้อยบางส่วน ตอนจบ AUTO', en: 'Robot is at least partly inside our LOADING ZONE when AUTO ends' },
-  { pts: '+20', th: 'HIVE TIP', tx: 'HIVE พลิกต่อครั้ง ทำได้ทางเดียวคือยิงลูกเข้า CELL ที่หงาย (G417) · TIP ก่อน TELEOP นับเป็น AUTO', en: 'Each HIVE flip. Only way: shoot balls into the upright CELL (G417). Flips before TELEOP count as AUTO' },
-  { pts: '0', th: 'ลูกค้างในสนาม', tx: 'ลูกใน CELL / FLOWER / GARDEN ไม่ได้แต้มใน AUTO (นับตอนจบแมตช์ 2 / 2 / 1 ต่อลูก)', en: 'Balls in CELL / FLOWER / GARDEN score nothing in AUTO (scored at match end: 2 / 2 / 1 each)' },
-  { pts: '1 : 1.65', th: 'น้ำหนักพลิก HIVE', tx: 'POLLEN = 1 · NECTAR = 1.65 · พลิกเมื่อรวม ≥ 7.4 · CELL เริ่มมี NECTAR 3 → POLLEN 3 ลูกแรกทำ TIP แรกได้ · CELL ว่างต้องใช้ POLLEN 8 ลูก', en: 'POLLEN = 1 · NECTAR = 1.65 · flips at ≥ 7.4 · start CELL has 3 NECTAR → first TIP after 3 POLLEN · empty CELL needs 8 POLLEN' },
-  { pts: '30 s', th: 'เวลา AUTO', tx: 'ห้ามแตะหุ่นตั้งแต่เริ่ม (G401) · ห้ามข้ามไปรบกวนฝั่งคู่แข่ง (G402) · ช่วงเปลี่ยน 0:08 ห้ามขยับด้วยกำลัง (G403)', en: 'Do not touch the robot during AUTO (G401) · do not interfere on the rival side (G402) · no forced movement in the 8 s transition (G403)' },
-  { pts: '≤ 4', th: 'ลูกที่ถือได้', tx: 'ควบคุมลูกได้ไม่เกิน 4 ลูก (G407) · ห้ามรับลูกที่ร่วงจาก HIVE กลางอากาศ (G409) · ห้ามยิงใส่ HIVE ขณะกำลังพลิก (10.5.1)', en: 'Hold at most 4 balls (G407) · do not catch balls falling from the HIVE mid-air (G409) · do not shoot into a flipping HIVE (10.5.1)' },
-  { pts: 'SWARM', th: 'RP พิเศษ', tx: 'LEAVE + PARK ของ alliance ≥ 16 แต้ม ได้ 1 RP (งานทั่วไป Regional 16/4/7)', en: 'LEAVE + PARK of the alliance ≥ 16 pts gives 1 RP (general event thresholds 16/4/7)' }
+  { pts: '+3', ten: 'LEAVE', th: 'LEAVE', tx: 'หุ่นเลิกแตะกำแพงสนาม ประเมินตอนจบ AUTO (Table 10-2)', en: 'Robot is off the field wall when AUTO ends (Table 10-2)' },
+  { pts: '+5', ten: 'PARK', th: 'PARK', tx: 'หุ่นอยู่ใน LOADING ZONE ของสีเราอย่างน้อยบางส่วน ตอนจบ AUTO', en: 'Robot is at least partly inside our LOADING ZONE when AUTO ends' },
+  { pts: '+20', ten: 'HIVE TIP', th: 'HIVE TIP', tx: 'HIVE พลิกต่อครั้ง ทำได้ทางเดียวคือยิงลูกเข้า CELL ที่หงาย (G417) · TIP ก่อน TELEOP นับเป็น AUTO', en: 'Each HIVE flip. Only way: shoot balls into the upright CELL (G417). Flips before TELEOP count as AUTO' },
+  { pts: '0', ten: 'Balls left on the field', th: 'ลูกค้างในสนาม', tx: 'ลูกใน CELL / FLOWER / GARDEN ไม่ได้แต้มใน AUTO (นับตอนจบแมตช์ 2 / 2 / 1 ต่อลูก)', en: 'Balls in CELL / FLOWER / GARDEN score nothing in AUTO (scored at match end: 2 / 2 / 1 each)' },
+  { pts: '3 / 8', ten: 'HIVE flip weight', th: 'น้ำหนักพลิก HIVE', tx: 'HIVE พลิกด้วยน้ำหนัก · CELL เริ่มมี NECTAR 3 → POLLEN 3 ลูกแรกทำ TIP แรก · CELL ว่างต้องใช้ POLLEN 8 ลูก (คู่มือ) · simulator ใช้ NECTAR ≈ 1.65 POLLEN จุดพลิก 7.4 (ค่าประมาณของทีม)', en: 'The HIVE flips by weight · start CELL has 3 NECTAR → first TIP after 3 POLLEN · an empty CELL needs 8 POLLEN (manual) · the simulator uses NECTAR ≈ 1.65 POLLEN, flip at 7.4 (team estimate)' },
+  { pts: '30 s', ten: 'AUTO timing', th: 'เวลา AUTO', tx: 'ห้ามแตะหุ่นตั้งแต่เริ่ม (G401) · ห้ามข้ามไปรบกวนฝั่งคู่แข่ง (G402) · ช่วงเปลี่ยน 0:08 ห้ามขยับด้วยกำลัง (G403)', en: 'Do not touch the robot during AUTO (G401) · do not interfere on the rival side (G402) · no forced movement in the 8 s transition (G403)' },
+  { pts: '≤ 4', ten: 'Balls you may hold', th: 'ลูกที่ถือได้', tx: 'ควบคุมลูกได้ไม่เกิน 4 ลูก (G407) · ห้ามรับลูกที่ร่วงจาก HIVE กลางอากาศ (G409) · ห้ามยิงใส่ HIVE ขณะกำลังพลิก (10.5.1)', en: 'Hold at most 4 balls (G407) · do not catch balls falling from the HIVE mid-air (G409) · do not shoot into a flipping HIVE (10.5.1)' },
+  { pts: 'SWARM', ten: 'Bonus RP', th: 'RP พิเศษ', tx: 'LEAVE + PARK ของ alliance ≥ 16 แต้ม ได้ 1 RP (งานทั่วไปและ Regional ใช้ 16 / 4 / 7)', en: 'LEAVE + PARK of the alliance ≥ 16 pts gives 1 RP (general events and Regionals use 16 / 4 / 7)' }
 ];
 
 const K = { vmax: 70, acc: 30, dec: 20, wmax: Math.PI, wacc: Math.PI, over: 0.15, settle: 0.3, gap: 0.5, flight: 0.6, detect: 0.3, flip: 1.5, thr: 7.4, wN: 1.65, wP: 1, end: 30 };
@@ -506,7 +506,7 @@ function stepLabel(a) {
   return '';
 }
 function stepsHtml(pl, id, title) {
-  const acts = (pl[id] || []).filter(a => a.a !== 'dead' || true);
+  const acts = pl[id] || [];
   if (!acts.length) return `<p class="mut"><b>${title}:</b> ${tx('ไม่ทำอะไร (อยู่ที่จุดเริ่ม)', 'Does nothing (stays at start)')}</p>`;
   return `<b>${title}</b><ol class="steps">${acts.map(a => `<li>${esc(stepLabel(a))}</li>`).join('')}</ol>`;
 }
@@ -518,17 +518,20 @@ const SIM_FACE = { garden: Math.PI / 2, flowerR: Math.PI, flowerB: -Math.PI / 2,
 function toSim(pl, id) {
   const out = [], spd = pl.slow ? 0.6 : undefined; let pos = id === 'R1' ? POS.S1 : POS.S2;
   const go = (to, face) => { const o = { goto: [M_(to[0]), M_(to[1])] }; if (face != null) o.face = TH(face); if (spd) o.speed = spd; out.push(o); pos = to; };
-  for (const a of pl[id] || []) {
+  const list = pl[id] || [];
+  for (let ai = 0; ai < list.length; ai++) {
+    const a = list[ai];
     if (a.a === 'wait') out.push({ wait: a.s });
-    else if (a.a === 'move') { const to = POS[a.to]; let f = null; if (a.face === 'A' || a.face === 'B') f = headTo(to, CELL[a.face]); else if (a.h != null) f = D2R(a.h); go(to, f); }
+    else if (a.a === 'move') { if (list[ai + 1] && list[ai + 1].a === 'intake' && list[ai + 1].fail) out.push({ intake: false });   /* intake ไม่ติด: ปิดตั้งแต่ก่อนวิ่งเข้าไปที่ลูก */
+      const to = POS[a.to]; let f = null; if (a.face === 'A' || a.face === 'B') f = headTo(to, CELL[a.face]); else if (a.h != null) f = D2R(a.h); go(to, f); }
     else if (a.a === 'leave') go([pos[0] + 12, pos[1]], 0);
     else if (a.a === 'park') { out.push({ goto: 'park' }); pos = POS.PARK; }
     else if (a.a === 'intake') {
       const src = { garden: 'GARDEN', flowerR: 'FLW', flowerB: 'FB', fallen: 'HIVEP' }[a.src];
-      if (a.fail) out.push({ intake: false });
-      go(POS[src], SIM_FACE[a.src]); out.push({ intake: true }); out.push({ wait: a.dur });
+      if (a.fail) { out.push({ intake: false }); go(POS[src], SIM_FACE[a.src]); out.push({ wait: a.dur }); out.push({ intake: true }); }
+      else { out.push({ intake: true }); go(POS[src], SIM_FACE[a.src]); out.push({ wait: a.dur }); }
     }
-    else if (a.a === 'shoot') out.push({ aim: true }, { shoot: a.n });
+    else if (a.a === 'shoot') { if (a.blind) for (let k = 0; k < a.n; k++) out.push({ aim: true }, { shoot: 1 }, { wait: 2 }); else out.push({ aim: true }, { shoot: a.n }); }
   }
   return out;
 }
@@ -636,7 +639,7 @@ function applyLang() {
   $('lSpeed').textContent = TR('speed');
   $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
   $('gTitle').textContent = TR('gTitle'); $('gHint').textContent = TR('gHint'); $('gGo').textContent = TR('gGo'); $('gBack').textContent = TR('gBack'); $('backLink').textContent = TR('back');
-  $('rules').innerHTML = RULES.map(r => `<div class="rule"><div class="pts">${r.pts}</div><b>${tx(r.th, r.en)}</b><span class="mut" style="font-size:13px">${tx(r.tx, r.en)}</span></div>`).join('');
+  $('rules').innerHTML = RULES.map(r => `<div class="rule"><div class="pts">${r.pts}</div><b>${tx(r.th, r.ten)}</b><span class="mut" style="font-size:13px">${tx(r.tx, r.en)}</span></div>`).join('');
   const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
   $('plans').innerHTML = groupedHtml();
   $('plans').querySelectorAll('button').forEach(b => b.onclick = () => showPlan(+b.dataset.i));
