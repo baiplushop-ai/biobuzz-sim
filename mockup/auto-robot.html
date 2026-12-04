@@ -86,6 +86,36 @@ ul.assume{font-size:13px;padding-left:18px;margin:0}
 #gate.shake .box{animation:sh .35s}
 @keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .hide{display:none!important}
+.topgrid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:12px;align-items:start}
+.rulesCard .rules{grid-template-columns:1fr;gap:5px}
+.rulesCard .rule{display:grid;grid-template-columns:58px 1fr;gap:0 8px;padding:6px 9px;font-size:12px;border-left-width:3px}
+.rulesCard .rule .pts{font-size:15px;grid-row:span 2;align-self:center}
+.rulesCard .rule b{margin:0;font-size:13px}
+.rulesCard .rule span{font-size:12px!important}
+.edForm{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edForm label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.edForm .w2{grid-column:span 2}
+.edForm input,.edForm textarea,.srow input,.srow select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px}
+.edForm textarea{resize:vertical}
+.tabs{display:flex;gap:6px;margin:10px 0 4px}
+.tabs button{background:var(--card2);color:var(--fg);border:1px solid var(--line);padding:6px 10px;font-size:13px}
+.tabs button.on{background:var(--y);color:#1b1c1e;border-color:var(--y)}
+.srow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:4px 0;background:#191b1f;font-size:13px}
+.srow .n{font-weight:800;min-width:16px;color:var(--y)}
+.srow .sd{margin-top:0}
+.srow label{display:flex;gap:4px;align-items:center;color:var(--mut);font-size:12px}
+.srow input[type=number]{width:64px;padding:4px 6px}
+.srow .chk input{width:auto}
+.sbtn{margin-left:auto;display:flex;gap:4px}
+.sbtn button{padding:3px 9px;font-size:13px}
+.edBtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.edBtns .err{color:#ff7b7b;font-size:13px}
+button.danger{border-color:#ff4d4d!important;color:#ff9a9a!important}
+ol.howto{margin:6px 0 10px;padding-left:20px;font-size:13.5px;line-height:1.6}
+ol.howto li{margin:4px 0}
+ol.howto code{background:#0d0f12;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12px}
+@media (max-width:900px){.topgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){.edForm{grid-template-columns:1fr}.edForm .w2{grid-column:auto}}
 .cb{margin:0 0 8px}
 .cbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .cp{padding:4px 10px;font-size:13px}
@@ -112,7 +142,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.4</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.5</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -121,10 +151,16 @@ pre{max-width:100%}
     </div>
   </div>
 
-  <section class="card">
-    <h2 id="tRules"></h2>
-    <div class="rules" id="rules"></div>
-  </section>
+  <div class="topgrid">
+    <section class="card rulesCard">
+      <h2 id="tRules" style="font-size:15px"></h2>
+      <div class="rules" id="rules"></div>
+    </section>
+    <section class="card" id="editor">
+      <h2 id="tEditor" style="font-size:15px"></h2>
+      <div id="edBody"></div>
+    </section>
+  </div>
 
   <div class="layout">
     <aside class="card side">
@@ -173,6 +209,7 @@ const UI = {
     pts: 'แต้มเฉลี่ย', tp1: 'P(TIP ≥1)', tp2: 'P(TIP 2 ครั้ง)', probNote: 'ค่าจากแบบจำลองวิเคราะห์ ไม่ใช่ภาพ 3D',
     assume: 'สมมติฐานที่ใช้', steps: 'ลำดับการทำงานของแผน', ourRobot: 'หุ่นเรา (R1)', partner: 'พันธมิตร (R2)',
     code: 'ตรรกะที่หุ่นต้องเขียนโค้ด (แนวทาง Road Runner / Actions)', codeNote: 'โค้ดด้านล่างสร้างจากลำดับของแผนนี้ ภาษาโค้ดเป็นอังกฤษ คอมเมนต์ท้ายบรรทัดคือกติกาที่เกี่ยวข้อง',
+    gCustom: 'แผนของทีม (กำหนดเอง)', noCustom: 'ยังไม่มี · สร้างได้ที่ช่องกำหนดแผนด้านบน', tEditor: 'กำหนดแผนเอง · ใหม่ / คัดลอก / แก้ / ลบ / บันทึก',
     gBase: 'A–J · ทีมฐาน', gPartner: 'P1–P10 · เมื่อพันธมิตรยิงได้', gFault: 'X1–X10 · เมื่อหุ่นมีปัญหา',
     copy: 'คัดลอกโค้ด', copied: 'คัดลอกแล้ว ✓', copyAll: 'คัดลอกทั้งหมด', copyNote: 'คัดลอกเฉพาะบรรทัดโค้ด ไม่มีคอมเมนต์และคำอธิบายติดไป'
   },
@@ -187,6 +224,7 @@ const UI = {
     pts: 'Avg pts', tp1: 'P(TIP ≥1)', tp2: 'P(2 TIPs)', probNote: 'From the analysis model, not the 3D view',
     assume: 'Assumptions used', steps: 'Plan sequence', ourRobot: 'Our robot (R1)', partner: 'Partner (R2)',
     code: 'Programming logic the robot needs (Road Runner / Actions style)', codeNote: 'Generated from this plan. Code is English; trailing comments name the FTC rule involved.',
+    gCustom: 'Team plans (custom)', noCustom: 'None yet · create one in the plan builder above', tEditor: 'Build your own plan · new / copy / edit / delete / save',
     gBase: 'A–J · core plans', gPartner: 'P1–P10 · when the partner can shoot', gFault: 'X1–X10 · when the robot has a problem',
     copy: 'Copy code', copied: 'Copied ✓', copyAll: 'Copy all', copyNote: 'Copies only the code lines. No comments or explanations are included.'
   }
@@ -699,19 +737,426 @@ async function copyText(t, btn) {
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   const old = btn.textContent; btn.textContent = TR('copied'); setTimeout(() => { btn.textContent = old; }, 1500);
 }
-function showPlan(i) {
-  cur = PLANS[i]; CLIP = [];
-  document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+const APP_VER = 'v6.1.5';
+/* ===================== OpMode Java (Road Runner 1.0) · ร่างโค้ดของหุ่นเรา (R1) จากแผน ===================== */
+const ascii = s => String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
+const jnum = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? r.toFixed(1) : String(r); };
+const R2D = r => r * 180 / Math.PI;
+function enLabel(a) { const keep = LANG; LANG = 'en'; try { return ascii(stepLabel(a)); } finally { LANG = keep; } }
+const PARK_DEG = R2D(headTo(POS.PARK, CELL.B));
+const JAVA_PARTS = `package org.firstinspires.ftc.teamcode.auto;
+
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.SleepAction;
+import com.qualcomm.robotcore.hardware.HardwareMap;
+
+/**
+ * Parts the team must finish for the BIOBUZZ AUTO plans (generated by the Auto Robot page).
+ * Every method returns a Road Runner Action. Replace each TODO with the real hardware code.
+ */
+public final class AutoParts {
+    private AutoParts() {}
+
+    /** Pose handed from AUTO to TELEOP (field-centric drive). */
+    public static Pose2d lastPose = new Pose2d(0, 0, 0);
+
+    /** Flywheel + feeder. RPM comes from the interpolated table in Shooter Data (hood fixed). */
+    public static class Shooter {
+        public Shooter(HardwareMap hw) { /* TODO: flywheel motor, feeder servo, hood servo */ }
+
+        /** Spin up, wait until the HIVE is still, aim at the up CELL, fire n balls;
+         *  after a shot that may flip the HIVE, wait for the TIP check (AprilTag). */
+        public Action fireUntilTip(int n, HiveWatcher hive) { return new SleepAction(0.5 * n); /* TODO */ }
+
+        /** No camera: fire n balls and wait 2 s after each shot that may flip the HIVE. */
+        public Action fireTimed(int n) { return new SleepAction(2.0 * n); /* TODO */ }
+    }
+
+    /** Intake that stops by itself at 4 balls (G407). */
+    public static class Intake {
+        public Intake(HardwareMap hw) { /* TODO: intake motor + ball counter sensor */ }
+        public Action collect(double seconds, int maxBalls) { return new SleepAction(seconds); /* TODO */ }
+    }
+
+    /** AprilTags under the CELLs: which CELL is up, when the last TIP ended, which side the camera sees. */
+    public static class HiveWatcher {
+        public HiveWatcher(HardwareMap hw, boolean blue) { /* TODO: VisionPortal + AprilTagProcessor (36h11) */ }
+        public boolean tagSeen() { return false; /* TODO */ }
+        public boolean seesBlueSide() { return false; /* TODO */ }
+        /** Heading (radians) from the robot to the centre of the CELL that is up now. */
+        public double upCellHeading(Pose2d robot) { return robot.heading.toDouble(); /* TODO */ }
+        /** Seconds since the last TIP finished (a large number if none yet). */
+        public double secondsSinceTip() { return 99; /* TODO */ }
+    }
+}
+`;
+const JAVA_BASE = () => `package org.firstinspires.ftc.teamcode.auto;
+
+import androidx.annotation.NonNull;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Vector2d;
+import com.acmerobotics.roadrunner.ftc.Actions;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
+import java.util.function.Supplier;
+import org.firstinspires.ftc.teamcode.MecanumDrive;
+
+/**
+ * Shared AUTO logic for every BIOBUZZ plan (generated by the Auto Robot page).
+ * Coordinates: red-side field inches, origin = field centre, +x toward the blue wall, +y toward the audience.
+ * Blue OpModes rotate every pose by 180 degrees. Check the axes against your Road Runner setup in MeepMeep first.
+ */
+public abstract class PlanAutoBase extends LinearOpMode {
+    protected static final double AUTO_END = 30.0;     // seconds
+    protected static final double PARK_MARGIN = 0.3;   // seconds kept spare before the buzzer
+    protected static final double PARK_X = -55.0, PARK_Y = -35.0, PARK_DEG = ${jnum(PARK_DEG)};
+
+    protected MecanumDrive drive;
+    protected AutoParts.Shooter shooter;
+    protected AutoParts.Intake intake;
+    protected AutoParts.HiveWatcher hive;
+    protected final ElapsedTime clock = new ElapsedTime();
+
+    protected abstract boolean blue();
+    protected abstract String planName();
+    protected abstract Action mainPlan();        // every step before the final PARK
+    protected abstract boolean parksAtEnd();
+    protected abstract double parkSeconds();     // drive time from the last spot to PARK (measure it)
+
+    protected Pose2d startPose() { return p(-61.3, 5.9, 0); }
+    protected Vector2d v(double x, double y) { return blue() ? new Vector2d(-x, -y) : new Vector2d(x, y); }
+    protected double h(double deg) { return Math.toRadians(blue() ? deg + 180 : deg); }
+    protected Pose2d p(double x, double y, double deg) { return new Pose2d(v(x, y), h(deg)); }
+    /** Current pose. Newer quickstarts use drive.localizer.getPose() instead of drive.pose. */
+    protected Pose2d pose() { return drive.pose; }
+
+    @Override
+    public void runOpMode() {
+        drive = new MecanumDrive(hardwareMap, startPose());
+        shooter = new AutoParts.Shooter(hardwareMap);
+        intake = new AutoParts.Intake(hardwareMap);
+        hive = new AutoParts.HiveWatcher(hardwareMap, blue());
+
+        while (opModeInInit()) {   // G305: select OpMode, INIT, start the 30 s timer; nothing moves here
+            double volts = hardwareMap.voltageSensor.iterator().next().getVoltage();
+            telemetry.addLine(String.format("%s | %s | battery %.1f V | tag %s",
+                    planName(), blue() ? "BLUE" : "RED", volts, hive.tagSeen() ? "OK" : "--"));
+            if (hive.tagSeen() && hive.seesBlueSide() != blue()) {
+                telemetry.addLine("WARNING: alliance colour does not match the AprilTag the camera sees");
+            }
+            telemetry.update();
+        }
+        if (isStopRequested()) return;
+
+        clock.reset();
+        double deadline = AUTO_END - PARK_MARGIN - (parksAtEnd() ? parkSeconds() : 0);
+        Actions.runBlocking(race(mainPlan(), until(deadline)));   // time guard: never miss PARK
+        if (parksAtEnd()) Actions.runBlocking(go(PARK_X, PARK_Y, PARK_DEG));
+        AutoParts.lastPose = pose();                              // TELEOP continues from here
+    }
+
+    /** Builds an Action only when it starts, from the pose the robot really has. */
+    protected Action later(Supplier<Action> make) {
+        return new Action() {
+            private Action a;
+            @Override public boolean run(@NonNull TelemetryPacket packet) {
+                if (a == null) a = make.get();
+                return a.run(packet);
+            }
+        };
+    }
+    /** Runs a until it ends or b ends, whichever comes first. */
+    protected Action race(Action a, Action b) {
+        return new Action() {
+            @Override public boolean run(@NonNull TelemetryPacket packet) { return a.run(packet) && b.run(packet); }
+        };
+    }
+    protected Action until(double seconds) {
+        return new Action() {
+            @Override public boolean run(@NonNull TelemetryPacket packet) { return clock.seconds() < seconds; }
+        };
+    }
+    protected Action go(double x, double y, double deg) {
+        return later(() -> drive.actionBuilder(pose()).strafeToLinearHeading(v(x, y), h(deg)).build());
+    }
+    protected Action goKeep(double x, double y) {
+        return later(() -> drive.actionBuilder(pose()).strafeTo(v(x, y)).build());
+    }
+    protected Action aimUp() {
+        return later(() -> drive.actionBuilder(pose()).turnTo(hive.upCellHeading(pose())).build());
+    }
+    protected Action leave() {   // LEAVE: 12 in away from our alliance wall
+        return later(() -> drive.actionBuilder(pose())
+                .strafeTo(new Vector2d(pose().position.x + (blue() ? -12 : 12), pose().position.y)).build());
+    }
+    protected Action shoot(int n) { return shooter.fireUntilTip(n, hive); }
+    protected Action shootTimed(int n) { return shooter.fireTimed(n); }
+    protected Action waitAfterTip(double seconds) {   // G409: dropped balls must touch the floor first
+        return new Action() {
+            @Override public boolean run(@NonNull TelemetryPacket packet) { return hive.secondsSinceTip() < seconds; }
+        };
+    }
+}
+`;
+function javaPlan(pl, blue) {
+  const side = blue ? 'Blue' : 'Red', SIDE = blue ? 'BLUE' : 'RED';
+  const pid = pl.id.replace(/[^A-Za-z0-9]/g, '') || 'X';
+  const cls = `Auto_${pid}_${side}`;
+  const title = ascii(pl.name.en) || pid;
+  const acts = pl.R1 || [];
+  const parks = acts.length > 0 && acts[acts.length - 1].a === 'park';
+  const body = parks ? acts.slice(0, -1) : acts;
+  const L = [];   // [code | null, comment]
+  let pos = POS.S1;
+  for (const a of body) {
+    if (a.a === 'wait') L.push([`new SleepAction(${jnum(a.s)})`, `wait ${a.s} s`]);
+    else if (a.a === 'move') {
+      const to = POS[a.to];
+      if (a.face === 'A' || a.face === 'B') L.push([`go(${jnum(to[0])}, ${jnum(to[1])}, ${jnum(R2D(headTo(to, CELL[a.face])))})`, `${a.to}, aim at CELL ${a.face}`]);
+      else if (a.h != null) L.push([`go(${jnum(to[0])}, ${jnum(to[1])}, ${jnum(a.h)})`, `${a.to}, heading ${a.h} deg`]);
+      else L.push([`goKeep(${jnum(to[0])}, ${jnum(to[1])})`, a.to]);
+      if (a.face === 'up') L.push(['aimUp()', 'turn to the CELL that is up now']);
+      pos = to;
+    }
+    else if (a.a === 'leave') L.push(['leave()', 'LEAVE: off the wall (+3)']);
+    else if (a.a === 'park') L.push(['go(PARK_X, PARK_Y, PARK_DEG)', 'PARK in the middle of the plan']);
+    else if (a.a === 'intake') {
+      if (a.src === 'fallen') L.push(['waitAfterTip(1.0)', 'G409: wait for dropped balls to touch the floor']);
+      L.push([`intake.collect(${jnum(a.dur)}, ${a.max || 4})`, `G407: stops at 4 balls, source ${a.src}${a.fail ? ' (test plan: pickup fails)' : ''}`]);
+    }
+    else if (a.a === 'shoot') L.push(a.blind ? [`shootTimed(${a.n})`, 'no camera: wait 2 s after each shot that may flip the HIVE'] : [`shoot(${a.n})`, 'waits for a still HIVE, aims at the up CELL, checks TIP']);
+    else if (a.a === 'dead') L.push([null, `test plan: robot is disabled at ${a.at} s (no code needed)`]);
+  }
+  const codeIdx = L.map((x, i) => x[0] ? i : -1).filter(i => i >= 0), lastCode = codeIdx[codeIdx.length - 1];
+  const lines = L.map(([c, n], i) => c ? `                ${c}${i === lastCode ? '' : ','}${' '.repeat(Math.max(1, 46 - c.length))}// ${n}` : `                // ${n}`);
+  const mainBody = codeIdx.length ? `new SequentialAction(\n${lines.join('\n')}\n        )` : 'new SleepAction(0)';
+  let parkSec = 0;
+  if (parks) { const d = dist(pos, POS.PARK); parkSec = Math.ceil((K.over + Math.max(tLin(d), tRot(Math.PI / 2)) + 0.5) * 10) / 10; }
+  const partner = (pl.M || []).map((a, i) => ` *   ${i + 1}. ${enLabel(a)}`).join('\n') || ' *   (partner does not move)';
+  const notes = [pl.load ? ` * Test plan: only ${pl.load} balls can be fed.` : '', pl.slow ? ' * Test plan: drive with half acceleration.' : ''].filter(Boolean).join('\n');
+  return `package org.firstinspires.ftc.teamcode.auto;
+
+import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.SleepAction;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+/**
+ * Plan ${pid} (${title}), ${SIDE} side. Generated by the Auto Robot page ${APP_VER}.
+ * Partner robot (R2) plan, agree on it before the match:
+${partner}${notes ? '\n' + notes : ''}
+ */
+@Autonomous(name = "AUTO ${SIDE} ${pid} ${title}", group = "${SIDE}", preselectTeleOp = "TeleOp")
+public class ${cls} extends PlanAutoBase {
+    @Override protected boolean blue() { return ${blue}; }
+    @Override protected String planName() { return "${pid} ${title}"; }
+    @Override protected boolean parksAtEnd() { return ${parks}; }
+    @Override protected double parkSeconds() { return ${jnum(parkSec)}; }   // measure on the real robot
+
+    @Override protected Action mainPlan() {
+        return ${mainBody};
+    }
+}
+`;
+}
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function javaBox(file, text) {
+  CLIP.push(text); const k = CLIP.length - 1;
+  return `<div class="cb"><div class="cbar"><span class="mut" style="font-size:13px">📄 ${file}</span><span style="display:flex;gap:6px"><button class="cp sec" data-k="${k}">${TR('copy')}</button><button class="dl sec" data-k="${k}" data-f="${file}">⬇ ${tx('ดาวน์โหลด', 'Download')}</button></span></div><pre>${esc(text)}</pre></div>`;
+}
+function javaSection(pl) {
+  const pid = pl.id.replace(/[^A-Za-z0-9]/g, '') || 'X';
+  const quick = ['E', 'G', 'B', 'A'].map(id => `<button class="sec jq" data-id="${id}">${id}</button>`).join('');
+  return `
+    <h4 style="margin-top:16px">${tx('วิธีที่แนะนำสำหรับครั้งนี้', 'Recommended setup for this event')}</h4>
+    <ol class="howto">
+      <li><b>${tx('Build และลงหุ่นครั้งสุดท้ายก่อนวันแข่ง แล้วล็อกโค้ด', 'Build and install on the robot one last time before the event, then freeze the code')}</b> · ${tx('ห้ามแก้โค้ดระหว่างรอบ ถ้าจำเป็นให้แก้ตอนพักกลางวันหรือหลังรอบคัดเลือก และทดสอบบนสนามซ้อมก่อน', 'no code changes between matches; if needed, change at lunch or after qualification and test on the practice field first')}</li>
+      <li><b>${tx('แผนละ 1 OpMode แยกตามสี รวม 6–8 OpMode เท่านั้น', 'One OpMode per plan and colour, 6–8 OpModes in total')}</b> · ${tx('ตัวอย่างชุดนี้: E (แผนหลัก) · G (พันธมิตรยิงได้) · B (ปืนเสีย) · A (สำรอง) ทั้งแดงและน้ำเงิน · ตั้ง preselectTeleOp ทุกตัว', 'this set: E (main) · G (partner shoots) · B (shooter broken) · A (backup), red and blue · set preselectTeleOp on each')}</li>
+      <li><b>${tx('ตอน INIT จอแสดงสิ่งที่หุ่นจะทำ โค้ชอ่านออกเสียง', 'In INIT the screen shows what the robot will do; the coach reads it aloud')}</b> · <code>E Preload + GARDEN + PARK | RED | battery 13.0 V | tag OK</code> · ${tx('ถ้าสีไม่ตรงกับ AprilTag ที่กล้องเห็น จะขึ้น WARNING', 'a WARNING appears when the colour does not match the AprilTag the camera sees')}</li>
+      <li><b>${tx('การ์ดเช็กก่อนแมตช์', 'Pre-match checklist')}</b> · ${tx('คุยกับพันธมิตร 2 นาที → เลือกแผนจาก Scouting → วางหุ่นตาม G304 (pre-load 4 ลูก) → เลือก OpMode → INIT → อ่านบรรทัดยืนยัน → เปิดตัวจับเวลา 30 วิ (G305)', 'talk with the partner for 2 minutes → pick the plan from Scouting → place the robot per G304 (4 preloaded balls) → select OpMode → INIT → read the confirmation line → start the 30 s timer (G305)')}</li>
+    </ol>
+    <div class="cbar"><span class="mut" style="font-size:13px">${tx('ดู OpMode ตัวอย่าง', 'Example OpModes')}</span><span style="display:flex;gap:6px">${quick}</span></div>
+    <h4>OpMode Java · Road Runner 1.0 · ${tx('แผน', 'plan')} ${esc(pl.id)}</h4>
+    <p class="mut" style="font-size:12.5px">${tx('ร่างโค้ดสร้างจากลำดับของแผนนี้ ยังไม่ได้ compile กับ SDK ของทีม · ต้องเติมคลาสใน AutoParts.java ให้ครบ · ตรวจแกนพิกัดกับ MeepMeep ก่อนลงหุ่น · ตั้งชื่อ TeleOp ใน preselectTeleOp ให้ตรง', 'Draft generated from this plan, not yet compiled against the team SDK · finish the classes in AutoParts.java · check the axes in MeepMeep before running on the robot · set the real TeleOp name in preselectTeleOp')}</p>
+    ${javaBox(`Auto_${pid}_Red.java`, javaPlan(pl, false))}
+    ${javaBox(`Auto_${pid}_Blue.java`, javaPlan(pl, true))}
+    <details><summary class="mut" style="cursor:pointer;margin:6px 0">${tx('ไฟล์ที่ใช้ร่วมทุกแผน (ใส่ครั้งเดียว): PlanAutoBase.java · AutoParts.java', 'Files shared by every plan (add once): PlanAutoBase.java · AutoParts.java')}</summary>
+      ${javaBox('PlanAutoBase.java', JAVA_BASE())}
+      ${javaBox('AutoParts.java', JAVA_PARTS)}
+    </details>`;
+}
+
+/* ===================== แผนของทีม (กำหนดเอง) · เก็บในเครื่องนี้ (localStorage) · ส่งออก / นำเข้าเป็นไฟล์ JSON เพื่อแชร์ ===================== */
+const CKEY = 'bz-auto-plans';
+const SPOTS = ['SPOT_C', 'SPOT_G', 'GARDEN', 'FLW', 'FB', 'PARK', 'MATE', 'HIVEP'];
+const SRCS = ['garden', 'flowerR', 'flowerB', 'fallen'];
+const TYPES = ['wait', 'move', 'shoot', 'intake', 'leave', 'park', 'dead'];
+const TYPE_LAB = { wait: ['รอ', 'Wait'], move: ['ขับไปจุด', 'Drive to'], shoot: ['ยิง', 'Shoot'], intake: ['เก็บลูก', 'Pick up'], leave: ['LEAVE', 'LEAVE'], park: ['PARK', 'PARK'], dead: ['หุ่นดับ (ทดสอบ)', 'Disabled (test)'] };
+const DEF_STEP = { wait: { a: 'wait', s: 1 }, move: { a: 'move', to: 'SPOT_C', face: 'A' }, shoot: { a: 'shoot', n: 4 }, intake: { a: 'intake', src: 'garden', dur: 2 }, leave: { a: 'leave' }, park: { a: 'park' }, dead: { a: 'dead', at: 12 } };
+const numIn = (v, lo, hi, d) => { const n = parseFloat(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n * 10) / 10)) : d; };
+const strIn = (v, n) => String(v == null ? '' : v).slice(0, n);
+function cleanStep(a) {
+  if (!a || !TYPES.includes(a.a)) return null;
+  const o = { a: a.a };
+  if (a.a === 'wait') o.s = numIn(a.s, 0, 30, 1);
+  if (a.a === 'move') { o.to = SPOTS.includes(a.to) ? a.to : 'SPOT_C'; if (['A', 'B', 'up'].includes(a.face)) o.face = a.face; else if (a.h != null && Number.isFinite(+a.h)) o.h = numIn(a.h, -180, 180, 0); }
+  if (a.a === 'shoot') { o.n = Math.round(numIn(a.n, 1, 4, 4)); if (a.blind) o.blind = true; }
+  if (a.a === 'intake') { o.src = SRCS.includes(a.src) ? a.src : 'garden'; o.dur = numIn(a.dur, 0.5, 10, 2); if (a.fail) o.fail = true; }
+  if (a.a === 'dead') o.at = numIn(a.at, 1, 29, 12);
+  return o;
+}
+function cleanPlan(p) {
+  return { id: strIn(p.id, 8), name: strIn(p.name, 60).trim(), author: strIn(p.author, 40).trim(), remark: strIn(p.remark, 400).trim(), when: strIn(p.when, 200).trim(),
+    R1: (Array.isArray(p.R1) ? p.R1 : []).map(cleanStep).filter(Boolean).slice(0, 30), M: (Array.isArray(p.M) ? p.M : []).map(cleanStep).filter(Boolean).slice(0, 30), updated: strIn(p.updated, 30) };
+}
+function loadCustom() { try { const a = JSON.parse(localStorage.getItem(CKEY) || '[]'); return Array.isArray(a) ? a.map(cleanPlan).filter(p => /^U\d+$/.test(p.id) && p.name) : []; } catch (e) { return []; } }
+function saveCustom() { try { localStorage.setItem(CKEY, JSON.stringify(CUSTOM)); return true; } catch (e) { return false; } }
+let CUSTOM = [], ED = null, edTab = 'R1';
+function asPlan(c) {
+  return { id: c.id, g: 'custom', custom: true, name: { th: c.name, en: c.name }, tag: { th: c.author ? 'โดย ' + c.author : 'แผนของทีม', en: c.author ? 'by ' + c.author : 'team plan' },
+    desc: { th: c.remark || '-', en: c.remark || '-' }, when: { th: c.when || '-', en: c.when || '-' }, R1: c.R1, M: c.M, author: c.author, remark: c.remark, updated: c.updated };
+}
+function syncCustom() {
+  for (let i = PLANS.length - 1; i >= 0; i--) if (PLANS[i].custom) PLANS.splice(i, 1);
+  CUSTOM.forEach(c => { const p = asPlan(c); PLANS.push(p); EXP[p.id] = expect(p); });
+}
+function nextId() { const used = new Set(CUSTOM.map(c => c.id)); let n = 1; while (used.has('U' + n)) n++; return 'U' + n; }
+function autoSum(pl) { const s = (pl.R1 || []).map(stepLabel).join(' → ') || '-'; return { th: s, en: s }; }
+
+const SPOT_LAB = v => tx(NAME[v][0], NAME[v][1]);
+const SRC_LAB = v => tx({ garden: 'GARDEN', flowerR: 'FLOWER กำแพงแดง', flowerB: 'FLOWER กำแพงหลัง', fallen: 'ลูกร่วงใกล้ HIVE' }[v], { garden: 'GARDEN', flowerR: 'red-wall FLOWER', flowerB: 'back-wall FLOWER', fallen: 'balls dropped near HIVE' }[v]);
+const FACE_OPTS = [['A', 'หันยิง CELL A', 'aim at CELL A'], ['B', 'หันยิง CELL B', 'aim at CELL B'], ['up', 'หัน CELL ที่หงาย', 'aim at the up CELL'], ['h0', 'หัน 0°', 'heading 0°'], ['h90', 'หัน 90°', 'heading 90°'], ['h180', 'หัน 180°', 'heading 180°'], ['h-90', 'หัน −90°', 'heading −90°'], ['', 'คงทิศเดิม', 'keep heading']];
+const faceVal = a => a.face || (a.h != null ? 'h' + a.h : '');
+const opts = (vals, sel, lab) => vals.map(v => `<option value="${v}"${v === sel ? ' selected' : ''}>${esc(lab(v))}</option>`).join('');
+function stepRow(a, i, n) {
+  let p = '';
+  if (a.a === 'wait') p = `<label>${tx('วินาที', 'seconds')} <input type="number" step="0.5" min="0" max="30" data-f="s" value="${a.s}"></label>`;
+  if (a.a === 'move') p = `<select data-f="to">${opts(SPOTS, a.to, SPOT_LAB)}</select><select data-f="face">${FACE_OPTS.map(([v, th, en]) => `<option value="${v}"${v === faceVal(a) ? ' selected' : ''}>${tx(th, en)}</option>`).join('')}</select>`;
+  if (a.a === 'shoot') p = `<label>${tx('ลูก', 'balls')} <input type="number" min="1" max="4" data-f="n" value="${a.n}"></label><label class="chk"><input type="checkbox" data-f="blind"${a.blind ? ' checked' : ''}>${tx('ไม่มีกล้อง', 'no camera')}</label>`;
+  if (a.a === 'intake') p = `<select data-f="src">${opts(SRCS, a.src, SRC_LAB)}</select><label>${tx('วินาที', 'seconds')} <input type="number" step="0.5" min="0.5" max="10" data-f="dur" value="${a.dur}"></label><label class="chk"><input type="checkbox" data-f="fail"${a.fail ? ' checked' : ''}>${tx('ทดสอบ: เก็บไม่ติด', 'test: pickup fails')}</label>`;
+  if (a.a === 'dead') p = `<label>${tx('ดับที่วินาที', 'at second')} <input type="number" min="1" max="29" data-f="at" value="${a.at}"></label>`;
+  return `<div class="srow" data-k="${i}"><span class="n">${i + 1}</span><span class="sd" style="background:${STEPCOL[a.a]}"></span>
+    <select data-f="a">${TYPES.map(t => `<option value="${t}"${t === a.a ? ' selected' : ''}>${tx(TYPE_LAB[t][0], TYPE_LAB[t][1])}</option>`).join('')}</select>${p}
+    <span class="sbtn"><button class="sec" data-op="up"${i === 0 ? ' disabled' : ''} title="${tx('เลื่อนขึ้น', 'move up')}">↑</button><button class="sec" data-op="down"${i === n - 1 ? ' disabled' : ''} title="${tx('เลื่อนลง', 'move down')}">↓</button><button class="sec" data-op="del" title="${tx('ลบขั้นนี้', 'delete step')}">✕</button></span></div>`;
+}
+function edStart(src) {
+  if (src === 'new') ED = { id: null, name: '', author: '', remark: '', when: '', R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] };
+  else if (src === 'copy' && cur) ED = { id: null, name: (cur.custom ? cur.name.th : cur.id + ' ' + tx(cur.name.th, cur.name.en)) + tx(' (สำเนา)', ' (copy)'), author: cur.author || '', remark: cur.custom ? cur.remark : tx(cur.desc.th, cur.desc.en), when: cur.custom ? (cur.when.th === '-' ? '' : cur.when.th) : tx(cur.when.th, cur.when.en), R1: JSON.parse(JSON.stringify(cur.R1 || [])).map(cleanStep).filter(Boolean), M: JSON.parse(JSON.stringify(cur.M || [])).map(cleanStep).filter(Boolean) };
+  else if (src === 'edit' && cur && cur.custom) ED = JSON.parse(JSON.stringify(CUSTOM.find(c => c.id === cur.id)));
+  edTab = 'R1'; renderEditor();
+}
+function draftPlan() {
+  const c = cleanPlan({ ...ED, id: 'DRAFT', name: ED.name || tx('แผนใหม่', 'New plan') });
+  const p = asPlan(c); p.name = { th: c.name + tx(' (ร่าง)', ' (draft)'), en: c.name + ' (draft)' }; p.draft = true; return p;
+}
+function edError(msg) { const e = $('edErr'); if (e) e.textContent = msg; }
+function edSave() {
+  const c = cleanPlan({ ...ED, id: ED.id || nextId(), updated: new Date().toISOString() });
+  if (!c.name) return edError(tx('ใส่ชื่อแผนก่อน', 'Enter a plan name'));
+  if (!c.author) return edError(tx('ใส่ชื่อผู้กำหนดก่อน', 'Enter who planned it'));
+  if (!c.R1.length) return edError(tx('หุ่นเรา (R1) ต้องมีอย่างน้อย 1 ขั้น', 'Our robot (R1) needs at least 1 step'));
+  const i = CUSTOM.findIndex(x => x.id === c.id);
+  if (i >= 0) CUSTOM[i] = c; else CUSTOM.push(c);
+  if (!saveCustom()) return edError(tx('บันทึกในเครื่องนี้ไม่ได้ (พื้นที่เต็มหรือปิด storage)', 'Could not save on this device (storage full or blocked)'));
+  ED = null; syncCustom(); applyLang(); showPlanObj(PLANS.find(p => p.id === c.id));
+}
+function edDelete() {
+  if (!cur || !cur.custom) return;
+  if (!confirm(tx(`ลบแผน ${cur.id} "${cur.name.th}" ออกจากเครื่องนี้? กู้คืนไม่ได้ (ถ้าเคยส่งออกไฟล์ไว้ นำเข้าใหม่ได้)`, `Delete plan ${cur.id} "${cur.name.en}" from this device? This cannot be undone (re-import it if you exported a file).`))) return;
+  CUSTOM = CUSTOM.filter(c => c.id !== cur.id); saveCustom(); ED = null; syncCustom(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
+}
+function edExport() {
+  if (!CUSTOM.length) return alert(tx('ยังไม่มีแผนของทีมให้ส่งออก', 'No team plans to export yet'));
+  download('biobuzz-auto-plans.json', JSON.stringify({ app: 'BIOBUZZ Auto Robot', ver: APP_VER, exported: new Date().toISOString(), plans: CUSTOM }, null, 2));
+}
+function edImport() {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
+  f.onchange = async () => {
+    const x = f.files && f.files[0]; if (!x) return;
+    if (x.size > 2e6) return alert(tx('ไฟล์ใหญ่เกินไป', 'File too large'));
+    try {
+      const d = JSON.parse(await x.text()), list = Array.isArray(d) ? d : Array.isArray(d.plans) ? d.plans : [];
+      let n = 0;
+      for (const raw of list.slice(0, 100)) { const c = cleanPlan(raw); if (!c.name || !c.R1.length) continue; c.id = nextId(); c.updated = c.updated || new Date().toISOString(); CUSTOM.push(c); n++; }
+      if (!saveCustom()) return alert(tx('บันทึกในเครื่องนี้ไม่ได้', 'Could not save on this device'));
+      syncCustom(); applyLang(); renderEditor(); alert(tx(`นำเข้าแล้ว ${n} แผน`, `Imported ${n} plan(s)`));
+    } catch (e) { alert(tx('อ่านไฟล์ไม่ได้: ', 'Could not read the file: ') + String(e && e.message || e).slice(0, 80)); }
+  };
+  f.click();
+}
+function renderEditor() {
+  const body = $('edBody'); if (!body) return;
+  if (!ED) {
+    const own = cur && cur.custom;
+    body.innerHTML = `<p class="mut" style="margin:0 0 8px;font-size:13px">${tx('สร้างแผนใหม่ หรือคัดลอกแผนที่เปิดอยู่มาปรับ แล้วกด ▶ ทดลองใน sim · บันทึกแล้วแผนจะอยู่ในกลุ่ม "แผนของทีม" ด้านซ้าย (เก็บในเครื่องนี้ · ส่งออก / นำเข้า เพื่อแชร์ให้เครื่องอื่นในทีม)', 'Create a new plan or copy the open plan, then press ▶ Try in sim. Saved plans appear under "Team plans" on the left (stored on this device; export / import to share with the team).')}</p>
+      <div class="edBtns"><button id="edNew">＋ ${tx('แผนใหม่', 'New plan')}</button><button class="sec" id="edCopy">⧉ ${tx('คัดลอกแผนที่เปิดอยู่', 'Copy the open plan')} (${cur ? esc(cur.id) : '-'})</button>
+      ${own ? `<button class="sec" id="edEdit">✎ ${tx('แก้ไข', 'Edit')} ${esc(cur.id)}</button><button class="sec danger" id="edDel">🗑 ${tx('ลบ', 'Delete')} ${esc(cur.id)}</button>` : ''}</div>
+      <div class="edBtns"><button class="sec" id="edExp">⬇ ${tx('ส่งออกแผนของทีม (.json)', 'Export team plans (.json)')}</button><button class="sec" id="edImp">⬆ ${tx('นำเข้าไฟล์แผน', 'Import plan file')}</button><span class="mut" style="font-size:12px">${tx('แผนของทีมในเครื่องนี้', 'Team plans on this device')}: ${CUSTOM.length}</span></div>`;
+    $('edNew').onclick = () => edStart('new'); $('edCopy').onclick = () => edStart('copy');
+    if (own) { $('edEdit').onclick = () => edStart('edit'); $('edDel').onclick = edDelete; }
+    $('edExp').onclick = edExport; $('edImp').onclick = edImport;
+    return;
+  }
+  const list = ED[edTab];
+  body.innerHTML = `<div class="mut" style="font-size:12px;margin-bottom:6px">${ED.id ? tx('กำลังแก้ไข', 'Editing') + ' ' + esc(ED.id) : tx('แผนใหม่ (ยังไม่บันทึก)', 'New plan (not saved yet)')}</div>
+    <div class="edForm">
+      <label>${tx('ชื่อแผน', 'Plan name')} *<input id="edName" maxlength="60" value="${esc(ED.name)}"></label>
+      <label>${tx('ผู้กำหนด', 'Planned by')} *<input id="edAuthor" maxlength="40" value="${esc(ED.author)}"></label>
+      <label class="w2">${tx('ใช้เมื่อ / ทำไมใช้แผนนี้', 'When / why to use it')}<input id="edWhen" maxlength="200" value="${esc(ED.when)}"></label>
+      <label class="w2">${tx('หมายเหตุ (remark)', 'Remark')}<textarea id="edRemark" maxlength="400" rows="2">${esc(ED.remark)}</textarea></label>
+    </div>
+    <div class="tabs"><button data-tab="R1" class="${edTab === 'R1' ? 'on' : ''}">${tx('หุ่นเรา (R1)', 'Our robot (R1)')} · ${ED.R1.length}</button><button data-tab="M" class="${edTab === 'M' ? 'on' : ''}">${tx('พันธมิตร (R2)', 'Partner (R2)')} · ${ED.M.length}</button></div>
+    <div id="edSteps">${list.map((a, i) => stepRow(a, i, list.length)).join('') || `<p class="mut" style="font-size:13px">${tx('ยังไม่มีขั้น กด ＋ เพิ่มขั้น', 'No steps yet. Press ＋ Add step')}</p>`}</div>
+    <div class="edBtns"><button class="sec" id="edAdd">＋ ${tx('เพิ่มขั้น', 'Add step')}</button></div>
+    <div class="edBtns"><button id="edTry">▶ ${tx('ทดลองใน sim', 'Try in sim')}</button><button id="edSave">💾 ${tx('บันทึก', 'Save')}</button><button class="sec" id="edCancel">${tx('ยกเลิก', 'Cancel')}</button><span class="err" id="edErr"></span></div>`;
+  [['edName', 'name'], ['edAuthor', 'author'], ['edWhen', 'when'], ['edRemark', 'remark']].forEach(([id, k]) => { $(id).oninput = e => { ED[k] = e.target.value; }; });
+  body.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { edTab = b.dataset.tab; renderEditor(); });
+  $('edAdd').onclick = () => { ED[edTab].push({ ...DEF_STEP[edTab === 'R1' ? 'move' : 'wait'] }); renderEditor(); };
+  $('edTry').onclick = () => { delete EXP.DRAFT; showPlanObj(draftPlan()); const st = document.querySelector('.stage'); if (st) st.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $('edSave').onclick = edSave;
+  $('edCancel').onclick = () => { ED = null; renderEditor(); };
+  const box = $('edSteps');
+  const onField = e => {
+    const el = e.target, row = el.closest('.srow'); if (!row || !el.dataset.f) return;
+    const i = +row.dataset.k, a = ED[edTab][i], f = el.dataset.f;
+    if (f === 'a') { ED[edTab][i] = { ...DEF_STEP[el.value] }; renderEditor(); return; }
+    if (f === 'face') { delete a.face; delete a.h; const v = el.value; if (['A', 'B', 'up'].includes(v)) a.face = v; else if (v.startsWith('h')) a.h = +v.slice(1); return; }
+    if (el.type === 'checkbox') { if (el.checked) a[f] = true; else delete a[f]; return; }
+    if (el.tagName === 'SELECT') { a[f] = el.value; return; }
+    a[f] = parseFloat(el.value); if (e.type === 'change') { const c = cleanStep(a); if (c) { ED[edTab][i] = c; el.value = c[f]; } }
+  };
+  box.addEventListener('input', onField); box.addEventListener('change', onField);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-op]'); if (!b) return;
+    const i = +b.closest('.srow').dataset.k, L = ED[edTab];
+    if (b.dataset.op === 'del') L.splice(i, 1);
+    if (b.dataset.op === 'up' && i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    if (b.dataset.op === 'down' && i < L.length - 1) [L[i + 1], L[i]] = [L[i], L[i + 1]];
+    renderEditor();
+  });
+}
+
+function showPlan(i) { showPlanObj(PLANS[i]); }
+function showPlanObj(pl) {
+  cur = pl; CLIP = [];
+  document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', PLANS[+b.dataset.i] === cur));
   const ex = EXP[cur.id] || (EXP[cur.id] = expect(cur));
   $('psum').innerHTML = `
-    <span class="k">${tx('แผน', 'Plan')}</span><b>${cur.id} · ${esc(tx(cur.name.th, cur.name.en))}</b>
-    <span class="k">${tx('ทำอะไร', 'What it does')}</span><span>${esc(tx(SUM[cur.id].th, SUM[cur.id].en))}</span>
+    <span class="k">${tx('แผน', 'Plan')}</span><b>${esc(cur.id)} · ${esc(tx(cur.name.th, cur.name.en))}</b>
+    <span class="k">${tx('ทำอะไร', 'What it does')}</span><span>${esc(tx((SUM[cur.id] || autoSum(cur)).th, (SUM[cur.id] || autoSum(cur)).en))}</span>
     <span class="k">${tx('ทำไมใช้แผนนี้', 'Why use it')}</span><span>${esc(tx(cur.when.th, cur.when.en))}</span>
+    ${cur.custom || cur.draft ? `<span class="k">${tx('ผู้กำหนด', 'Planned by')}</span><span>${esc(cur.author || '-')}${cur.remark ? ' · ' + esc(cur.remark) : ''}</span>` : ''}
     <span class="k">${tx('แต้มคาดหวัง', 'Expected points')}</span><span><span class="big">≈ ${ex[1][0].toFixed(0)}</span> ${tx('แต้ม AUTO ทั้งทีม (ยิงเข้า 75%)', 'team AUTO pts (75% hit rate)')} · ${tx('ช่วง', 'range')} ${ex[0][0].toFixed(0)}–${ex[2][0].toFixed(0)} ${tx('(ยิงเข้า 60–90%)', '(60–90% hit rate)')} · TIP ≥1 ${(ex[1][1] * 100).toFixed(0)}%</span>`;
   $('detail').innerHTML = `
-    <h2>${cur.id} · ${tx(cur.name.th, cur.name.en)} <span class="mut" style="font-size:13px;font-weight:400">${tx(cur.tag.th, cur.tag.en)}</span></h2>
-    <p>${tx(cur.desc.th, cur.desc.en)}</p>
-    <p class="mut"><b>${TR('when')}:</b> ${tx(cur.when.th, cur.when.en)}</p>
+    <h2>${esc(cur.id)} · ${esc(tx(cur.name.th, cur.name.en))} <span class="mut" style="font-size:13px;font-weight:400">${esc(tx(cur.tag.th, cur.tag.en))}</span></h2>
+    <p>${esc(tx(cur.desc.th, cur.desc.en))}</p>
+    <p class="mut"><b>${TR('when')}:</b> ${esc(tx(cur.when.th, cur.when.en))}</p>
     <div class="grid2">
       <div>
         <h4>${TR('prob')}</h4>
@@ -740,19 +1185,23 @@ function showPlan(i) {
     ${codeBox(COMMON.map(([c, n]) => [c, n, 0]), tx('ใช้ร่วมทุกแผน', 'shared by every plan'))}
     ${codeBox(codeOf(cur, 'R1'), 'R1 · ' + tx('หุ่นเรา', 'our robot'))}
     ${codeBox(codeOf(cur, 'M'), 'M · ' + tx('พันธมิตร', 'partner'))}
+    ${javaSection(cur)}
     `;
   renderOverlay(cur);
   reloadSim();
   $('detail').querySelectorAll('button.cp[data-k]').forEach(btn => btn.onclick = () => copyText(CLIP[+btn.dataset.k], btn));
-  const all = $('cpAll'); if (all) all.onclick = () => copyText(CLIP.join('\n\n'), all);
+  const all = $('cpAll'); if (all) all.onclick = () => copyText(CLIP.slice(0, 3).join('\n\n'), all);
+  $('detail').querySelectorAll('button.dl').forEach(btn => btn.onclick = () => download(btn.dataset.f, CLIP[+btn.dataset.k]));
+  $('detail').querySelectorAll('button.jq').forEach(btn => btn.onclick = () => { showPlan(PLANS.findIndex(p => p.id === btn.dataset.id)); $('detail').scrollIntoView({ behavior: 'smooth' }); });
+  if (!ED) renderEditor();
 }
-const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function applyLang() {
   document.documentElement.lang = LANG === 'en' ? 'en' : 'th';
   document.title = 'Auto Robot · BIOBUZZ 2026-27';
   $('subLine').textContent = TR('subLine'); $('h1s').textContent = TR('h1s');
-  $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
+  $('tEditor').textContent = TR('tEditor'); $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
   $('play').textContent = playing ? TR('pause') : TR('play'); $('restart').textContent = '⟲ ' + TR('restart');
   $('lSpeed').textContent = TR('speed');
   $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
@@ -761,15 +1210,17 @@ function applyLang() {
   const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
   $('plans').innerHTML = groupedHtml();
   $('plans').querySelectorAll('button').forEach(b => b.onclick = () => showPlan(+b.dataset.i));
+  renderEditor();
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
   if (cur) document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', PLANS[+b.dataset.i] === cur));
 }
 function groupedHtml() {
-  const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
+  const grp = g => ({ custom: TR('gCustom'), base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
   let out = '';
-  ['base', 'partner', 'fault'].forEach(g => {
+  ['custom', 'base', 'partner', 'fault'].forEach(g => {
     const list = PLANS.map((p, i) => ({ p, i })).filter(x => x.p.g === g);
-    out += `<div class="grp">${grp(g)}</div><div class="plans">` + list.map(({ p, i }) => `<button data-i="${i}" title="${esc(tx('แต้มคาดหวัง (ยิงเข้า 60 / 75 / 90%)', 'Expected points (60 / 75 / 90% hit rate)'))}: ${EXP[p.id] ? EXP[p.id].map(r => r[0].toFixed(1)).join(' / ') : '–'}"><span class="ep">≈ ${expTxt(p.id)}</span>${p.id} · ${tx(p.name.th, p.name.en)}<small>${tx(p.tag.th, p.tag.en)}</small></button>`).join('') + '</div>';
+    if (g === 'custom' && !list.length) { out += `<div class="grp">${grp(g)}</div><div class="mut" style="font-size:12px;margin:0 2px 6px">${TR('noCustom')}</div>`; return; }
+    out += `<div class="grp">${grp(g)}</div><div class="plans">` + list.map(({ p, i }) => `<button data-i="${i}" title="${esc(tx('แต้มคาดหวัง (ยิงเข้า 60 / 75 / 90%)', 'Expected points (60 / 75 / 90% hit rate)'))}: ${EXP[p.id] ? EXP[p.id].map(r => r[0].toFixed(1)).join(' / ') : '–'}"><span class="ep">≈ ${expTxt(p.id)}</span>${esc(p.id)} · ${esc(tx(p.name.th, p.name.en))}<small>${esc(tx(p.tag.th, p.tag.en))}</small></button>`).join('') + '</div>';
   });
   return out;
 }
@@ -783,7 +1234,7 @@ window.addEventListener('pagehide', () => setPlay(false));
 const PASS = 'Plupluplu';
 function unlock() {
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
-  expAll(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
+  CUSTOM = loadCustom(); syncCustom(); expAll(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
 }
 $('gGo').onclick = () => {
   if ($('gIn').value === PASS) return unlock();
