@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto Robot · BIOBUZZ 2026-27</title>
+<link rel="stylesheet" href="../assets/brand.css">
+<style>
+:root{--bg:#141618;--card:#1d2024;--card2:#24272c;--line:#33363b;--fg:#f2f2ee;--mut:#9aa0a6;--y:#ffc20e;--red:#ff4d4d;--pink:#ff9f7a;--g:#58d68d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:'Prompt',Sarabun,system-ui,sans-serif;font-size:15px}
+button,select{font:inherit}
+button{background:var(--y);color:#1b1c1e;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+button.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.wrap{max-width:1220px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{margin:0;font-size:22px;font-weight:800}
+.top h1 span{color:var(--y)}
+.right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+a.back{color:var(--y);text-decoration:none;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 8px;font-size:17px;font-weight:800}
+.mut{color:var(--mut)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.rule{background:var(--card2);border-radius:10px;padding:10px 12px;border-left:4px solid var(--y)}
+.rule b{display:block;margin:2px 0}
+.rule .pts{font-size:20px;font-weight:800;color:var(--y)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:12px;align-items:start}
+.side{padding:10px;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+.grp{font-size:12px;color:var(--mut);margin:8px 2px 4px;font-weight:700;letter-spacing:.02em}
+.plans{display:flex;flex-direction:column;gap:5px}
+.plans button{text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);font-weight:600;padding:8px 10px}
+.plans button.on{background:var(--y);color:#1b1c1e;border-color:var(--y)}
+.plans button small{display:block;font-weight:400;opacity:.8;font-size:12px;margin-top:2px}
+.stage{width:100%;aspect-ratio:16/10;background:#0d0f12;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.stage iframe{width:100%;height:100%;border:0;display:block}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.clock{font-variant-numeric:tabular-nums;font-weight:700;margin-left:auto}
+select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.live div{background:var(--card2);border-radius:8px;padding:8px 10px}
+.live b{display:block;font-size:20px;color:var(--y);font-variant-numeric:tabular-nums}
+.live span{font-size:12px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+th{color:var(--mut);font-weight:600}
+pre{background:#0d0f12;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12.5px;line-height:1.5;color:#d8dee6;margin:6px 0;white-space:pre}
+ol.steps{margin:6px 0;padding-left:22px;font-size:14px;line-height:1.7}
+ul.assume{font-size:13px;padding-left:18px;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{background:var(--card2);color:var(--fg);border:0;border-radius:0;padding:6px 10px}
+.lang button.on{background:var(--y);color:#1b1c1e}
+#gate{position:fixed;inset:0;background:rgba(10,11,13,.94);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+#gate .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:380px;width:100%}
+#gate input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--fg);margin:8px 0;font:inherit}
+#gate .err{color:#ff7b7b;min-height:20px;font-size:13px}
+#gate.shake .box{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.hide{display:none!important}
+.card,.layout>div{min-width:0}
+pre{max-width:100%}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.grid2{grid-template-columns:1fr}}
+@media (max-width:480px){.wrap{padding:10px}.top h1{font-size:19px}.stage{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="box">
+    <h2 id="gTitle"></h2>
+    <p class="mut" id="gHint"></p>
+    <input id="gIn" type="password" autocomplete="off" placeholder="••••••••" aria-label="passcode">
+    <div class="err" id="gErr"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="gGo"></button>
+      <button class="sec" id="gBack"></button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap hide" id="app">
+  <div class="top">
+    <div>
+      <h1>Auto Robot <span id="h1s"></span></h1>
+      <div class="mut" style="font-size:13px" id="subLine"></div>
+    </div>
+    <div class="right">
+      <div class="lang" role="group" aria-label="Language / ภาษา"><button data-l="th">ไทย</button><button data-l="en">EN</button></div>
+      <a class="back" href="index.html" id="backLink"></a>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2 id="tRules"></h2>
+    <div class="rules" id="rules"></div>
+  </section>
+
+  <div class="layout">
+    <aside class="card side">
+      <h2 id="tPlans" style="font-size:15px"></h2>
+      <div id="plans"></div>
+    </aside>
+
+    <div>
+      <section class="card">
+        <h2 id="tSim"></h2>
+        <p class="mut" style="font-size:13px;margin:0 0 8px" id="simNote"></p>
+        <div class="stage"><iframe id="sim" title="BIOBUZZ 3D simulator"></iframe></div>
+        <div class="ctrl">
+          <button id="play"></button>
+          <button class="sec" id="restart"></button>
+          <label class="mut" id="lSpeed"></label>
+          <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+          <span class="clock" id="clock">0.0 / 30 s</span>
+        </div>
+        <div class="live">
+          <div><b id="lTip">0</b><span id="tTip"></span></div>
+          <div><b id="lPts">0</b><span id="tPts"></span></div>
+          <div><b id="lState">-</b><span id="tState"></span></div>
+        </div>
+      </section>
+
+      <section class="card" id="detail"></section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== ภาษา · ใช้ค่าเดียวกับทั้งเว็บ (bz-lang) ===================== */
+let LANG = 'th'; try { LANG = localStorage.getItem('bz-lang') === 'en' ? 'en' : 'th'; } catch (e) {}
+const tx = (th, en) => LANG === 'en' ? en : th;
+const UI = {
+  th: {
+    h1s: '· 30 แผน', subLine: 'กดเล่น แล้วดูหุ่นเราเล่นแผนนั้นใน simulator 3D จริง · ตัวเลขวิเคราะห์ด้านล่างเป็นการจำลองตามสมมติฐาน',
+    rules: 'กติกาที่ AUTO ทำแต้มได้ (30 วินาที)', plans: 'แผน (30)', sim: 'simulator 3D · หุ่นเราเล่นตามแผน',
+    simNote: 'ใช้ simulator 3D ตัวเดียวกับเมนู simulator · หุ่นฝั่งแดง 2 ตัว (R1 = เรา, R2 = พันธมิตร) · คู่แข่งถูกถอดออกเพื่อดูแผนชัด',
+    play: '▶ เล่น', pause: '❚❚ หยุด', restart: 'เริ่มใหม่', speed: 'ความเร็ว',
+    tipCount: 'TIP (ฝั่งแดง)', ptsRed: 'แต้มฝั่งแดง', state: 'สถานะ', playing: 'กำลังเล่น', paused: 'หยุด', done: 'จบ AUTO',
+    gTitle: 'Auto Robot', gHint: 'ใส่รหัสพิเศษเพื่อเปิดดูแผน AUTO', gGo: 'เข้า', gBack: 'กลับไปเมนู simulator', gWrong: 'รหัสไม่ถูกต้อง', back: '← เมนู simulator',
+    when: 'ใช้เมื่อ', prob: 'ผลคาดหมาย (แบบจำลอง 300 แมตช์ต่อระดับความแม่น)', pcol: ['ยิงเข้า 60%', 'ยิงเข้า 75%', 'ยิงเข้า 90%'],
+    pts: 'แต้มเฉลี่ย', tp1: 'P(TIP ≥1)', tp2: 'P(TIP 2 ครั้ง)', probNote: 'ค่าจากแบบจำลองวิเคราะห์ ไม่ใช่ภาพ 3D',
+    assume: 'สมมติฐานที่ใช้', steps: 'ลำดับการทำงานของแผน', ourRobot: 'หุ่นเรา (R1)', partner: 'พันธมิตร (R2)',
+    code: 'ตรรกะที่หุ่นต้องเขียนโค้ด (แนวทาง Road Runner / Actions)', codeNote: 'โค้ดด้านล่างสร้างจากลำดับของแผนนี้ ภาษาโค้ดเป็นอังกฤษ คอมเมนต์ท้ายบรรทัดคือกติกาที่เกี่ยวข้อง',
+    gBase: 'A–J · ทีมฐาน', gPartner: 'P1–P10 · เมื่อพันธมิตรยิงได้', gFault: 'X1–X10 · เมื่อหุ่นมีปัญหา'
+  },
+  en: {
+    h1s: '· 30 plans', subLine: 'Press play to watch our robot run that plan in the real 3D simulator. The analysis numbers are a model under the stated assumptions.',
+    rules: 'AUTO scoring rules (30 seconds)', plans: 'Plans (30)', sim: '3D simulator · our robot running the plan',
+    simNote: 'Same 3D simulator as the simulator menu · two red robots (R1 = us, R2 = partner) · opponents removed so the plan is easy to see',
+    play: '▶ Play', pause: '❚❚ Pause', restart: 'Restart', speed: 'Speed',
+    tipCount: 'TIPs (red)', ptsRed: 'Red points', state: 'Status', playing: 'playing', paused: 'paused', done: 'AUTO over',
+    gTitle: 'Auto Robot', gHint: 'Enter the passcode to open the AUTO plans', gGo: 'Enter', gBack: 'Back to simulator menu', gWrong: 'Incorrect passcode', back: '← simulator menu',
+    when: 'Use when', prob: 'Expected results (model, 300 matches per accuracy level)', pcol: ['60% hit rate', '75% hit rate', '90% hit rate'],
+    pts: 'Avg pts', tp1: 'P(TIP ≥1)', tp2: 'P(2 TIPs)', probNote: 'From the analysis model, not the 3D view',
+    assume: 'Assumptions used', steps: 'Plan sequence', ourRobot: 'Our robot (R1)', partner: 'Partner (R2)',
+    code: 'Programming logic the robot needs (Road Runner / Actions style)', codeNote: 'Generated from this plan. Code is English; trailing comments name the FTC rule involved.',
+    gBase: 'A–J · core plans', gPartner: 'P1–P10 · when the partner can shoot', gFault: 'X1–X10 · when the robot has a problem'
+  }
+};
+const TR = k => UI[LANG][k];
+const RULES = [
+  { pts: '+3', th: 'LEAVE', tx: 'หุ่นเลิกแตะกำแพงสนาม ประเมินตอนจบ AUTO (Table 10-2)', en: 'Robot is off the field wall when AUTO ends (Table 10-2)' },
+  { pts: '+5', th: 'PARK', tx: 'หุ่นอยู่ใน LOADING ZONE ของสีเราอย่างน้อยบางส่วน ตอนจบ AUTO', en: 'Robot is at least partly inside our LOADING ZONE when AUTO ends' },
+  { pts: '+20', th: 'HIVE TIP', tx: 'HIVE พลิกต่อครั้ง ทำได้ทางเดียวคือยิงลูกเข้า CELL ที่หงาย (G417) · TIP ก่อน TELEOP นับเป็น AUTO', en: 'Each HIVE flip. Only way: shoot balls into the upright CELL (G417). Flips before TELEOP count as AUTO' },
+  { pts: '0', th: 'ลูกค้างในสนาม', tx: 'ลูกใน CELL / FLOWER / GARDEN ไม่ได้แต้มใน AUTO (นับตอนจบแมตช์ 2 / 2 / 1 ต่อลูก)', en: 'Balls in CELL / FLOWER / GARDEN score nothing in AUTO (scored at match end: 2 / 2 / 1 each)' },
+  { pts: '1 : 1.65', th: 'น้ำหนักพลิก HIVE', tx: 'POLLEN = 1 · NECTAR = 1.65 · พลิกเมื่อรวม ≥ 7.4 · CELL เริ่มมี NECTAR 3 → POLLEN 3 ลูกแรกทำ TIP แรกได้ · CELL ว่างต้องใช้ POLLEN 8 ลูก', en: 'POLLEN = 1 · NECTAR = 1.65 · flips at ≥ 7.4 · start CELL has 3 NECTAR → first TIP after 3 POLLEN · empty CELL needs 8 POLLEN' },
+  { pts: '30 s', th: 'เวลา AUTO', tx: 'ห้ามแตะหุ่นตั้งแต่เริ่ม (G401) · ห้ามข้ามไปรบกวนฝั่งคู่แข่ง (G402) · ช่วงเปลี่ยน 0:08 ห้ามขยับด้วยกำลัง (G403)', en: 'Do not touch the robot during AUTO (G401) · do not interfere on the rival side (G402) · no forced movement in the 8 s transition (G403)' },
+  { pts: '≤ 4', th: 'ลูกที่ถือได้', tx: 'ควบคุมลูกได้ไม่เกิน 4 ลูก (G407) · ห้ามรับลูกที่ร่วงจาก HIVE กลางอากาศ (G409) · ห้ามยิงใส่ HIVE ขณะกำลังพลิก (10.5.1)', en: 'Hold at most 4 balls (G407) · do not catch balls falling from the HIVE mid-air (G409) · do not shoot into a flipping HIVE (10.5.1)' },
+  { pts: 'SWARM', th: 'RP พิเศษ', tx: 'LEAVE + PARK ของ alliance ≥ 16 แต้ม ได้ 1 RP (งานทั่วไป Regional 16/4/7)', en: 'LEAVE + PARK of the alliance ≥ 16 pts gives 1 RP (general event thresholds 16/4/7)' }
+];
+
+const K = { vmax: 70, acc: 30, dec: 20, wmax: Math.PI, wacc: Math.PI, over: 0.15, settle: 0.3, gap: 0.5, flight: 0.6, detect: 0.3, flip: 1.5, thr: 7.4, wN: 1.65, wP: 1, end: 30 };
+const HALF = 70.6, HS = 8.45;
+const POS = { S1: [-61.3, 5.9], S2: [-61.3, -57.1], SPOT_C: [-50, 0], SPOT_G: [-50, 20], GARDEN: [-60, 57], FLW: [-54, 23.4], FB: [-23.4, -55], PARK: [-55, -35], MATE: [-48, -28], HIVEP: [-36, 0] };
+const CELL = { A: [-12.76, 13.31], B: [-12.76, -13.31] };
+const FLOWERS = [{ n: 'flowerR', x: -68, y: 23.4, own: 'R' }, { n: 'flowerB', x: -23.4, y: -68, own: 'R' }, { x: 68, y: -23.4 }, { x: 23.4, y: 68 }];
+const LZ = [-70.6, -59.1, -46.6, -23.9];   // ขอบ LOADING ZONE สีแดง [x0, x1, y0, y1]
+const GARDEN = [-70.1, -47.4, 68.1, 70.6];  // GARDEN สีแดง
+const Q = { garden: 0.9, flower: 0.75 };    // โอกาสเก็บติดต่อลูก
+
+const wrap = a => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const headTo = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]);
+function tLin(d) {
+  if (d < 1e-3) return 0;
+  const dpk = K.vmax ** 2 / (2 * K.acc) + K.vmax ** 2 / (2 * K.dec);
+  if (d >= dpk) return K.vmax / K.acc + K.vmax / K.dec + (d - dpk) / K.vmax;
+  const v = Math.sqrt(2 * d * K.acc * K.dec / (K.acc + K.dec)); return v / K.acc + v / K.dec;
+}
+function tRot(a) { a = Math.abs(a); if (a < 1e-3) return 0; if (a >= K.wmax ** 2 / K.wacc) return K.wmax / K.wacc + a / K.wmax; return 2 * Math.sqrt(a / K.wacc); }
+function rng32(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const D2R = d => d * Math.PI / 180;
+
+/* ===================== แผน A–J (ฝั่งแดง · ลำดับการทำงานของหุ่น R1 = หุ่นเรา, M = พันธมิตร) ===================== */
+const PLANS = [
+  { id: 'A', name: { th: 'Safe LEAVE', en: 'Safe LEAVE' }, tag: { th: 'แผนสำรอง · 3 แต้ม', en: 'Backup · 3 pts' },
+    desc: { th: 'รอตาม delay แล้ววิ่งออกจากกำแพง 12 นิ้ว ได้ LEAVE 3 แต้ม ไม่ต้องยิง', en: 'Wait for the delay, then drive 12 in off the wall. LEAVE 3 pts. No shooting.' },
+    when: { th: 'ปืนหรือ odometry มีปัญหา · พันธมิตรต้องการพื้นที่ทั้งหมด', en: 'Shooter or odometry faulty · partner needs the whole area' },
+    R1: [{ a: 'wait', s: 2 }, { a: 'leave' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'B', name: { th: 'LEAVE + PARK', en: 'LEAVE + PARK' }, tag: { th: '8 แต้ม · ไม่ยิง', en: '8 pts · no shooting' },
+    desc: { th: 'วิ่งไปจอดใน LOADING ZONE ทับบางส่วน ได้ LEAVE + PARK = 8 แต้ม', en: 'Drive into our LOADING ZONE, partly overlapping. LEAVE + PARK = 8 pts.' },
+    when: { th: 'ปืนเสียแต่ drive ใช้ได้ · รอบคัดเลือกที่ต้องการ SWARM', en: 'Shooter broken but drive works · qualification where SWARM matters' },
+    R1: [{ a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'C', name: { th: 'Preload TIP', en: 'Preload TIP' }, tag: { th: 'TIP 1 จาก pre-load', en: 'TIP 1 from preload' },
+    desc: { th: 'ไปจุดยิงกลาง ยิง pre-load 4 ลูกเข้า CELL ที่หงาย ถ้าพลิกแล้วหมุนไปยิง CELL ใหม่', en: 'Go to the center spot, fire the 4 preloaded balls into the upright CELL. After the flip, turn to the new CELL.' },
+    when: { th: 'ยิง pre-load แม่น และต้องการ TIP เร็ว', en: 'Accurate preload shots and an early TIP' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'D', name: { th: 'Preload TIP + PARK', en: 'Preload TIP + PARK' }, tag: { th: 'C + PARK', en: 'C + PARK' },
+    desc: { th: 'ทำแผน C แล้ววิ่งไป PARK ตอนจบ AUTO', en: 'Plan C, then drive to PARK before AUTO ends.' },
+    when: { th: 'intake ยังไม่พร้อม แต่ปืนแม่น (≥ 85%)', en: 'Intake not ready but shooter accurate (≥ 85%)' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'E', name: { th: 'Preload + GARDEN + PARK ★', en: 'Preload + GARDEN + PARK ★' }, tag: { th: 'แนะนำ · รอบคัดเลือก', en: 'Recommended · qualification' },
+    desc: { th: 'ยิง pre-load → เก็บ GARDEN 4 ลูก → ไป SPOT_G ยิงอีก 4 → PARK ลูกจาก GARDEN ช่วยเติม CELL แม้ยิง pre-load พลาด', en: 'Fire preload → collect 4 from GARDEN → fire 4 at SPOT_G → PARK. GARDEN balls refill the CELL when preload misses.' },
+    when: { th: 'ค่าเริ่มต้นของรอบคัดเลือก · ความแม่นยังไม่สูง', en: 'Default for qualification · accuracy not yet high' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'F', name: { th: '+ FLOWER', en: '+ FLOWER' }, tag: { th: 'เติมลูกให้ TELEOP', en: 'Stock balls for TELEOP' },
+    desc: { th: 'ทำแผน E แล้วดึง POLLEN จาก FLOWER กำแพงแดง (ทางช่องล่าง) ยิงเข้า CELL อีกรอบ แล้ว PARK', en: 'Plan E, then pull POLLEN from the red-wall FLOWER (bottom port), fire again, then PARK.' },
+    when: { th: 'พันธมิตรไม่มี AUTO ยิง · อยากให้ TELEOP มี CELL ค้างมาก', en: 'Partner has no AUTO shooting · want a loaded CELL for TELEOP' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'FLW', h: 180 }, { a: 'intake', src: 'flowerR', dur: 3 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'G', name: { th: 'Alliance 2-TIP (เรายิงก่อน)', en: 'Alliance 2-TIP (we shoot first)' }, tag: { th: 'E + พันธมิตรยิง', en: 'E + partner shoots' },
+    desc: { th: 'เราทำแผน E พันธมิตรรอ 3 วิแล้วไปยิง CELL ที่เปิดอยู่ ช่วยเติมให้ TIP ที่สอง', en: 'We run plan E. Partner waits 3 s, then fires at the open CELL to help the second TIP.' },
+    when: { th: 'พันธมิตรยิง pre-load ได้ (≥ 70%) และยอมให้เรายิงก่อน', en: 'Partner preload ≥ 70% and lets us shoot first' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 3 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'H', name: { th: 'Recycle ลูกร่วง', en: 'Recycle fallen balls' }, tag: { th: 'แผนพัฒนาต่อ', en: 'Future work' },
+    desc: { th: 'ทำแผน D แล้วรอลูกที่ร่วงจาก HIVE แตะพื้นก่อน (G409) เก็บมาเติม CELL ใหม่ แล้ว PARK', en: 'Plan D. After the flip wait for dropped balls to touch the floor (G409), collect them, refill the CELL, then PARK.' },
+    when: { th: 'มีกล้องหาลูกบนพื้นและเซนเซอร์สีแล้วเท่านั้น', en: 'Only once floor-ball vision and color sensing exist' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'HIVEP', h: 0 }, { a: 'intake', src: 'fallen', dur: 1.5 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'I', name: { th: 'Alliance 2-TIP (พันธมิตรยิงก่อน)', en: 'Alliance 2-TIP (partner shoots first)' }, tag: { th: 'พันธมิตรแม่นกว่า', en: 'Partner more accurate' },
+    desc: { th: 'พันธมิตรยิงก่อนทำ TIP แรก เราดีเลย์ 3.5 วิ แล้วยิง CELL ที่ขึ้นใหม่ ต่อด้วย GARDEN + PARK', en: 'Partner fires first for TIP 1. We wait 3.5 s, fire at the newly up CELL, then GARDEN + PARK.' },
+    when: { th: 'พันธมิตรมี AUTO ยิงที่แม่นกว่าเรา หรือเริ่มใกล้ CELL กว่า', en: 'Partner shoots more accurately or starts closer to the CELL' },
+    R1: [{ a: 'wait', s: 3.5 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'J', name: { th: 'MAX alliance', en: 'MAX alliance' }, tag: { th: 'TIP 2 ครั้ง · ต้องพันธมิตรแข็ง', en: '2 TIPs · needs a strong partner' },
+    desc: { th: 'เราทำแผน F แบบเต็ม พันธมิตรยิงสองรอบและดึง FLOWER กำแพงหลัง ทั้งทีมได้ 2 TIP แทบทุกแมตช์', en: 'Our full plan F. Partner fires twice and pulls from the rear FLOWER. The team gets 2 TIPs most matches.' },
+    when: { th: 'พันธมิตรยิงได้ และดึง FLOWER ได้ · หุ่นเราพร้อมครบ · Playoff', en: 'Partner can shoot and pull FLOWER · our robot fully ready · Playoff' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'FLW', h: 180 }, { a: 'intake', src: 'flowerR', dur: 3 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 3 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'FB', h: -90 }, { a: 'intake', src: 'flowerB', dur: 3 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] }
+  ,
+  /* ---- P1–P10 · เมื่อพันธมิตรยิงได้ ---- */
+  { id: 'P1', name: { th: 'พันธมิตร TIP ก่อน เรายิงต่อ', en: 'Partner TIPs first, we follow' }, tag: { th: 'ต้องพันธมิตรยิงได้', en: 'needs partner shooting' },
+    desc: { th: 'พันธมิตรยิง pre-load ทำ TIP แรก เราดีเลย์ 4 วิ แล้วยิง CELL ที่ขึ้นใหม่ 4 ลูก แล้ว PARK', en: 'Partner fires preload for TIP 1. We wait 4 s, fire 4 at the newly up CELL, then PARK.' },
+    when: { th: 'พันธมิตรยิงแม่นและเริ่มใกล้ CELL', en: 'Partner shoots accurately and starts near the CELL' },
+    R1: [{ a: 'wait', s: 4 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P2', name: { th: 'พันธมิตรยิง เราเก็บ GARDEN แล้ว PARK', en: 'Partner shoots, we collect GARDEN and PARK' }, tag: { th: 'ไม่ยิง · เติมลูกไว้ TELEOP', en: 'no shooting · stock balls for TELEOP' },
+    desc: { th: 'เราไม่ยิงใน AUTO เก็บลูก GARDEN 4 ลูกไว้ให้ TELEOP แล้วจอด PARK', en: 'We do not shoot in AUTO. We collect 4 GARDEN balls for TELEOP, then PARK.' },
+    when: { th: 'พันธมิตรยิงได้ดี และเราอยากเตรียมลูกให้ TELEOP', en: 'Partner shoots well and we want balls ready for TELEOP' },
+    R1: [{ a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'park' }], M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P3', name: { th: 'ยิงสองจุดพร้อมกัน (ต้องเว้นจังหวะ)', en: 'Both shoot at once (stagger needed)' }, tag: { th: 'เสี่ยงชนกันตอนยิง', en: 'risk of collision while shooting' },
+    desc: { th: 'เราและพันธมิตรยิงพร้อมกันจากสองจุด ต้องเว้นจังหวะไม่ให้ยิงใส่ HIVE ที่กำลังพลิก', en: 'We and the partner fire from two spots at once. Stagger so no one fires into a flipping HIVE.' },
+    when: { th: 'ทั้งสองหุ่นยิงแม่นและฝึกจังหวะด้วยกัน', en: 'Both robots shoot accurately and practised together' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P4', name: { th: 'พันธมิตรยิง เรารอเก็บลูกใกล้ HIVE', en: 'Partner shoots, we pick up near HIVE' }, tag: { th: 'ลูกร่วงจาก TIP', en: 'balls dropped by TIP' },
+    desc: { th: 'เรารอ 5 วิ แล้วเก็บลูกที่ร่วงจาก HIVE ใกล้ฐาน (รอให้แตะพื้นก่อน G409) ยิงใส่ CELL ที่ขึ้น แล้ว PARK', en: 'We wait 5 s, pick up balls dropped by the HIVE near its base (after they touch the floor, G409), fire at the up CELL, then PARK.' },
+    when: { th: 'พันธมิตรทำ TIP แรกเร็ว และมีลูกร่วงให้เก็บ', en: 'Partner gets an early TIP and balls drop for us to collect' },
+    R1: [{ a: 'wait', s: 5 }, { a: 'move', to: 'HIVEP', h: 0 }, { a: 'intake', src: 'fallen', dur: 1.5 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P5', name: { th: 'เรา TIP 1 พันธมิตรเก็บ GARDEN ยิงรอบสอง', en: 'We TIP 1, partner collects GARDEN and fires again' }, tag: { th: 'TIP 2 จากพันธมิตร', en: 'TIP 2 from partner' },
+    desc: { th: 'เรายิง pre-load ทำ TIP แรกแล้ว PARK พันธมิตรไป GARDEN เก็บ 4 ลูก แล้วยิงใส่ CELL ที่ขึ้นเพื่อ TIP ที่สอง', en: 'We fire preload for TIP 1 then PARK. Partner collects 4 from GARDEN and fires at the up CELL for TIP 2.' },
+    when: { th: 'พันธมิตรมีรถเก็บ GARDEN เร็วและยิงได้', en: 'Partner can reach GARDEN quickly and shoot' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P6', name: { th: 'พันธมิตรดึง FLOWER หลังแล้วยิง', en: 'Partner pulls back-wall FLOWER then fires' }, tag: { th: 'พันธมิตรเติมลูกด้วย FLOWER', en: 'partner tops up from FLOWER' },
+    desc: { th: 'พันธมิตรดึง POLLEN จาก FLOWER กำแพงหลังแล้วยิง ส่วนเรายิงชุดแรกแล้ว PARK', en: 'Partner pulls POLLEN from the back-wall FLOWER and fires. We fire the first set, then PARK.' },
+    when: { th: 'พันธมิตรดึง FLOWER ได้ และเราอยากเริ่มยิงก่อน', en: 'Partner can pull from FLOWER and we want to shoot first' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 2 }, { a: 'move', to: 'FB', h: -90 }, { a: 'intake', src: 'flowerB', dur: 3 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P7', name: { th: 'เรา TIP แรก เก็บ GARDEN แล้ว PARK', en: 'We TIP first, collect GARDEN, then PARK' }, tag: { th: 'พันธมิตรยิงรอบสองให้ครบ', en: 'partner completes second shot set' },
+    desc: { th: 'เรายิง pre-load แล้วเก็บ GARDEN แล้ว PARK พันธมิตรรอ 6 วิแล้วยิงใส่ CELL ที่ขึ้นเพื่อช่วย TIP ที่สอง', en: 'We fire preload, collect GARDEN, then PARK. Partner waits 6 s and fires at the up CELL to help TIP 2.' },
+    when: { th: 'พันธมิตรยิงได้แต่เริ่มช้า', en: 'Partner shoots but starts late' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'park' }], M: [{ a: 'wait', s: 6 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P8', name: { th: 'พันธมิตรจอด PARK แทน LEAVE', en: 'Partner parks instead of LEAVE' }, tag: { th: 'เราทำ TIP ส่วนพันธมิตร PARK', en: 'we TIP, partner PARKs' },
+    desc: { th: 'เราทำแผน E ส่วนใหญ่ (ไม่จอด PARK) พันธมิตรวิ่งไป LOADING ZONE แล้ว PARK ได้ 5 แต้มแทนการ LEAVE', en: 'We run most of plan E (no PARK). Partner drives into the LOADING ZONE and PARKs for 5 pts instead of LEAVE.' },
+    when: { th: 'ต้องการ PARK ของพันธมิตรให้ SWARM ถึง 16', en: 'Need the partner PARK to reach the SWARM 16' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }], M: [{ a: 'park' }] },
+  { id: 'P9', name: { th: 'สลับยิงทีละ 2 ลูก (ป้อนสองหุ่น)', en: 'Alternate 2-ball volleys (two feeders)' }, tag: { th: 'ยิงสลับกันสองหุ่น', en: 'two robots alternate shots' },
+    desc: { th: 'เรายิงทีละ 2 ลูกแล้วเก็บ GARDEN ส่วนพันธมิตรยิงทีละ 2 ลูกและดึง FLOWER กำแพงหลัง เพื่อให้ CELL หงายไม่ว่างนาน', en: 'We fire 2 at a time and collect GARDEN. Partner fires 2 at a time and pulls from the back-wall FLOWER, keeping the up CELL busy.' },
+    when: { th: 'ทั้งทีมซ้อมยิงเป็นชุดสั้น ๆ ได้', en: 'The team practises short volleys' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 2 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }],
+    M: [{ a: 'wait', s: 2 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 2 }, { a: 'move', to: 'FB', h: -90 }, { a: 'intake', src: 'flowerB', dur: 3 }, { a: 'move', to: 'MATE', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  { id: 'P10', name: { th: 'พันธมิตรพลาด เราช่วยเติมฉุกเฉิน', en: 'Partner misses, we rescue' }, tag: { th: 'แผนสำรองเมื่อพันธมิตรไม่ได้ TIP', en: 'backup when partner gets no TIP' },
+    desc: { th: 'เรารอ 6 วิแล้วเข้ายิง CELL ที่หงาย เก็บ GARDEN ยิงอีก และ PARK พันธมิตรยิง pre-load เข้า CELL เพื่อเติม', en: 'We wait 6 s, then fire at the up CELL, collect GARDEN, fire again and PARK. Partner fires preload to top up.' },
+    when: { th: 'พันธมิตรยิงพลาดในช่วงแรก', en: 'Partner misses early' },
+    R1: [{ a: 'wait', s: 6 }, { a: 'move', to: 'SPOT_C', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'move', to: 'MATE', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'leave' }] },
+  /* ---- X1–X10 · เมื่อหุ่นมีปัญหา ---- */
+  { id: 'X1', name: { th: 'ป้อนลูกได้แค่ 2 ลูก', en: 'Only 2 balls can be fed' }, tag: { th: 'ระบบป้อนลูกมีปัญหา', en: 'feeder fault' },
+    desc: { th: 'ระบบป้อนมีปัญหาทำให้ยิงได้เพียง 2 ลูก ยิงแล้วจอด PARK', en: 'Feeder fault: only 2 balls can be fired. Fire, then PARK.' },
+    when: { th: 'ก่อนแมตช์ตรวจแล้วระบบป้อนไม่สมบูรณ์', en: 'Feeder not fully working at inspection' },
+    load: 2, R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 2 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X2', name: { th: 'ปืนหมุนช้า รอ 2 วิก่อนยิง', en: 'Slow flywheel, 2 s spin-up' }, tag: { th: 'ปืนกลับรอบช้า', en: 'slow spin-up' },
+    desc: { th: 'ปืนกว่าจะถึงรอบต้องรอ 2 วิ แล้วยิง 4 ลูก PARK', en: 'The flywheel needs 2 s to reach speed. Wait, fire 4, then PARK.' },
+    when: { th: 'แบตต่ำหรือมอเตอร์ปืนกินกระแส', en: 'Low battery or flywheel motor drawing too much current' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'wait', s: 2 }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X3', name: { th: 'เวลาไม่พอไป PARK', en: 'Not enough time to PARK' }, tag: { th: 'ขับช้ากว่าปกติ', en: 'slower than normal' },
+    desc: { th: 'ยิง 4 ลูกแล้วต้องรออีก 4 วิ (เช่นรอ odometry) ทำให้ไป PARK ทันเวลาเสี่ยง', en: 'Fire 4, then wait another 4 s (e.g., odometry reset). PARK is at risk of missing the buzzer.' },
+    when: { th: 'ใช้ time guard ตรวจว่าจะทันหรือไม่', en: 'Test the time guard' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'wait', s: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X4', name: { th: 'intake GARDEN ไม่ติดลูก', en: 'GARDEN intake fails' }, tag: { th: 'เก็บลูกไม่ได้', en: 'no pickup' },
+    desc: { th: 'เก็บลูกจาก GARDEN ไม่ติด จึงยิงรอบสองไม่ได้ (ยิงได้แค่ชุดแรก) แล้ว PARK', en: 'GARDEN pickup does not hold balls, so the second volley is empty. Fire the first set, then PARK.' },
+    when: { th: 'intake ยังไม่ได้ปรับ หรือลูกลื่น', en: 'Intake not tuned or balls slip' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2, fail: true }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X5', name: { th: 'หุ่นดับกลางทาง (DISABLED 12 วิ)', en: 'Robot disabled mid-AUTO (12 s)' }, tag: { th: 'หุ่นหยุดกลางแมตช์', en: 'robot stops mid-match' },
+    desc: { th: 'หุ่นดับที่วินาทีที่ 12 หลังยิงชุดแรก ไม่มี PARK ผลคือ TIP ได้ แต่ LEAVE/PARK ของเราไม่ได้', en: 'Robot disabled at 12 s after the first volley. No PARK. TIP still counts; our LEAVE/PARK is lost.' },
+    when: { th: 'เพื่อดูว่าทีมเหลือแต้มเท่าไรเมื่อหุ่นหยุด', en: 'To see the points left when a robot stops' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'dead', at: 12 }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X6', name: { th: 'กล้องใช้ไม่ได้ ตรวจ TIP ไม่ได้', en: 'Camera down, no TIP check' }, tag: { th: 'รอ 2 วิทุกครั้งแทนการตรวจ', en: 'waits 2 s every time instead of checking' },
+    desc: { th: 'ไม่มีกล้องตรวจ TIP จึงรอ 2 วิทุกครั้งที่อาจพลิก ทำให้ AUTO ช้าลง', en: 'No camera to check TIP, so we wait 2 s every time a flip is possible. AUTO slows down.' },
+    when: { th: 'กล้องหรือ AprilTag ล้มเหลวในสนาม', en: 'Camera or AprilTag fails on the field' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4, blind: true }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4, blind: true }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X7', name: { th: 'เริ่มช้า 4 วิ (OpMode / Start)', en: 'Late start, 4 s (OpMode / Start)' }, tag: { th: 'เสียเวลาตอนเลือกโหมด', en: 'lost time selecting OpMode' },
+    desc: { th: 'เริ่มแมตช์ช้า 4 วิ ทำให้เวลาที่เหลือสั้นลงสำหรับ E', en: 'The match starts 4 s late, so less time remains for plan E.' },
+    when: { th: 'ลืม INIT หรือเลือกผิด OpMode ตอนแข่ง', en: 'Forgot INIT or chose the wrong OpMode at the field' },
+    R1: [{ a: 'wait', s: 4 }, { a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X8', name: { th: 'เก็บ GARDEN ได้แค่ 2 ลูก', en: 'GARDEN pickup gives only 2' }, tag: { th: 'intake ติดได้น้อย', en: 'intake holds few balls' },
+    desc: { th: 'แผน E แต่เก็บ GARDEN ได้สูงสุด 2 ลูก ยิงรอบสองได้ 2 ลูก', en: 'Plan E but the GARDEN pickup holds at most 2. The second volley fires 2.' },
+    when: { th: 'intake ปัจจุบันมีแรงดูดไม่พอ', en: 'Current intake lacks suction' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2, max: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 2 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] },
+  { id: 'X9', name: { th: 'พันธมิตรไม่ขยับ (ไม่มาตามแผน)', en: 'Partner does not move' }, tag: { th: 'เล่นคนเดียว', en: 'one-robot play' },
+    desc: { th: 'พันธมิตรไม่ขยับตลอด AUTO เราทำแผน E คนเดียว ได้แต้มจากหุ่นเราเท่านั้น', en: 'Partner stays still for AUTO. We run plan E alone and only our robot scores.' },
+    when: { th: 'พันธมิตรติดหรือออกจากสนามไม่ได้', en: 'Partner stuck or cannot leave the field' },
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [] },
+  { id: 'X10', name: { th: 'ขับช้า (ความเร่งครึ่งหนึ่ง)', en: 'Slow drive (half acceleration)' }, tag: { th: 'ทำแผน E แบบช้า', en: 'plan E at half speed' },
+    desc: { th: 'ทำแผน E แต่ความเร่งครึ่งหนึ่ง (ตั้งค่า drive ผิด หรือแบตต่ำ) ดูว่าทันการ PARK หรือไม่', en: 'Plan E with half acceleration (wrong drive config or low battery). Check whether PARK still fits.' },
+    when: { th: 'ก่อนทดสอบแบตหรือค่าความเร่งใหม่', en: 'Before testing new battery or acceleration values' }, slow: true,
+    R1: [{ a: 'move', to: 'SPOT_C', face: 'A' }, { a: 'shoot', n: 4 }, { a: 'move', to: 'GARDEN', h: 90 }, { a: 'intake', src: 'garden', dur: 2 }, { a: 'move', to: 'SPOT_G', face: 'up' }, { a: 'shoot', n: 4 }, { a: 'park' }], M: [{ a: 'wait', s: 8 }, { a: 'leave' }] }
+];
+
+/* ===================== จำลองการทำงาน (ลำดับเวลา + การพลิก HIVE + คะแนน) ===================== */
+function mk(id, pos, h, acts, load = 4) { return { id, x: pos[0], y: pos[1], h, t: 0, load, i: 0, acts }; }
+
+function build(plan, p, seed) {
+  const rnd = rng32(seed);
+  const hive = { up: 'A', cells: { A: { nec: 3, pol: 0 }, B: { nec: 0, pol: 0 } }, floor: 0, until: -1, tips: 0 };
+  const pool = { garden: 4, flowerR: 4, flowerB: 4 };
+  const ev = [], flights = [], pend = [];
+  const segs = { R1: [], M: [] };
+  const R = { R1: mk('R1', POS.S1, 0, plan.R1, plan.load ?? 4), M: mk('M', POS.S2, 0, plan.M, 4) };
+  const SL = plan.slow ? 2 : 1;   // แผนที่ขับช้า (ความเร่งครึ่งหนึ่ง)
+  const score = { leave: { R1: 0, M: 0 }, park: { R1: 0, M: 0 }, tips: 0 };
+  const W = c => hive.cells[c].nec * K.wN + hive.cells[c].pol * K.wP;
+  const pendOf = c => pend.filter(x => x.c === c).length * K.wP;
+  const snap = () => JSON.parse(JSON.stringify({ up: hive.up, cells: hive.cells, floor: hive.floor, until: hive.until, pool, load: { R1: R.R1.load, M: R.M.load }, score }));
+  const push = (t, who, type, th, en) => ev.push({ t, who, type, th, en, snap: snap() });
+  const init = snap();
+
+  function flip(c, t) {
+    const old = c, nw = c === 'A' ? 'B' : 'A';
+    hive.floor += hive.cells[old].nec + hive.cells[old].pol;   // ลูกใน CELL เดิมร่วงลงพื้น (ห้ามรับกลางอากาศ G409)
+    hive.cells.A = { nec: 0, pol: 0 }; hive.cells.B = { nec: 0, pol: 0 };
+    hive.up = nw; hive.until = t + K.flip; hive.tips++; score.tips++;
+    push(t, 'TIP', 'tip', `TIP! HIVE พลิก (+20) · CELL ${nw} หงายแล้ว`, `TIP! HIVE flips (+20) · CELL ${nw} is up`);
+  }
+  function land(x) {
+    if (x.hit && hive.until < x.t) {
+      hive.cells[x.c].pol++;
+      push(x.t, x.who, 'hit', `${x.who} · ลูกเข้า CELL ${x.c}`, `${x.who} · ball into CELL ${x.c}`);
+      if (W(x.c) >= K.thr - 1e-9) flip(x.c, x.t);
+    } else {
+      hive.floor++;
+      push(x.t, x.who, 'miss', `${x.who} · ลูกพลาด ตกใกล้ HIVE`, `${x.who} · missed, ball dropped near HIVE`);
+    }
+  }
+  function flushTo(T) { pend.sort((a, b) => a.t - b.t); while (pend.length && pend[0].t <= T) land(pend.shift()); }
+  function turn(r, hT) {
+    const dt = K.over + tRot(wrap(hT - r.h));
+    segs[r.id].push({ t0: r.t, t1: r.t + dt, a: [r.x, r.y, r.h], b: [r.x, r.y, hT] });
+    r.t += dt; r.h = hT;
+  }
+  function moveTo(r, to, face, h) {
+    const target = Array.isArray(to) ? to : POS[to];
+    let hT = r.h;
+    if (face === 'up') hT = headTo(target, CELL[hive.up]);
+    else if (face) hT = headTo(target, CELL[face]);
+    else if (h != null) hT = D2R(h);
+    const d = dist([r.x, r.y], target);
+    const dt = K.over + SL * Math.max(tLin(d), tRot(wrap(hT - r.h)));
+    segs[r.id].push({ t0: r.t, t1: r.t + dt, a: [r.x, r.y, r.h], b: [target[0], target[1], hT] });
+    r.t += dt; r.x = target[0]; r.y = target[1]; r.h = hT;
+  }
+  function shoot(r, n, blind) {
+    let first = true;
+    for (let k = 0; k < n; k++) {
+      if (r.load <= 0) break;
+      flushTo(r.t);
+      if (hive.until > r.t) { r.t = hive.until + 0.05; flushTo(r.t); }   // รอ HIVE นิ่ง ก่อนยิง
+      if (r.t >= K.end - 0.3) break;
+      const c = hive.up, want = headTo([r.x, r.y], CELL[c]);
+      if (Math.abs(wrap(want - r.h)) > 0.03) turn(r, want);
+      if (first) { r.t += K.settle; first = false; }   // หยุดนิ่งก่อนยิง
+      const t0 = r.t, t1 = t0 + K.flight, hit = rnd() < p;
+      flights.push({ t0, t1, from: [r.x, r.y], to: CELL[c], hit, who: r.id });
+      pend.push({ t: t1, c, hit, who: r.id });
+      r.load--;
+      ev.push({ t: t0, who: r.id, type: 'shot', snap: null, th: `${r.id} ยิงไป CELL ${c}`, en: `${r.id} fires at CELL ${c}` });
+      const critical = W(c) + pendOf(c) >= K.thr - 1e-9;   // ถ้าลูกนี้อาจทำให้พลิก ต้องรอดูผลก่อน
+      if (critical) { r.t = Math.max(r.t, t1) + (blind ? 2.0 : K.detect); flushTo(r.t); }   // ไม่มีกล้อง → รอ 2 วิแทนการตรวจ
+      else r.t += K.gap;
+    }
+  }
+  function exec(r, a) {
+    flushTo(r.t);
+    if (a.a === 'wait') { r.t += a.s; return; }
+    if (a.a === 'move') { moveTo(r, a.to, a.face, a.h); return; }
+    if (a.a === 'leave') {
+      moveTo(r, [r.x + 12, r.y], null, 0);
+      if (r.t <= K.end && r.x - HS > -HALF + 0.5) { score.leave[r.id]++; push(r.t, r.id, 'leave', `${r.id} LEAVE — เลิกแตะกำแพง (+3)`, `${r.id} LEAVE — off the wall (+3)`); }
+      return;
+    }
+    if (a.a === 'park') {
+      moveTo(r, POS.PARK, 'B');
+      const ov = r.x + HS > LZ[0] && r.x - HS < LZ[1] && r.y + HS > LZ[2] && r.y - HS < LZ[3];
+      if (ov && r.t <= K.end) { score.park[r.id]++; push(r.t, r.id, 'park', `${r.id} PARK ใน LOADING ZONE (+5)`, `${r.id} PARK in LOADING ZONE (+5)`); }
+      else push(r.t, r.id, 'miss', `${r.id} PARK ไม่ทัน / ไม่ทับ LOADING ZONE`, `${r.id} PARK missed / not in LOADING ZONE`);
+      return;
+    }
+    if (a.a === 'intake') {
+      if (a.src === 'fallen') r.t = Math.max(r.t, hive.until + 1.0);   // G409: รอให้แตะพื้นก่อน
+      const avail = a.src === 'fallen' ? hive.floor : pool[a.src];
+      const q = a.src === 'garden' ? Q.garden : Q.flower;
+      const want = a.fail ? 0 : Math.min(avail, 4 - r.load, a.max ?? 4);
+      let got = 0; for (let i = 0; i < want; i++) if (rnd() < q) got++;
+      if (a.src === 'fallen') hive.floor -= want; else pool[a.src] -= want;
+      r.load += got; r.t += a.dur;
+      const from = { garden: 'GARDEN', flowerR: 'FLOWER (กำแพงแดง)', flowerB: 'FLOWER (กำแพงหลัง)', fallen: 'พื้นใกล้ HIVE' }[a.src];
+      const fromEn = { garden: 'GARDEN', flowerR: 'FLOWER (red wall)', flowerB: 'FLOWER (back wall)', fallen: 'floor near HIVE' }[a.src];
+      push(r.t, r.id, 'intake', `${r.id} เก็บลูกจาก ${from} ได้ ${got} (ถือ ${r.load})`, `${r.id} picked ${got} from ${fromEn} (holding ${r.load})`);
+      return;
+    }
+    if (a.a === 'shoot') { shoot(r, a.n, a.blind); return; }
+    if (a.a === 'dead') { if (r.t < a.at) r.t = a.at; push(r.t, r.id, 'miss', `${r.id} DISABLED — หุ่นหยุดกลางแมตช์`, `${r.id} DISABLED — robot stopped mid-match`); r.i = r.acts.length; return; }
+  }
+  while (true) {
+    const live = [R.R1, R.M].filter(r => r.i < r.acts.length && r.t < K.end);
+    if (!live.length) break;
+    const r = live.reduce((a, b) => (b.t < a.t ? b : a));
+    exec(r, r.acts[r.i++]);
+  }
+  flushTo(K.end);
+  const evs = ev.filter(e => e.t <= K.end + 0.01).sort((a, b) => a.t - b.t);
+  return { ev: evs, flights: flights.filter(f => f.t0 <= K.end), segs, init, score, tot: 3 * (score.leave.R1 + score.leave.M) + 5 * (score.park.R1 + score.park.M) + 20 * score.tips };
+}
+
+
+/* ===================== ตรรกะโค้ดที่หุ่นต้องเขียน (สร้างจากลำดับการทำงานของแผน) ===================== */
+function codeOf(plan, id) {
+  const acts = plan[id] || [];
+  const out = [`// ${id === 'R1' ? 'OUR robot (R1)' : 'PARTNER robot'} · plan ${plan.id}`];
+  for (const a of acts) {
+    if (a.a === 'wait') out.push(`sleep(${a.s}s)                 // G401: hands off the robot during AUTO`);
+    else if (a.a === 'move') out.push(`drive.toPose(${a.to}, heading=${a.face ? 'aim at CELL ' + a.face : a.h != null ? a.h + '°' : 'keep'})   // G402: stay on our side`);
+    else if (a.a === 'leave') out.push(`drive.forward(12in)              // LEAVE: off the wall → +3`);
+    else if (a.a === 'park') out.push(`drive.toPose(PARK)                // PARK: partly in LOADING ZONE at 0:30 → +5 (G404, G421)`);
+    else if (a.a === 'intake') out.push(a.src === 'fallen' ? `waitUntil(flipDone + 1.0)      // G409: wait for balls to touch the floor\nintake.untilCount(4)            // G407: never hold more than 4` : `intake.run(${a.dur}s, until count = 4)   // G407: stop at 4 balls · source: ${a.src}`);
+    else if (a.a === 'shoot') out.push(`shooter.setRpm(rpmTable.lookup(dist(pose, hive.upCell)))   // hood fixed, interpolated table\nfor (i = 1..${a.n}):\n    if (hive.flipping) waitUntilStill()     // 10.5.1: never shoot into a flipping HIVE\n    aimAt(hive.upCell); waitStill(0.3s); fire()\n    if (expectedWeight(hive.upCell) >= 7.4) waitLandingAndDetectTip(0.9s)   // G417 check`);
+  }
+  return out.join('\n');
+}
+const COMMON = [
+  '// shared logic (every plan)',
+  'initMenu(plan, side, startPose, delay)   // pick A–J, red/blue, start pose, delay · before Start (G305, G401)',
+  'if (side == BLUE) mirror(poses)           // rotate every pose 180°: x → -x, y → -y, heading + 180°',
+  'timeGuard(): if (elapsed + nextStep + timeToPark + 0.3 > 30) goTo(PARK)   // never miss PARK',
+  'hive.update(TIP sensor)                   // AprilTag under CELL · flipping = damper moving · fallback: 3 shots then 2 s wait',
+  'savePose() → static field for TELEOP field-centric drive'
+].join('\n');
+
+
+/* ===================== ประกอบหน้า · ส่งแผนเข้าสนาม 3D (index.html?ar=1) ===================== */
+const $ = id => document.getElementById(id);
+PLANS.forEach(p => { p.g = p.id[0] === 'P' ? 'partner' : p.id[0] === 'X' ? 'fault' : 'base'; });
+let cur = null, playing = false, last = 0, ready = false, speedV = 1, evs = null;
+const simWin = () => $('sim').contentWindow;
+const bz = () => { try { return simWin().BIOBUZZ; } catch (e) { return null; } };
+const NAME = { SPOT_C: ['จุดยิงกลาง', 'center shot spot'], SPOT_G: ['จุดยิงหลัง GARDEN', 'shot spot after GARDEN'], GARDEN: ['GARDEN', 'GARDEN'], FLW: ['FLOWER กำแพงแดง', 'red-wall FLOWER'], FB: ['FLOWER กำแพงหลัง', 'back-wall FLOWER'], PARK: ['LOADING ZONE (PARK)', 'LOADING ZONE (PARK)'], MATE: ['จุดยิงพันธมิตร', 'partner shot spot'], HIVEP: ['จุดเก็บลูกใกล้ HIVE', 'pick-up spot near HIVE'] };
+
+function stepLabel(a) {
+  if (a.a === 'wait') return tx(`รอ ${a.s} วิ`, `Wait ${a.s} s`);
+  if (a.a === 'move') return tx(`ไป ${NAME[a.to][0]}${a.face ? ' หันยิง CELL ' + a.face : ''}`, `Go to ${NAME[a.to][1]}${a.face ? ' and aim at CELL ' + a.face : ''}`);
+  if (a.a === 'leave') return tx('LEAVE: วิ่งออกจากกำแพง 12 นิ้ว (+3)', 'LEAVE: drive 12 in off the wall (+3)');
+  if (a.a === 'park') return tx('PARK: จอดใน LOADING ZONE (+5)', 'PARK: stop inside LOADING ZONE (+5)');
+  if (a.a === 'intake') return tx(`เก็บลูกจาก ${{ garden: 'GARDEN', flowerR: 'FLOWER กำแพงแดง', flowerB: 'FLOWER กำแพงหลัง', fallen: 'พื้นใกล้ HIVE' }[a.src]}${a.fail ? ' (ไม่ติด)' : ''}`, `Pick up balls from ${{ garden: 'GARDEN', flowerR: 'red-wall FLOWER', flowerB: 'back-wall FLOWER', fallen: 'floor near HIVE' }[a.src]}${a.fail ? ' (fails)' : ''}`);
+  if (a.a === 'shoot') return tx(`ยิง ${a.n} ลูก (รอ HIVE นิ่ง · ตรวจ TIP)`, `Fire ${a.n} balls (wait for HIVE to settle · check TIP)`);
+  if (a.a === 'dead') return tx(`หุ่นดับ (DISABLED) ที่ ${a.at} วิ`, `Robot disabled at ${a.at} s`);
+  return '';
+}
+function stepsHtml(pl, id, title) {
+  const acts = (pl[id] || []).filter(a => a.a !== 'dead' || true);
+  if (!acts.length) return `<p class="mut"><b>${title}:</b> ${tx('ไม่ทำอะไร (อยู่ที่จุดเริ่ม)', 'Does nothing (stays at start)')}</p>`;
+  return `<b>${title}</b><ol class="steps">${acts.map(a => `<li>${esc(stepLabel(a))}</li>`).join('')}</ol>`;
+}
+
+/* แปลงแผนเป็นคำสั่ง AI ของ simulator (goto / aim / shoot / wait / intake) · หน่วย: นิ้ว → เมตร · heading → th ของ sim */
+const TH = h => -h - Math.PI / 2;   // sim: ทิศหน้า = (-sin th, -cos th)
+const M_ = v => v / 39.37;
+const SIM_FACE = { garden: Math.PI / 2, flowerR: Math.PI, flowerB: -Math.PI / 2, fallen: 0 };
+function toSim(pl, id) {
+  const out = [], spd = pl.slow ? 0.6 : undefined; let pos = id === 'R1' ? POS.S1 : POS.S2;
+  const go = (to, face) => { const o = { goto: [M_(to[0]), M_(to[1])] }; if (face != null) o.face = TH(face); if (spd) o.speed = spd; out.push(o); pos = to; };
+  for (const a of pl[id] || []) {
+    if (a.a === 'wait') out.push({ wait: a.s });
+    else if (a.a === 'move') { const to = POS[a.to]; let f = null; if (a.face === 'A' || a.face === 'B') f = headTo(to, CELL[a.face]); else if (a.h != null) f = D2R(a.h); go(to, f); }
+    else if (a.a === 'leave') go([pos[0] + 12, pos[1]], 0);
+    else if (a.a === 'park') { out.push({ goto: 'park' }); pos = POS.PARK; }
+    else if (a.a === 'intake') {
+      const src = { garden: 'GARDEN', flowerR: 'FLW', flowerB: 'FB', fallen: 'HIVEP' }[a.src];
+      if (a.fail) out.push({ intake: false });
+      go(POS[src], SIM_FACE[a.src]); out.push({ intake: true }); out.push({ wait: a.dur });
+    }
+    else if (a.a === 'shoot') out.push({ aim: true }, { shoot: a.n });
+  }
+  return out;
+}
+function planMsg(pl) {
+  const dead = (pl.R1 || []).find(a => a.a === 'dead');
+  return { t: 'arPlay', R1: toSim(pl, 'R1'), R2: toSim(pl, 'M'), dieAt: dead ? { R1: dead.at } : null };
+}
+
+function setPlay(on) { playing = on; $('play').textContent = on ? TR('pause') : TR('play'); if (on) { last = 0; setTimeout(() => loop(performance.now()), 33); } live(); }
+function startRun() { ready = false; simWin().postMessage(planMsg(cur), location.origin); }   // จะเริ่มเมื่อสนามตอบ arReady
+function reloadSim() { ready = false; setPlay(false); $('sim').onload = () => startRun(); $('sim').src = 'index.html?ar=1&r=' + Date.now(); }
+window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.t !== 'arReady') return; ready = true; setPlay(true); });
+function loop(ts) {
+  if (!playing) return;
+  const b = bz(); if (!b || !ready) { setTimeout(() => loop(performance.now()), 33); return; }
+  const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts;
+  const S = b.state;
+  if (S.el < 30) { const n = Math.max(1, Math.round(dt * speedV * 120)); S.running = true; b.step(n); S.running = false; }
+  live();
+  if (b.state.el >= 30) { setPlay(false); return; }
+  setTimeout(() => loop(performance.now()), 33);
+}
+function live() {
+  const b = bz(); const S = b && b.state;
+  if (!S || !ready) { $('clock').textContent = '0.0 / 30 s'; return; }
+  const el = Math.min(30, S.el);
+  $('clock').textContent = `${el.toFixed(1)} / 30 s`;
+  $('lTip').textContent = (S.stats && S.stats.tips && S.stats.tips.red) || 0;
+  $('lPts').textContent = S.pts.red;
+  $('lState').textContent = S.el >= 30 ? TR('done') : playing ? TR('playing') : TR('paused');
+}
+
+/* ตัวจำลองวิเคราะห์ (2 มิติ · ไม่วาดภาพ) ใช้คำนวณความน่าจะเป็นในตาราง */
+function expect(pl, N = 300) {
+  const res = [];
+  for (const p of [0.6, 0.75, 0.9]) {
+    let s = 0, t1 = 0, t2 = 0;
+    for (let k = 0; k < N; k++) { const c = build(pl, p, 5000 + k * 31); s += c.tot; if (c.score.tips >= 1) t1++; if (c.score.tips >= 2) t2++; }
+    res.push([s / N, t1 / N, t2 / N]);
+  }
+  return res;
+}
+
+function showPlan(i) {
+  cur = PLANS[i];
+  document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  const ex = expect(cur);
+  $('detail').innerHTML = `
+    <h2>${cur.id} · ${tx(cur.name.th, cur.name.en)} <span class="mut" style="font-size:13px;font-weight:400">${tx(cur.tag.th, cur.tag.en)}</span></h2>
+    <p>${tx(cur.desc.th, cur.desc.en)}</p>
+    <p class="mut"><b>${TR('when')}:</b> ${tx(cur.when.th, cur.when.en)}</p>
+    <div class="grid2">
+      <div>
+        <h4>${TR('prob')}</h4>
+        <table><tr><th></th><th>${TR('pts')}</th><th>${TR('tp1')}</th><th>${TR('tp2')}</th></tr>
+        ${ex.map((r, k) => `<tr><td>${TR('pcol')[k]}</td><td>${r[0].toFixed(1)}</td><td>${(r[1] * 100).toFixed(0)}%</td><td>${(r[2] * 100).toFixed(0)}%</td></tr>`).join('')}
+        </table>
+        <p class="mut" style="font-size:12px">${TR('probNote')}</p>
+      </div>
+      <div>
+        <h4>${TR('assume')}</h4>
+        <ul class="assume mut">
+          <li>${tx('หุ่นขับ 70 in/s · +30/−20 in/s² · หมุน π rad/s (detail config)', 'Drive 70 in/s · +30/−20 in/s² · turn π rad/s (detail config)')}</li>
+          <li>${tx('ยิงหยุดนิ่งก่อน 0.3 วิ · ห่างกันนัดละ 0.5 วิ · ลูกบิน 0.6 วิ · ตรวจ TIP 0.3 วิ', 'Stop 0.3 s before a shot · 0.5 s between shots · ball flight 0.6 s · TIP check 0.3 s')}</li>
+          <li>${tx('HIVE พลิกเมื่อ CELL หงายมีน้ำหนัก ≥ 7.4 (POLLEN 1 · NECTAR 1.65)', 'HIVE flips when the upright CELL weighs ≥ 7.4 (POLLEN 1 · NECTAR 1.65)')}</li>
+          <li>${tx('ตัวเลขด้านบนเป็นการจำลองวิเคราะห์ ภาพ 3D เป็น simulator จริง ผลแต่ละครั้งต่างกันตามการสุ่มของ AI', 'Table = analysis model. The picture is the real 3D simulator. Each run varies with the AI randomness.')}</li>
+        </ul>
+      </div>
+    </div>
+    <h4 style="margin-top:12px">${TR('steps')}</h4>
+    ${stepsHtml(cur, 'R1', TR('ourRobot'))}
+    ${stepsHtml(cur, 'M', TR('partner'))}
+    <h4>${TR('code')}</h4>
+    <p class="mut" style="font-size:12.5px">${TR('codeNote')}</p>
+    <pre>${esc(COMMON)}</pre>
+    <h4>R1 · ${tx('หุ่นเรา', 'our robot')}</h4><pre>${esc(codeOf(cur, 'R1'))}</pre>
+    <h4>M · ${tx('พันธมิตร', 'partner')}</h4><pre>${esc(codeOf(cur, 'M'))}</pre>`;
+  reloadSim();
+}
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+function applyLang() {
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'th';
+  document.title = 'Auto Robot · BIOBUZZ 2026-27';
+  $('subLine').textContent = TR('subLine'); $('h1s').textContent = TR('h1s');
+  $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
+  $('simNote').textContent = TR('simNote');
+  $('play').textContent = playing ? TR('pause') : TR('play'); $('restart').textContent = '⟲ ' + TR('restart');
+  $('lSpeed').textContent = TR('speed');
+  $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
+  $('gTitle').textContent = TR('gTitle'); $('gHint').textContent = TR('gHint'); $('gGo').textContent = TR('gGo'); $('gBack').textContent = TR('gBack'); $('backLink').textContent = TR('back');
+  $('rules').innerHTML = RULES.map(r => `<div class="rule"><div class="pts">${r.pts}</div><b>${tx(r.th, r.en)}</b><span class="mut" style="font-size:13px">${tx(r.tx, r.en)}</span></div>`).join('');
+  const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
+  $('plans').innerHTML = groupedHtml();
+  $('plans').querySelectorAll('button').forEach(b => b.onclick = () => showPlan(+b.dataset.i));
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+  if (cur) document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', PLANS[+b.dataset.i] === cur));
+}
+function groupedHtml() {
+  const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
+  let out = '';
+  ['base', 'partner', 'fault'].forEach(g => {
+    const list = PLANS.map((p, i) => ({ p, i })).filter(x => x.p.g === g);
+    out += `<div class="grp">${grp(g)}</div><div class="plans">` + list.map(({ p, i }) => `<button data-i="${i}">${p.id} · ${tx(p.name.th, p.name.en)}<small>${tx(p.tag.th, p.tag.en)}</small></button>`).join('') + '</div>';
+  });
+  return out;
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { try { localStorage.setItem('bz-lang', b.dataset.l); } catch (e) {} location.reload(); });
+$('play').onclick = () => { if (!cur) return; const b = bz(); if (b && b.state.el >= 30) { reloadSim(); return; } if (!ready) return; setPlay(!playing); };
+$('restart').onclick = () => { if (cur) reloadSim(); };
+$('speed').onchange = e => { speedV = +e.target.value; };
+window.addEventListener('pagehide', () => setPlay(false));
+
+/* รหัสพิเศษ: เปิดดูแผน AUTO เท่านั้น (ไม่เก็บไว้ในเครื่อง ต้องใส่ทุกครั้งที่เข้าหน้านี้) */
+const PASS = 'Plupluplu';
+function unlock() {
+  $('gate').classList.add('hide'); $('app').classList.remove('hide');
+  applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
+}
+$('gGo').onclick = () => {
+  if ($('gIn').value === PASS) return unlock();
+  $('gErr').textContent = TR('gWrong'); $('gate').classList.remove('shake'); void $('gate').offsetWidth; $('gate').classList.add('shake');
+};
+$('gIn').onkeydown = e => { if (e.key === 'Enter') $('gGo').click(); };
+$('gBack').onclick = () => { location.href = 'index.html'; };
+applyLang();
+$('gIn').focus();
+</script>
+</body>
+</html>
