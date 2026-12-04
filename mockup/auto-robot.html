@@ -32,6 +32,12 @@ a.back{color:var(--y);text-decoration:none;font-weight:600}
 .plans button{text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);font-weight:600;padding:8px 10px}
 .plans button.on{background:var(--y);color:#1b1c1e;border-color:var(--y)}
 .plans button small{display:block;font-weight:400;opacity:.8;font-size:12px;margin-top:2px}
+.plans button .ep{float:right;margin-left:6px;font-size:12px;font-weight:800;color:var(--y);background:#141618;border-radius:6px;padding:1px 6px}
+.plans button.on .ep{background:#1b1c1e}
+.psum{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:14px}
+.psum .k{color:var(--mut);white-space:nowrap}
+.psum .big{font-size:20px;font-weight:800;color:var(--y)}
+@media (max-width:480px){.psum{grid-template-columns:1fr}.psum .k{margin-top:4px}}
 .stage{position:relative;width:100%;aspect-ratio:16/10;background:#0d0f12;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .ov{position:absolute;top:8px;width:min(31%,300px);max-height:calc(100% - 16px);overflow:hidden auto;background:rgba(10,11,13,.78);border:1px solid #3a3d43;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:#e6e6e2;pointer-events:none;scrollbar-width:none}
 .ov::-webkit-scrollbar{display:none}
@@ -106,7 +112,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.3</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.4</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -129,7 +135,7 @@ pre{max-width:100%}
     <div>
       <section class="card">
         <h2 id="tSim"></h2>
-        <p class="mut" style="font-size:13px;margin:0 0 8px" id="simNote"></p>
+        <div class="psum" id="psum"></div>
         <div class="stage"><iframe id="sim" title="BIOBUZZ 3D simulator"></iframe><div class="ov ovL" id="ovM"></div><div class="ov ovR" id="ovR1"></div></div>
         <div class="legend" id="legend"></div>
         <div class="ctrl">
@@ -513,6 +519,43 @@ const codeView = L => L.map(([c, n, ind]) => '    '.repeat(ind) + c + (n ? '    
 /* ===================== ประกอบหน้า · ส่งแผนเข้าสนาม 3D (index.html?ar=1) ===================== */
 const $ = id => document.getElementById(id);
 PLANS.forEach(p => { p.g = p.id[0] === 'P' ? 'partner' : p.id[0] === 'X' ? 'fault' : 'base'; });
+/* สรุปสั้นของแต่ละแผน (แสดงใต้ภาพ 3D) */
+const SUM = {
+  'A': { th: 'รอ 2 วิ แล้ววิ่งออกจากกำแพง เอา LEAVE 3 แต้ม ไม่ยิง', en: 'Wait 2 s, drive off the wall for LEAVE (3 pts). No shooting.' },
+  'B': { th: 'วิ่งไปจอดใน LOADING ZONE เอา LEAVE + PARK 8 แต้ม ไม่ยิง', en: 'Drive into the LOADING ZONE for LEAVE + PARK (8 pts). No shooting.' },
+  'C': { th: 'ไปจุดยิงกลาง ยิง pre-load 4 ลูกเพื่อทำ TIP แรก (+20)', en: 'Go to the center spot and fire the 4 preloaded balls for the first TIP (+20).' },
+  'D': { th: 'ยิง pre-load ทำ TIP แรก แล้วไปจอด PARK', en: 'Fire the preload for the first TIP, then PARK.' },
+  'E': { th: 'ยิง pre-load → เก็บ GARDEN 4 ลูก → ยิงอีกรอบ → PARK (แผนหลัก)', en: 'Fire preload → collect 4 from GARDEN → fire again → PARK (main plan).' },
+  'F': { th: 'ทำแผน E แล้วดึงลูกจาก FLOWER มายิงเพิ่ม ก่อน PARK', en: 'Plan E, then pull balls from a FLOWER and fire again before PARK.' },
+  'G': { th: 'เราทำ TIP แรก พันธมิตรยิงตามใส่ CELL ใหม่ เราเก็บ GARDEN ยิงต่อ แล้ว PARK', en: 'We get TIP 1, the partner fires next into the new CELL, we collect GARDEN, fire, then PARK.' },
+  'H': { th: 'ยิง pre-load แล้วเก็บลูกที่ร่วงจาก HIVE มายิงซ้ำ แล้ว PARK', en: 'Fire preload, collect balls dropped by the HIVE, fire again, then PARK.' },
+  'I': { th: 'พันธมิตรทำ TIP แรก เรารอ 3.5 วิ ยิง CELL ใหม่ เก็บ GARDEN แล้ว PARK', en: 'Partner gets TIP 1; we wait 3.5 s, fire at the new CELL, collect GARDEN, then PARK.' },
+  'J': { th: 'ทั้งทีมเก็บ GARDEN + FLOWER ยิงหลายรอบ เป้าหมาย 2 TIP แล้วเรา PARK', en: 'Both robots collect GARDEN + FLOWER and fire several volleys aiming for 2 TIPs; we PARK.' },
+  'P1': { th: 'พันธมิตรยิงทำ TIP แรก เรารอ 4 วิ ยิง CELL ใหม่ แล้ว PARK', en: 'Partner fires for TIP 1; we wait 4 s, fire at the new CELL, then PARK.' },
+  'P2': { th: 'พันธมิตรยิง เราไม่ยิง เก็บ GARDEN ไว้ใช้ TELEOP แล้ว PARK', en: 'Partner shoots; we do not shoot, we collect GARDEN for TELEOP, then PARK.' },
+  'P3': { th: 'สองหุ่นยิงพร้อมกันจากคนละจุด แล้วเรา PARK', en: 'Both robots fire at once from two spots, then we PARK.' },
+  'P4': { th: 'พันธมิตรยิง เรารอเก็บลูกที่ร่วงจาก HIVE มายิงต่อ แล้ว PARK', en: 'Partner shoots; we pick up balls dropped by the HIVE, fire them, then PARK.' },
+  'P5': { th: 'เราทำ TIP แรกแล้ว PARK พันธมิตรเก็บ GARDEN มายิงรอบสอง', en: 'We get TIP 1 and PARK; the partner collects GARDEN and fires the second volley.' },
+  'P6': { th: 'เรายิงชุดแรกแล้ว PARK พันธมิตรดึงลูกจาก FLOWER หลังมายิง', en: 'We fire the first volley and PARK; the partner pulls from the back FLOWER and fires.' },
+  'P7': { th: 'เรา TIP แรก เก็บ GARDEN แล้ว PARK พันธมิตรมายิงทีหลังเพื่อ TIP ที่สอง', en: 'We get TIP 1, collect GARDEN and PARK; the partner fires later toward TIP 2.' },
+  'P8': { th: 'เราทำ TIP และยิงรอบสอง ส่วนพันธมิตรไปจอด PARK แทน', en: 'We get the TIP and fire a second volley; the partner PARKs instead.' },
+  'P9': { th: 'สองหุ่นสลับยิงทีละ 2 ลูก เติม CELL ไม่ให้ว่าง แล้วเรา PARK', en: 'Both robots alternate 2-ball volleys to keep the CELL filling, then we PARK.' },
+  'P10': { th: 'ถ้าพันธมิตรยิงพลาด เรารอ 6 วิแล้วเข้ายิงแทน เก็บ GARDEN ยิงอีก แล้ว PARK', en: 'If the partner misses, we wait 6 s and take over: fire, collect GARDEN, fire, PARK.' },
+  'X1': { th: 'ป้อนลูกได้แค่ 2 ลูก: ยิง 2 ลูกแล้ว PARK', en: 'Feeder takes only 2 balls: fire 2, then PARK.' },
+  'X2': { th: 'ปืนหมุนช้า: รอ 2 วิก่อนยิง แล้ว PARK', en: 'Slow flywheel: wait 2 s before firing, then PARK.' },
+  'X3': { th: 'ยิงแล้วเสียเวลาอีก 4 วิ: ดูว่ายังไป PARK ทันไหม', en: 'Lose 4 s after firing: check whether PARK still fits.' },
+  'X4': { th: 'เก็บ GARDEN ไม่ติด: ได้แค่ลูก pre-load แล้ว PARK', en: 'GARDEN pickup fails: only the preload is fired, then PARK.' },
+  'X5': { th: 'หุ่นดับที่ 12 วิ หลังยิงชุดแรก: ไม่ได้ PARK', en: 'Robot is disabled at 12 s after the first volley: no PARK.' },
+  'X6': { th: 'ไม่มีกล้อง: รอ 2 วิทุกนัดแทนการตรวจ TIP ทำแผน E ช้าลง', en: 'No camera: wait 2 s per shot instead of checking TIP; plan E runs slower.' },
+  'X7': { th: 'เริ่มช้า 4 วิ: ทำแผน E ด้วยเวลาที่เหลือ', en: 'Late start by 4 s: run plan E in the time left.' },
+  'X8': { th: 'เก็บ GARDEN ได้แค่ 2 ลูก: ยิงรอบสอง 2 ลูก แล้ว PARK', en: 'GARDEN gives only 2 balls: fire 2 in the second volley, then PARK.' },
+  'X9': { th: 'พันธมิตรไม่ขยับ: เราทำแผน E คนเดียว', en: 'Partner does not move: we run plan E alone.' },
+  'X10': { th: 'ขับช้า (ความเร่งครึ่งหนึ่ง): ทำแผน E ดูว่าทัน PARK ไหม', en: 'Slow drive (half acceleration): run plan E and see whether PARK fits.' }
+};
+/* แต้ม AUTO ที่คาดหวังของแต่ละแผน (แบบจำลอง) คำนวณครั้งเดียวหลังใส่รหัส แล้วใช้ทั้งในปุ่มซ้ายและตาราง */
+const EXP = {};
+function expAll() { PLANS.forEach(p => { if (!EXP[p.id]) EXP[p.id] = expect(p); }); }
+const expTxt = id => { const e = EXP[id]; return e ? Math.round(e[1][0]) : '–'; };
 let cur = null, playing = false, last = 0, ready = false, speedV = 1, evs = null;
 const simWin = () => $('sim').contentWindow;
 const bz = () => { try { return simWin().BIOBUZZ; } catch (e) { return null; } };
@@ -659,7 +702,12 @@ async function copyText(t, btn) {
 function showPlan(i) {
   cur = PLANS[i]; CLIP = [];
   document.querySelectorAll('#plans button').forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-  const ex = expect(cur);
+  const ex = EXP[cur.id] || (EXP[cur.id] = expect(cur));
+  $('psum').innerHTML = `
+    <span class="k">${tx('แผน', 'Plan')}</span><b>${cur.id} · ${esc(tx(cur.name.th, cur.name.en))}</b>
+    <span class="k">${tx('ทำอะไร', 'What it does')}</span><span>${esc(tx(SUM[cur.id].th, SUM[cur.id].en))}</span>
+    <span class="k">${tx('ทำไมใช้แผนนี้', 'Why use it')}</span><span>${esc(tx(cur.when.th, cur.when.en))}</span>
+    <span class="k">${tx('แต้มคาดหวัง', 'Expected points')}</span><span><span class="big">≈ ${ex[1][0].toFixed(0)}</span> ${tx('แต้ม AUTO ทั้งทีม (ยิงเข้า 75%)', 'team AUTO pts (75% hit rate)')} · ${tx('ช่วง', 'range')} ${ex[0][0].toFixed(0)}–${ex[2][0].toFixed(0)} ${tx('(ยิงเข้า 60–90%)', '(60–90% hit rate)')} · TIP ≥1 ${(ex[1][1] * 100).toFixed(0)}%</span>`;
   $('detail').innerHTML = `
     <h2>${cur.id} · ${tx(cur.name.th, cur.name.en)} <span class="mut" style="font-size:13px;font-weight:400">${tx(cur.tag.th, cur.tag.en)}</span></h2>
     <p>${tx(cur.desc.th, cur.desc.en)}</p>
@@ -705,7 +753,6 @@ function applyLang() {
   document.title = 'Auto Robot · BIOBUZZ 2026-27';
   $('subLine').textContent = TR('subLine'); $('h1s').textContent = TR('h1s');
   $('tRules').textContent = TR('rules'); $('tPlans').textContent = TR('plans'); $('tSim').textContent = TR('sim');
-  $('simNote').textContent = TR('simNote');
   $('play').textContent = playing ? TR('pause') : TR('play'); $('restart').textContent = '⟲ ' + TR('restart');
   $('lSpeed').textContent = TR('speed');
   $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
@@ -722,7 +769,7 @@ function groupedHtml() {
   let out = '';
   ['base', 'partner', 'fault'].forEach(g => {
     const list = PLANS.map((p, i) => ({ p, i })).filter(x => x.p.g === g);
-    out += `<div class="grp">${grp(g)}</div><div class="plans">` + list.map(({ p, i }) => `<button data-i="${i}">${p.id} · ${tx(p.name.th, p.name.en)}<small>${tx(p.tag.th, p.tag.en)}</small></button>`).join('') + '</div>';
+    out += `<div class="grp">${grp(g)}</div><div class="plans">` + list.map(({ p, i }) => `<button data-i="${i}" title="${esc(tx('แต้มคาดหวัง (ยิงเข้า 60 / 75 / 90%)', 'Expected points (60 / 75 / 90% hit rate)'))}: ${EXP[p.id] ? EXP[p.id].map(r => r[0].toFixed(1)).join(' / ') : '–'}"><span class="ep">≈ ${expTxt(p.id)}</span>${p.id} · ${tx(p.name.th, p.name.en)}<small>${tx(p.tag.th, p.tag.en)}</small></button>`).join('') + '</div>';
   });
   return out;
 }
@@ -736,7 +783,7 @@ window.addEventListener('pagehide', () => setPlay(false));
 const PASS = 'Plupluplu';
 function unlock() {
   $('gate').classList.add('hide'); $('app').classList.remove('hide');
-  applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
+  expAll(); applyLang(); showPlan(PLANS.findIndex(p => p.id === 'E'));
 }
 $('gGo').onclick = () => {
   if ($('gIn').value === PASS) return unlock();
