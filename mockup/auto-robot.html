@@ -32,7 +32,29 @@ a.back{color:var(--y);text-decoration:none;font-weight:600}
 .plans button{text-align:left;background:var(--card2);color:var(--fg);border:1px solid var(--line);font-weight:600;padding:8px 10px}
 .plans button.on{background:var(--y);color:#1b1c1e;border-color:var(--y)}
 .plans button small{display:block;font-weight:400;opacity:.8;font-size:12px;margin-top:2px}
-.stage{width:100%;aspect-ratio:16/10;background:#0d0f12;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.stage{position:relative;width:100%;aspect-ratio:16/10;background:#0d0f12;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.ov{position:absolute;top:8px;width:min(31%,300px);max-height:calc(100% - 16px);overflow:hidden auto;background:rgba(10,11,13,.78);border:1px solid #3a3d43;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;color:#e6e6e2;pointer-events:none;scrollbar-width:none}
+.ov::-webkit-scrollbar{display:none}
+.ovL{left:8px}.ovR{right:8px}
+.ov h5{margin:0 0 4px;font-size:12px;font-weight:800}
+.ovR h5{color:#ffc20e}.ovL h5{color:#ff9f7a}
+.ov ol,ol.steps{list-style:none;margin:0;padding:0}
+ol.steps{margin:6px 0}
+.ov li,ol.steps li{display:flex;gap:6px;align-items:flex-start;padding:2px 5px;border-radius:5px;margin:1px 0}
+.ov li .n,ol.steps li .n{flex:none;min-width:15px;font-weight:700;opacity:.8;position:relative}
+ol.steps li{font-size:14px;line-height:1.6}
+.sd{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px}
+li.done{opacity:.42}
+li.done .n{color:transparent}
+li.done .n::after{content:'✓';position:absolute;left:0;top:0;color:#9ff0c0}
+li.cur{font-weight:700;color:#111}
+[data-rb="R1"] li.cur{background:#ffc20e}
+[data-rb="R2"] li.cur{background:#ff9f7a}
+li.dead{background:#ff4d4d!important;color:#111}
+li.miss{opacity:.6;text-decoration:line-through}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+@media (max-width:640px){.ov{font-size:9.5px;width:34%;max-height:46%;padding:4px 5px}.ov h5{font-size:10px;margin-bottom:2px}.ov li{padding:1px 3px}.ov li.done{display:none}.ov li.cur~li~li{display:none}.ov .sd{width:6px;height:6px;margin-top:3px}}
 .stage iframe{width:100%;height:100%;border:0;display:block}
 .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .clock{font-variant-numeric:tabular-nums;font-weight:700;margin-left:auto}
@@ -84,7 +106,7 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.2</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.3</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
@@ -108,7 +130,8 @@ pre{max-width:100%}
       <section class="card">
         <h2 id="tSim"></h2>
         <p class="mut" style="font-size:13px;margin:0 0 8px" id="simNote"></p>
-        <div class="stage"><iframe id="sim" title="BIOBUZZ 3D simulator"></iframe></div>
+        <div class="stage"><iframe id="sim" title="BIOBUZZ 3D simulator"></iframe><div class="ov ovL" id="ovM"></div><div class="ov ovR" id="ovR1"></div></div>
+        <div class="legend" id="legend"></div>
         <div class="ctrl">
           <button id="play"></button>
           <button class="sec" id="restart"></button>
@@ -505,10 +528,12 @@ function stepLabel(a) {
   if (a.a === 'dead') return tx(`หุ่นดับ (DISABLED) ที่ ${a.at} วิ`, `Robot disabled at ${a.at} s`);
   return '';
 }
+const STEPCOL = { wait: '#9aa0a6', move: '#5aa8ff', leave: '#ff9f7a', park: '#ff4d4d', intake: '#58d68d', shoot: '#ffc20e', dead: '#8e949b' };
+const stepLi = (a, i) => `<li><span class="n">${i + 1}</span><span class="sd" style="background:${STEPCOL[a.a]}"></span><span>${esc(stepLabel(a))}</span></li>`;
 function stepsHtml(pl, id, title) {
   const acts = pl[id] || [];
   if (!acts.length) return `<p class="mut"><b>${title}:</b> ${tx('ไม่ทำอะไร (อยู่ที่จุดเริ่ม)', 'Does nothing (stays at start)')}</p>`;
-  return `<b>${title}</b><ol class="steps">${acts.map(a => `<li>${esc(stepLabel(a))}</li>`).join('')}</ol>`;
+  return `<b>${title}</b><ol class="steps" data-rb="${id === 'R1' ? 'R1' : 'R2'}">${acts.map(stepLi).join('')}</ol>`;
 }
 
 /* แปลงแผนเป็นคำสั่ง AI ของ simulator (goto / aim / shoot / wait / intake) · หน่วย: นิ้ว → เมตร · heading → th ของ sim */
@@ -516,7 +541,7 @@ const TH = h => -h - Math.PI / 2;   // sim: ทิศหน้า = (-sin th, -c
 const M_ = v => v / 39.37;
 const SIM_FACE = { garden: Math.PI / 2, flowerR: Math.PI, flowerB: -Math.PI / 2, fallen: 0 };
 function toSim(pl, id) {
-  const out = [], spd = pl.slow ? 0.6 : undefined; let pos = id === 'R1' ? POS.S1 : POS.S2;
+  const out = [], owner = [], spd = pl.slow ? 0.6 : undefined; let pos = id === 'R1' ? POS.S1 : POS.S2;
   const go = (to, face) => { const o = { goto: [M_(to[0]), M_(to[1])] }; if (face != null) o.face = TH(face); if (spd) o.speed = spd; out.push(o); pos = to; };
   const list = pl[id] || [];
   for (let ai = 0; ai < list.length; ai++) {
@@ -532,12 +557,56 @@ function toSim(pl, id) {
       else { out.push({ intake: true }); go(POS[src], SIM_FACE[a.src]); out.push({ wait: a.dur }); }
     }
     else if (a.a === 'shoot') { if (a.blind) for (let k = 0; k < a.n; k++) out.push({ aim: true }, { shoot: 1 }, { wait: 2 }); else out.push({ aim: true }, { shoot: a.n }); }
+    while (owner.length < out.length) owner.push(ai);   // งาน AI แต่ละชิ้นมาจากข้อไหนของแผน
   }
-  return out;
+  return { tasks: out, owner };
+}
+let OWN = { R1: [], R2: [], steps: { R1: 0, R2: 0 } }, lastSync = '';
+/* ข้อแผนที่หุ่นกำลังทำ: ดูจากจำนวนงาน AI ที่เหลือในสนาม 3D แล้วย้อนกลับไปหาข้อของแผน */
+function stepState(S, id) {
+  const r = S.robots.find(q => q.id === id), own = OWN[id], n = own.length, total = OWN.steps[id];
+  if (!r || !total) return { cur: -1, done: 0, total, dead: -1 };
+  const plan = id === 'R1' ? cur.R1 : cur.M;
+  const deadIdx = plan.findIndex(a => a.a === 'dead');
+  if (r.dead && deadIdx >= 0) return { cur: deadIdx, done: deadIdx, total, dead: deadIdx };
+  const k = n - r.ai.autoTasks.length;
+  if (k >= n) return { cur: -1, done: deadIdx >= 0 ? deadIdx : total, total, dead: -1 };
+  const c = own[k];
+  return { cur: S.el >= 30 ? -1 : c, done: c, total, dead: -1, cut: S.el >= 30 };
+}
+function syncSteps(S) {
+  const st = { R1: stepState(S, 'R1'), R2: stepState(S, 'R2') }, key = JSON.stringify(st);
+  if (key === lastSync) return; lastSync = key;
+  for (const id of ['R1', 'R2']) {
+    const x = st[id];
+    document.querySelectorAll(`ol[data-rb="${id}"]`).forEach(ol => {
+      ol.querySelectorAll('li').forEach((li, i) => {
+        li.classList.toggle('done', i < x.done && i !== x.dead);
+        li.classList.toggle('cur', i === x.cur && i !== x.dead);
+        li.classList.toggle('dead', i === x.dead);
+        li.classList.toggle('miss', !!x.cut && i >= x.done);
+      });
+      const box = ol.closest('.ov'), li = ol.querySelectorAll('li')[x.cur];
+      if (box && li) box.scrollTop = Math.max(0, li.offsetTop - box.clientHeight / 2);
+    });
+  }
+}
+function renderOverlay(pl) {
+  const box = (id, title, acts) => acts.length
+    ? `<h5>${title}</h5><ol data-rb="${id}">${acts.map(stepLi).join('')}</ol>`
+    : `<h5>${title}</h5><div class="mut">${tx('ไม่ขยับ (อยู่ที่จุดเริ่ม)', 'Does not move (stays at start)')}</div>`;
+  $('ovR1').innerHTML = box('R1', tx('หุ่นเรา (R1)', 'Our robot (R1)'), pl.R1 || []);
+  $('ovM').innerHTML = box('R2', tx('พันธมิตร (R2)', 'Partner (R2)'), pl.M || []);
+  $('legend').innerHTML = [['move', 'ขับไปจุด', 'drive'], ['shoot', 'ยิง', 'shoot'], ['intake', 'เก็บลูก', 'pick up'], ['park', 'PARK', 'PARK'], ['leave', 'LEAVE', 'LEAVE'], ['wait', 'รอ', 'wait']]
+    .map(([k, th, en]) => `<span><i style="background:${STEPCOL[k]}"></i>${tx(th, en)}</span>`).join('') +
+    `<span><i style="background:#ffc20e"></i>${tx('ข้อที่หุ่นเรากำลังทำ', 'step our robot is on')}</span><span><i style="background:#ff9f7a"></i>${tx('ข้อที่พันธมิตรกำลังทำ', 'step the partner is on')}</span>`;
+  lastSync = '';
 }
 function planMsg(pl) {
   const dead = (pl.R1 || []).find(a => a.a === 'dead');
-  return { t: 'arPlay', R1: toSim(pl, 'R1'), R2: toSim(pl, 'M'), dieAt: dead ? { R1: dead.at } : null };
+  const a = toSim(pl, 'R1'), b = toSim(pl, 'M');
+  OWN = { R1: a.owner, R2: b.owner, steps: { R1: (pl.R1 || []).length, R2: (pl.M || []).length } };
+  return { t: 'arPlay', R1: a.tasks, R2: b.tasks, dieAt: dead ? { R1: dead.at } : null };
 }
 
 function setPlay(on) { playing = on; $('play').textContent = on ? TR('pause') : TR('play'); if (on) { last = 0; setTimeout(() => loop(performance.now()), 33); } live(); }
@@ -562,6 +631,7 @@ function live() {
   $('lTip').textContent = (S.stats && S.stats.tips && S.stats.tips.red) || 0;
   $('lPts').textContent = S.pts.red;
   $('lState').textContent = S.el >= 30 ? TR('done') : playing ? TR('playing') : TR('paused');
+  syncSteps(S);
 }
 
 /* ตัวจำลองวิเคราะห์ (2 มิติ · ไม่วาดภาพ) ใช้คำนวณความน่าจะเป็นในตาราง */
@@ -623,6 +693,7 @@ function showPlan(i) {
     ${codeBox(codeOf(cur, 'R1'), 'R1 · ' + tx('หุ่นเรา', 'our robot'))}
     ${codeBox(codeOf(cur, 'M'), 'M · ' + tx('พันธมิตร', 'partner'))}
     `;
+  renderOverlay(cur);
   reloadSim();
   $('detail').querySelectorAll('button.cp[data-k]').forEach(btn => btn.onclick = () => copyText(CLIP[+btn.dataset.k], btn));
   const all = $('cpAll'); if (all) all.onclick = () => copyText(CLIP.join('\n\n'), all);
