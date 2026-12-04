@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NB GEARS Handover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: handover column: what changed → install → measure/test sheet (fill + copy back) → next tasks → fixes */
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#18212f; --muted:#5b6577; --line:#dde1e8;
+  --accent:#e8670c; --accent-soft:#fdeee2; --navy:#1f3b63; --field:#fbfbfc;
+  --bad:#c62f2f; --bad-soft:#fbe9e9; --good:#2e7d4f; --good-soft:#e5f3ea;
+  --display:"Chakra Petch", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --body:"IBM Plex Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442;
+    --accent:#ff8a3d; --accent-soft:#3a2416; --navy:#8fb3e8; --field:#141a23;
+    --bad:#ff7a7a; --bad-soft:#3a1d1f; --good:#6fcf97; --good-soft:#17311f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442;
+  --accent:#ff8a3d; --accent-soft:#3a2416; --navy:#8fb3e8; --field:#141a23;
+  --bad:#ff7a7a; --bad-soft:#3a1d1f; --good:#6fcf97; --good-soft:#17311f;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body)}
+.wrap{max-width:940px;margin:0 auto;padding:28px 20px 64px;display:grid;gap:22px}
+h1,h2,h3{font-family:var(--display);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.5vw,36px)}
+h2{font-size:22px;display:flex;align-items:baseline;gap:10px}
+h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+h3{font-size:17px}
+p{margin:0}
+code{font-family:var(--mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.muted{color:var(--muted)} .small{font-size:14px} .note{font-size:13px;color:var(--muted)}
+header{display:grid;gap:10px;border-bottom:3px solid var(--accent);padding-bottom:18px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:600}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);display:grid;gap:2px;border-top:4px solid var(--good)}
+.st.no{border-top-color:var(--bad)}
+.st b{font-family:var(--display)}
+.st span{font-size:14px;color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0}
+.steps{margin:0;padding-left:22px;display:grid;gap:8px}
+.steps li::marker{font-family:var(--mono);color:var(--accent)}
+ul.plain{margin:0;padding-left:20px;display:grid;gap:4px}
+.files{display:grid;gap:12px}
+.file{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.file h3{font-family:var(--mono);font-size:15px;font-weight:500;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{font-family:var(--body);font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.chip.new{background:var(--good-soft);color:var(--good)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px;min-width:560px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;background:var(--accent-soft);font-family:var(--display);font-weight:600;font-size:14px}
+td.k{font-family:var(--mono);font-size:13.5px}
+pre{margin:0;overflow-x:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:13.5px/1.55 var(--mono)}
+/* report form */
+.form{display:grid;gap:18px}
+.group{display:grid;gap:10px}
+.group h3{color:var(--navy)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,240px);gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--field)}
+.row .id{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.row .lbl{font-size:15px}
+.row .lbl small{display:block;color:var(--muted);font-size:13px}
+.row .in{display:flex;gap:6px;min-width:0}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+select{width:auto;flex:0 0 auto}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.shoot{display:grid;gap:8px}
+.shoot .sr{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.shoot .sr.h{font-size:13px;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;border-top:1px solid var(--line)}
+button{font:600 15px var(--body);border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+#copyMsg{font-size:14px;color:var(--good)}
+#copyMsg.err{color:var(--bad)}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.who label{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted)}
+@media (max-width:620px){
+  .row{grid-template-columns:44px minmax(0,1fr)}
+  .row .in{grid-column:1 / -1}
+  .shoot .sr{grid-template-columns:54px repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+#nbGate{position:fixed;inset:0;z-index:50;background:rgba(10,11,13,.94);display:flex;align-items:center;justify-content:center;padding:16px}
+#nbGate .box{background:#19202b;color:#e7ebf1;border:1px solid #2b3442;border-radius:14px;padding:22px;max-width:380px;width:100%;display:grid;gap:8px;font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+#nbGate h2{margin:0;font-size:20px;color:#e7ebf1}
+#nbGate p{margin:0;font-size:14px;color:#9aa5b6}
+#nbGate input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2b3442;background:#11161e;color:#e7ebf1;font:inherit}
+#nbGate button{padding:10px;border-radius:8px;border:0;background:#ff8a3d;color:#11161e;font:600 15px "IBM Plex Sans Thai",system-ui,sans-serif;cursor:pointer}
+#nbGate a{color:#ff8a3d;font-size:14px}
+#nbGate .err{color:#ff7b7b;min-height:18px;font-size:13px}
+body.locked > :not(#nbGate){display:none!important}
+</style>
+</head>
+<body>
+<div id="nbGate" role="dialog" aria-modal="true" aria-labelledby="nbGateT">
+  <form class="box" id="nbGateF">
+    <h2 id="nbGateT">NB GEARS · สรุปโค้ดและแผน AUTO</h2>
+    <p>ใส่รหัสพิเศษเดียวกับเมนู Auto Robot</p>
+    <label for="nbGateIn" class="sr" style="position:absolute;left:-9999px">รหัสพิเศษ</label>
+    <input id="nbGateIn" type="password" autocomplete="off" placeholder="รหัสพิเศษ">
+    <div class="err" id="nbGateErr" role="status"></div>
+    <button type="submit">เข้า</button>
+    <a href="auto-robot.html">← กลับเมนู Auto Robot</a>
+  </form>
+</div>
+<script>
+(function(){
+  var KEY = "nbg-ok", PASS = "Plupluplu";
+  var ok = false;
+  try { ok = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (ok) { document.getElementById("nbGate").remove(); return; }
+  document.body.classList.add("locked");
+  var inp = document.getElementById("nbGateIn");
+  setTimeout(function(){ inp.focus(); }, 50);
+  document.getElementById("nbGateF").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (inp.value === PASS) {
+      try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
+      document.body.classList.remove("locked");
+      document.getElementById("nbGate").remove();
+    } else {
+      document.getElementById("nbGateErr").textContent = "รหัสไม่ถูกต้อง";
+      inp.value = ""; inp.focus();
+    }
+  });
+})();
+</script>
+
+<main class="wrap">
+
+<header>
+  <h1>NB GEARS · Handover โค้ดแก้ขั้น 1–4 + AUTO 7 แผน</h1>
+  <div class="meta">
+    <span>ส่งมอบ <b>4 ธ.ค. 2569 (ชุดที่ 4 · AUTO ครบ 7 แผน)</b></span>
+    <span>ฐานโค้ด <b>NBGEARS-2026 · 4f6a683</b></span>
+    <span>ไฟล์: <b>NBGEARS-fix-2026-12-04.zip</b> (ขอจากโค้ช)</span>
+    <span><a href="nbgears.html" style="color:var(--accent)">← สรุปทั้งหมด</a> · <a href="auto-robot.html" style="color:var(--accent)">Auto Robot</a></span>
+  </div>
+  <div class="status">
+    <div class="st"><b>Compile ผ่าน</b><span>ตรวจ error, warning, สูตรตารางยิง และจำลองการเดิน AUTO แล้ว</span></div>
+    <div class="st no"><b>ยังไม่ build ใน Android Studio</b><span>ทีมทำในขั้น "ลงโค้ด"</span></div>
+    <div class="st no"><b>ยังไม่รันบนหุ่น</b><span>ทดสอบตามใบรายงานผล</span></div>
+    <div class="st no"><b>ค่า MEASURE ยังเป็นค่าตั้งต้น</b><span>วัดแล้วแก้ในโค้ด</span></div>
+  </div>
+</header>
+
+<section aria-labelledby="s1">
+  <h2 id="s1"><span class="n">01</span>ลงโค้ด</h2>
+  <ol class="steps">
+    <li>สำรองโค้ดเดิม: <code>git checkout -b nbgears-fix</code> หรือ copy โฟลเดอร์โปรเจกต์ไว้</li>
+    <li>คัดลอก <code>TeamCode/</code> จาก zip วางทับ (23 ไฟล์) หรือรัน <code>git apply nbgears-fix.patch</code> ที่โฟลเดอร์โปรเจกต์</li>
+    <li>Android Studio → Build → ลงหุ่น</li>
+    <li>build ไม่ผ่าน: คัดลอกข้อความ error ทั้งก้อน ใส่ในใบรายงานผลด้านล่าง</li>
+  </ol>
+  <p class="small muted">OpMode บน DS: TeleOp <b>Mecanum Drive Control Field Centric</b> · AUTO <b>D / B / A</b> · Tuning <b>Shot Table Tuning</b>, <b>PID flywheel Tuning</b></p>
+</section>
+
+<section aria-labelledby="s2">
+  <h2 id="s2"><span class="n">02</span>แก้อะไรไปบ้าง</h2>
+  <div class="files">
+    <div class="file">
+      <h3>NbRobot.java <span class="chip new">ใหม่</span></h3>
+      <ul class="plain">
+        <li>ศูนย์รวม hardware: ชื่อ config, ทิศมอเตอร์, BRAKE/FLOAT อยู่ที่เดียว <b>เปลี่ยนชื่อหรือทิศ แก้ไฟล์นี้ไฟล์เดียว</b></li>
+        <li><code>setupPinpoint()</code> ตั้งรุ่นล้อ ระยะล้อ ทิศ แล้ว reset · <code>zeroTurret()</code> ตั้ง turret = 0</li>
+        <li><code>drive(drive, strafe, turn)</code> สูตร mecanum เดิม: drive + = หน้า, strafe + = ขวา, turn + = ตามเข็ม</li>
+      </ul>
+    </div>
+    <div class="file">
+      <h3>NbShooter.java · ShotTable.java <span class="chip new">ใหม่</span></h3>
+      <ul class="plain">
+        <li><b>NbShooter</b> ระบบยิงใช้ร่วม TeleOp / AUTO 3-D / Tuner: <code>spin(rpm)</code>, <code>isReady()</code>, <code>setHood()</code>, <code>turret()</code> + soft limit, <code>aimPower(tx)</code>, <code>feed()</code> · <b>ค่าปืนทั้งหมดอยู่ไฟล์นี้</b></li>
+        <li><b>ShotTable</b> แถว {ระยะ ซม., RPM, hood} คำนวณค่าระหว่างแถวให้ · ค่าตอนนี้เป็นตัวอย่าง <code>MEASURED = false</code> จนกว่าจะใส่ค่าจริง</li>
+      </ul>
+    </div>
+    <div class="file">
+      <h3>TestMecanumFieldCentric.java <span class="chip">TeleOp แข่ง · ชื่อเดิม</span></h3>
+      <div class="tbl"><table>
+        <thead><tr><th>เดิม</th><th>ตอนนี้</th></tr></thead>
+        <tbody>
+          <tr><td>X flywheel กดค้างแล้วกระพริบ</td><td>กด 1 ครั้ง = เปลี่ยน 1 ครั้ง</td></tr>
+          <tr><td>flywheel power 1.0 + BRAKE</td><td>คุม RPM (dpad ↑↓ ±100) + FLOAT · จอขึ้น READY</td></tr>
+          <tr><td>hood ซ้าย <code>setPosition(-position)</code> = 0 เสมอ</td><td>servo ซ้าย REVERSE สองตัวได้ค่าเดียวกัน</td></tr>
+          <tr><td>turret + hood บน stick เดียว</td><td>turret = stick ซ้าย X · hood = stick ขวา Y</td></tr>
+          <tr><td>turret ไม่มีลิมิต</td><td>soft limit จาก encoder · BACK = ตั้ง 0</td></tr>
+          <tr><td>intake ทางเดียว</td><td>B ค้าง = ถอย</td></tr>
+          <tr><td>—</td><td>RB g1 ขับช้า · RT g2 feeder คู่ · LT g2 เล็งด้วย Limelight · <b>Y g2 = RPM + hood จากตารางยิง</b> · INIT: X = RED, B = BLUE</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="file">
+      <h3>AUTO 7 แผน · AutoLeavePark · AutoShootBase · AutoGardenPlan <span class="chip new">ใหม่</span></h3>
+      <ul class="plain">
+        <li><b>INIT:</b> เมนู gamepad1 (dpad ↑↓ แถว, ←→ ค่า) delay / forward / strafe right · <b>X = RED, B = BLUE</b> · แสดง Pinpoint X, Y, H สด · ตั้ง turret = 0 (หันตรงก่อน INIT)</li>
+        <li><b>หลัง Start:</b> รอ delay → ออกจากกำแพง → สไลด์ไป LOADING ZONE → หยุด (B) · A หยุดหลังออกจากกำแพง</li>
+        <li>เดินด้วยตำแหน่ง Pinpoint + ล็อกทิศหัว · Pinpoint ไม่ READY → เดินตามเวลา (จอขึ้น TIMED)</li>
+        <li>timeout 6 วิ ต่อการเคลื่อนที่ · หยุดหมดที่ 27 วิ (G404) · RED/BLUE ใช้ตัวเดียวกัน</li>
+        <li><b>1-E ★</b> SPOT_C ยิง CELL A → GARDEN → SPOT_G ยิง CELL ที่หงาย → PARK · <b>2-G</b> เหมือน E รอบสองยิง CELL B · <b>3-D</b> ยิง CELL A → PARK · <b>4-B</b> LEAVE + PARK · <b>5-A</b> LEAVE · <b>6-C</b> ยิงแล้วไม่ PARK · <b>7-I</b> รอ 3.5 วิ ยิง CELL B → GARDEN → ยิง → PARK</li>
+        <li>เก็บ GARDEN เฉพาะเมื่อป้อน pre-load ครบ 4 (กันถือเกิน 4 ลูก G407) · เวลาคุม: ยิงรอบแรก ≤ 13 วิ · GARDEN เริ่ม ≤ 12.5 วิ · ยิงรอบสอง ≤ 22 วิ</li>
+        <li><b>AUTO 3-D (รายละเอียด):</b> ยังไม่ใส่เลข tag = ไม่ยิง (PARK อย่างเดียว) · 0:00 หมุน flywheel → ออกจากกำแพง → turret เล็ง tag (≤ 2 วิ) → ยิง 4 ลูก (รอ READY ≤ 1.5 วิ/ลูก) → turret กลับตรง → PARK · ไม่เจอ tag = ข้ามการยิง · หลัง 19 วิ ไม่ยิงลูกใหม่ · 8 + TIP 20</li>
+      </ul>
+    </div>
+    <div class="file">
+      <h3>ไฟล์อื่น</h3>
+      <ul class="plain">
+        <li><code>LimeLightDistance</code> กันหารศูนย์ · <code>hasTarget()</code>, <code>getTx()</code>, <code>getTagId()</code> · <b>ล็อก tag ฝั่งเรา</b> ด้วย <code>*_CELL_A_IDS</code> / <code>*_CELL_B_IDS</code></li>
+        <li><code>ShotTableTuner</code> (ใหม่) ทำตารางยิง: ปรับ RPM/hood ยิง กด A/B นับเข้า จอพิมพ์ <code>ROW: {...}</code></li>
+        <li><code>PIDFlywheelTuner</code> ใช้ LTF + RTF จริง เริ่มจาก PIDF ของ SDK</li>
+        <li>OpMode ทดสอบ 5 ตัว + Road Runner tuning ซ่อนจาก DS · ไม่ได้แตะ Road Runner และ Pinpoint driver</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="s3">
+  <h2 id="s3"><span class="n">03</span>ใบรายงานผล · วัดอะไร ทดสอบอะไร แล้วแจ้งกลับ</h2>
+  <p class="small muted">กรอกระหว่างทดสอบ ค่าจะจำไว้ในเครื่องที่เปิดหน้านี้เท่านั้น เสร็จแล้วกด <b>คัดลอกผลทั้งหมด</b> แล้ววางส่งกลับในแชต พร้อมรูปจอ DS</p>
+  <form class="form" id="report" autocomplete="off">
+    <div class="who">
+      <label for="f_date">วันที่<input id="f_date" type="text" placeholder="5 ธ.ค."></label>
+      <label for="f_by">ผู้กรอก<input id="f_by" type="text"></label>
+      <label for="f_batt">แบตตอนทดสอบ (V)<input id="f_batt" type="text" inputmode="decimal" placeholder="13.2"></label>
+    </div>
+    <div id="groups"></div>
+    <div class="group">
+      <h3>ตารางยิง (7 ธ.ค.)</h3>
+      <div class="shoot" id="shoot"></div>
+    </div>
+    <div class="group">
+      <h3>Error / ปัญหาอื่น</h3>
+      <label for="f_err" class="note">ข้อความ error ตอน build หรืออาการแปลก ๆ</label>
+      <textarea id="f_err"></textarea>
+    </div>
+    <div class="bar">
+      <button type="button" id="copyBtn">คัดลอกผลทั้งหมด</button>
+      <button type="button" class="ghost" id="clearBtn">ล้างค่า</button>
+      <span id="copyMsg" role="status"></span>
+    </div>
+  </form>
+</section>
+
+<section aria-labelledby="s4">
+  <h2 id="s4"><span class="n">04</span>งานต่อ</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>วัน</th><th>งาน</th><th>ใคร</th><th>เสร็จเมื่อ</th></tr></thead>
+    <tbody>
+      <tr><td>5 ธ.ค.</td><td>ลงโค้ด · T1–T5 · วัด M1–M6, M11–M16</td><td>programmer + builder</td><td>T1–T5 ผ่าน</td></tr>
+      <tr><td>6 ธ.ค.</td><td>T6–T9 · วัด M7–M10 บนสนาม · ติดเทปจุดเริ่ม</td><td>programmer + drive team</td><td>T7 ≥ 9/10</td></tr>
+      <tr><td>7 ธ.ค.</td><td>M17–M21 · จูน flywheel · ตารางยิง (T10)</td><td>programmer + shooter</td><td><code>MEASURED = true</code></td></tr>
+      <tr><td>8 ธ.ค.</td><td>ตั้ง <code>AUTO_RPM</code> / <code>AUTO_HOOD_DEG</code> · วัดจุด GARDEN · T11–T16 · ซ้อมกับพันธมิตร</td><td>ทั้งทีม</td><td>3-D ผ่าน T11 · 1-E ผ่าน T14</td></tr>
+    </tbody>
+  </table></div>
+  <h3>จูน flywheel</h3>
+  <ol class="steps">
+    <li>ต่อ Wi-Fi หุ่น เปิด <code>http://192.168.43.1:8080/dash</code></li>
+    <li>เลือก <b>PID flywheel Tuning</b> → Start · ดูกราฟ L RPM / R RPM เทียบ Target</li>
+    <li>ค่า SDK ไม่ถึงเป้าหรือแกว่ง: <code>USE_SDK_DEFAULT = false</code> · kP = kI = kD = 0 · เพิ่ม kF จน RPM ใกล้เป้า · เพิ่ม kP จนขึ้นเร็วไม่แกว่ง · ใส่ค่าที่ได้ใน <code>NbShooter</code> (<code>USE_CUSTOM_PIDF = true</code>)</li>
+    <li>ยิงจริง 20 นัดต่อระยะ จด RPM + มุม hood + จำนวนที่เข้า ลงตารางยิงด้านบน</li>
+  </ol>
+  <h3>ทำตารางยิง (Shot Table Tuning)</h3>
+  <ol class="steps">
+    <li>วางหุ่นห่าง HIVE ~0.9 ม. · LT ค้าง = turret เล็งเอง</li>
+    <li>X เปิด flywheel · dpad ↑↓ ±50 / ←→ ±10 RPM · stick ขวา Y ปรับ hood</li>
+    <li>RT = ป้อน 1 ลูก · ยิง 20 นัด กด A ถ้าเข้า B ถ้าไม่เข้า (BACK ล้าง)</li>
+    <li>จดบรรทัด <code>ROW: {ระยะ, rpm, hood}</code> · ทำซ้ำที่ 1.0 / 1.2 / 1.4 ม.</li>
+    <li>ใส่ใน <code>ShotTable.ROWS</code> เรียงระยะ แล้วตั้ง <code>MEASURED = true</code></li>
+  </ol>
+  <h3>เลือก AUTO ในแมตช์</h3>
+  <ul class="plain">
+    <li>ปืน + GARDEN ผ่าน (T14) พันธมิตรไม่ใช้ GARDEN → <b>1-E</b></li>
+    <li>พันธมิตรยิง pre-load ได้ ยอมให้เรายิงก่อน → <b>2-G</b></li>
+    <li>ปืนผ่าน (T11) GARDEN ยังไม่พร้อม → <b>3-D</b></li>
+    <li>ปืนมีปัญหา / ยังไม่จูน → <b>4-B</b></li>
+    <li>พันธมิตรใช้ LOADING ZONE ปืนเสีย → <b>5-A</b> · ปืนดี → <b>6-C</b></li>
+    <li>พันธมิตรแม่นกว่าและยิงก่อน → <b>7-I</b></li>
+  </ul>
+</section>
+
+<section aria-labelledby="s5">
+  <h2 id="s5"><span class="n">05</span>แก้ปัญหาที่เจอบ่อย</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>อาการ</th><th>แก้</th></tr></thead>
+    <tbody>
+      <tr><td>INIT ขึ้น "Unable to find a hardware device"</td><td>ชื่อใน config ไม่ตรง แก้ให้ตรง <code>NbRobot</code></td></tr>
+      <tr><td>Pinpoint ไม่ READY</td><td>เช็กสาย I2C · config เป็น goBILDA Pinpoint ชื่อ "Pinpoint Odometry"</td></tr>
+      <tr><td>config มี Pinpoint 2 แบบ / error เรื่อง Pinpoint</td><td>ลบ <code>GoBildaPinpointDriver.java</code> ของทีม แล้ว import <code>com.qualcomm.hardware.gobilda.GoBildaPinpointDriver</code></td></tr>
+      <tr><td>AUTO วิ่งผิดทิศ</td><td>แก้ <code>X_POD_DIR</code> / <code>Y_POD_DIR</code> ใน NbRobot</td></tr>
+      <tr><td>AUTO วิ่งโค้ง / หมุน</td><td>เพิ่ม <code>KH</code> ทีละ 0.2</td></tr>
+      <tr><td>AUTO หยุดก่อนถึง</td><td>เพิ่ม <code>MIN_POWER</code> ทีละ 0.02</td></tr>
+      <tr><td>AUTO วิ่งเลยแล้วส่าย</td><td>ลด <code>KP</code> หรือ <code>MAX_POWER</code></td></tr>
+      <tr><td>Flywheel ไม่ขึ้น READY</td><td>เช็กสาย encoder · <code>TICKS_PER_REV</code> (NbShooter) · แก้ไม่ทัน: <code>USE_VELOCITY = false</code></td></tr>
+      <tr><td>LT / AUTO 3-D turret หมุนหนี</td><td><code>AIM_SIGN = +1.0</code> ใน NbShooter</td></tr>
+      <tr><td>AUTO 3-D ขึ้น "tag IDs not set"</td><td>ใส่ <code>*_CELL_A_IDS</code> / <code>*_CELL_B_IDS</code></td></tr>
+      <tr><td>AUTO 3-D ขึ้น "no tag: skipped shooting"</td><td>pipeline 0 = AprilTag · ดูเลข tag และสีที่เลือกใน INIT</td></tr>
+      <tr><td>AUTO 3-D ยิงไม่ครบ 4</td><td>เพิ่ม <code>FEED_PULSE_S</code> ทีละ 0.05</td></tr>
+      <tr><td>ปุ่ม Y ขึ้น "table not measured yet"</td><td>ทำตารางยิงแล้วตั้ง <code>MEASURED = true</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>กติกาที่เกี่ยว: G304 ตั้งหุ่น · G305 INIT + จับเวลา · G401 ห้ามแตะหุ่นใน AUTO · G403 ช่วงเปลี่ยนห้ามกลไกขยับ · G404 นิ่งตอนหมดเวลา · G407 ถือไม่เกิน 4 ลูก</footer>
+
+</main>
+<script>
+(function(){
+  var GROUPS = [
+    {title:"ค่าที่วัด · Pinpoint (5 ธ.ค.)", items:[
+      ["M1","รุ่นล้อ odometry","ดูที่ล้อ",["","4-bar","swingarm"]],
+      ["M2","Pinpoint X offset (มม.)","ระยะล้อ X จากกลางหุ่น"],
+      ["M3","Pinpoint Y offset (มม.)","ระยะล้อ Y จากกลางหุ่น"],
+      ["M4","เข็นไปหน้า 24 นิ้ว → X อ่านได้","INIT AUTO 4-B แล้วดูจอ (ควร ≈ +24)"],
+      ["M5","เข็นไปซ้าย 24 นิ้ว → Y อ่านได้","ควร ≈ +24"],
+      ["M6","หมุนทวนเข็ม 90° → H อ่านได้","ควร ≈ +90"]
+    ]},
+    {title:"ค่าที่วัด · สนามและการวิ่ง (6 ธ.ค.)", items:[
+      ["M7","จุดเริ่ม → LOADING ZONE เดินหน้า (นิ้ว)","ตลับเมตรบนสนามจริง"],
+      ["M8","สไลด์ขวา (นิ้ว, ซ้าย = ติดลบ)","ตลับเมตรบนสนามจริง"],
+      ["M9","วิ่งหน้า power 0.35 (นิ้ว/วิ)","วิ่ง 2 วิ วัดระยะ ÷ 2"],
+      ["M10","สไลด์ power 0.35 (นิ้ว/วิ)","วิ่ง 2 วิ วัดระยะ ÷ 2"]
+    ]},
+    {title:"ค่าที่วัด · ปืนและกล้อง", items:[
+      ["M11","มอเตอร์ flywheel รุ่น / tick ต่อรอบ","ดูฉลากมอเตอร์"],
+      ["M12","hood ต่ำสุด (องศาบนจอ)","ขยับช้า ๆ หาจุดก่อนชน"],
+      ["M13","hood สูงสุด (องศาบนจอ)",""],
+      ["M14","turret tick สุดซ้าย","ดู Turret ticks ก่อนสายตึง"],
+      ["M15","turret tick สุดขวา",""],
+      ["M16","กด LT turret หันเข้า tag?","",["","ใช่","หมุนหนี","ไม่เห็น tag"]],
+      ["M17","กล้องสูงจากพื้น (ซม.)","กลางเลนส์"],
+      ["M18","มุมเงยกล้อง (องศา)","+ = เงยขึ้น"],
+      ["M19","tag สูงจากพื้น (ซม.)","กลาง tag บนสนาม"],
+      ["M20","tag ID แดง A / แดง B / น้ำเงิน A / น้ำเงิน B","ดูเลข tag บนจอ"],
+      ["M21","FEED_PULSE_S ที่ออกทีละ 1 ลูก (วิ)","Shot Table Tuning กด RT"],
+      ["M22","จุด SPOT_C / SPOT_G / GARDEN (x, y นิ้ว)","ตลับเมตรจากเทปจุดเริ่ม"]
+    ]},
+    {title:"ผลทดสอบ", items:[
+      ["T1","INIT TeleOp (ยกล้อ)","ไม่มี error · Pinpoint READY","pf"],
+      ["T2","ทุกปุ่ม (ยกล้อ)","X ไม่กระพริบ · hood สองตัวหมุนพร้อมกัน","pf"],
+      ["T3","Flywheel","READY ใน 2 วิ · RPM คงที่ ±3%","pf"],
+      ["T4","Field-centric บนพื้น","หมุน 90° ดันหน้า หุ่นยังวิ่งออกจากคนขับ","pf"],
+      ["T5","Turret limit","ชนลิมิตแล้วหยุดเอง","pf"],
+      ["T6","Pinpoint ทิศ","X, Y, H ขึ้นถูกทิศตาม M4–M6","pf"],
+      ["T7","AUTO 4-B 10 รอบ","ผ่านกี่รอบ / พลาดเฉลี่ยกี่นิ้ว / ใช้กี่วิ"],
+      ["T8","AUTO 4-B ถอดสาย Pinpoint","จอขึ้น TIMED และไปใกล้ LOADING ZONE","pf"],
+      ["T9","AUTO 5-A","ออกจากกำแพงแล้วหยุด","pf"],
+      ["T10","Shot Table Tuning","RT 1 ครั้ง = 1 ลูก · ได้ตาราง 4 ระยะ","pf"],
+      ["T11","AUTO 3-D 10 รอบ","ผ่านกี่รอบ / ลูกเข้าเฉลี่ย / TIP กี่ครั้ง / ใช้กี่วิ"],
+      ["T12","AUTO 3-D บังกล้อง","ข้ามการยิง ไป PARK ได้","pf"],
+      ["T13","เลือกสีผิดตอน INIT แล้วกด LT","turret ต้องไม่ล็อก HIVE ฝั่งที่ไม่ได้เลือก","pf"],
+      ["T14","AUTO 1-E 10 รอบ","ผ่านกี่รอบ / เก็บ GARDEN ได้กี่ลูก / ใช้กี่วิ"],
+      ["T15","AUTO 2-G / 7-I กับพันธมิตร","ไม่ชนกัน · ยิงตามลำดับที่ตกลง","pf"],
+      ["T16","AUTO 6-C","ยิงแล้วอยู่กับที่ ไม่เข้า LOADING ZONE","pf"]
+    ]}
+  ];
+  var DIST = ["0.9 ม.","1.0 ม.","1.2 ม.","1.4 ม."];
+  var KEY = "nbgears-report-v1";
+  var store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { store = {}; }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+  var gHtml = GROUPS.map(function(g){
+    return '<div class="group"><h3>'+esc(g.title)+'</h3><div class="rows">' + g.items.map(function(it){
+      var id = it[0], opts = it[3], ctl;
+      if (opts === "pf") {
+        ctl = '<select id="'+id+'_s" aria-label="'+id+' ผล"><option value=""></option><option>ผ่าน</option><option>ไม่ผ่าน</option></select>'
+            + '<input id="'+id+'" type="text" placeholder="หมายเหตุ" aria-label="'+id+' หมายเหตุ">';
+      } else if (opts) {
+        ctl = '<select id="'+id+'" aria-label="'+id+'">' + opts.map(function(o){ return '<option>'+esc(o)+'</option>'; }).join("") + '</select>';
+      } else {
+        ctl = '<input id="'+id+'" type="text" aria-label="'+id+'">';
+      }
+      return '<div class="row"><span class="id">'+id+'</span><span class="lbl">'+esc(it[1])+(it[2]?'<small>'+esc(it[2])+'</small>':'')+'</span><span class="in">'+ctl+'</span></div>';
+    }).join("") + '</div></div>';
+  }).join("");
+  document.getElementById("groups").innerHTML = gHtml;
+
+  document.getElementById("shoot").innerHTML =
+    '<div class="sr h"><span>ระยะ</span><span>RPM</span><span>hood (องศา)</span><span>เข้า / 20</span></div>' +
+    DIST.map(function(d,i){
+      return '<div class="sr"><span>'+d+'</span>'
+        + '<input id="S'+i+'_rpm" type="text" inputmode="numeric" aria-label="'+d+' RPM">'
+        + '<input id="S'+i+'_hood" type="text" inputmode="numeric" aria-label="'+d+' hood">'
+        + '<input id="S'+i+'_hit" type="text" inputmode="numeric" aria-label="'+d+' เข้า">'
+        + '</div>';
+    }).join("");
+
+  var form = document.getElementById("report");
+  var fields = form.querySelectorAll("input,select,textarea");
+  fields.forEach(function(el){
+    if (store[el.id] != null) el.value = store[el.id];
+    el.addEventListener("input", function(){ store[el.id] = el.value; save(); });
+    el.addEventListener("change", function(){ store[el.id] = el.value; save(); });
+  });
+  function v(id){ var el = document.getElementById(id); return el && el.value.trim() ? el.value.trim() : "-"; }
+
+  function buildText(){
+    var L = [];
+    L.push("NB GEARS รายงานผล · วันที่ " + v("f_date") + " · ผู้กรอก " + v("f_by") + " · แบต " + v("f_batt") + " V");
+    GROUPS.forEach(function(g){
+      L.push(""); L.push("[" + g.title + "]");
+      g.items.forEach(function(it){
+        var id = it[0];
+        if (it[3] === "pf") L.push(id + " " + it[1] + ": " + v(id + "_s") + (v(id) !== "-" ? " · " + v(id) : ""));
+        else L.push(id + " " + it[1] + ": " + v(id));
+      });
+    });
+    L.push(""); L.push("[ตารางยิง] ระยะ · RPM · hood · เข้า/20");
+    DIST.forEach(function(d,i){ L.push(d + " · " + v("S"+i+"_rpm") + " · " + v("S"+i+"_hood") + " · " + v("S"+i+"_hit") + "/20"); });
+    L.push(""); L.push("[error / ปัญหาอื่น]"); L.push(v("f_err"));
+    return L.join("\n");
+  }
+
+  var msg = document.getElementById("copyMsg");
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var text = buildText();
+    msg.className = "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ msg.textContent = "คัดลอกแล้ว วางส่งในแชตได้เลย"; },
+        function(){ fallback(text); });
+    } else { fallback(text); }
+  });
+  function fallback(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly",""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(ta);
+    if (ok) { msg.textContent = "คัดลอกแล้ว วางส่งในแชตได้เลย"; }
+    else { msg.className = "err"; msg.textContent = "คัดลอกไม่ได้ในเบราว์เซอร์นี้ ให้ถ่ายรูปหน้านี้ส่งแทน"; }
+  }
+  var armed = false;
+  document.getElementById("clearBtn").addEventListener("click", function(e){
+    if (!armed) { armed = true; e.target.textContent = "กดอีกครั้งเพื่อล้าง"; setTimeout(function(){ armed = false; e.target.textContent = "ล้างค่า"; }, 3000); return; }
+    fields.forEach(function(el){ el.value = ""; });
+    store = {}; save(); armed = false; e.target.textContent = "ล้างค่า"; msg.textContent = "ล้างแล้ว";
+  });
+})();
+</script>
+</body>
+</html>

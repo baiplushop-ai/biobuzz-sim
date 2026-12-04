@@ -18,6 +18,7 @@ button.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
 .top h1 span{color:var(--y)}
 .right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 a.back{color:var(--y);text-decoration:none;font-weight:600}
+a.nbLink{border:1px solid var(--y);border-radius:999px;padding:3px 10px;font-size:13px;margin-right:6px;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{margin:0 0 8px;font-size:17px;font-weight:800}
 .mut{color:var(--mut)}
@@ -162,11 +163,12 @@ pre{max-width:100%}
 <div class="wrap hide" id="app">
   <div class="top">
     <div>
-      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.7</small></h1>
+      <h1>Auto Robot <span id="h1s"></span> <small class="mut" style="font-size:12px;font-weight:400">v6.1.8</small></h1>
       <div class="mut" style="font-size:13px" id="subLine"></div>
     </div>
     <div class="right">
       <div class="lang" role="group" aria-label="Language / ภาษา"><button data-l="th">ไทย</button><button data-l="en">EN</button></div>
+      <a class="back nbLink" href="nbgears.html" id="nbLink"></a>
       <a class="back" href="index.html" id="backLink"></a>
     </div>
   </div>
@@ -229,7 +231,7 @@ const UI = {
     simNote: 'ใช้ simulator 3D ตัวเดียวกับเมนู simulator · หุ่นฝั่งแดง 2 ตัว (R1 = เรา, R2 = พันธมิตร) · คู่แข่งถูกถอดออกเพื่อดูแผนชัด',
     play: '▶ เล่น', pause: '❚❚ หยุด', restart: 'เริ่มใหม่', speed: 'ความเร็ว',
     tipCount: 'TIP (ฝั่งแดง)', ptsRed: 'แต้มฝั่งแดง', state: 'สถานะ', playing: 'กำลังเล่น', paused: 'หยุด', done: 'จบ AUTO',
-    gTitle: 'Auto Robot', gHint: 'ใส่รหัสพิเศษเพื่อเปิดดูแผน AUTO', gGo: 'เข้า', gBack: 'กลับไปเมนู simulator', gWrong: 'รหัสไม่ถูกต้อง', back: '← เมนู simulator',
+    gTitle: 'Auto Robot', gHint: 'ใส่รหัสพิเศษเพื่อเปิดดูแผน AUTO', gGo: 'เข้า', gBack: 'กลับไปเมนู simulator', gWrong: 'รหัสไม่ถูกต้อง', back: '← เมนู simulator', nbLink: '📋 NB GEARS สรุปโค้ด + AUTO',
     when: 'ใช้เมื่อ', prob: 'ผลคาดหมาย (แบบจำลอง 300 แมตช์ต่อระดับความแม่น)', pcol: ['ยิงเข้า 60%', 'ยิงเข้า 75%', 'ยิงเข้า 90%'],
     pts: 'แต้มเฉลี่ย', tp1: 'P(TIP ≥1)', tp2: 'P(TIP 2 ครั้ง)', probNote: 'ค่าจากแบบจำลองวิเคราะห์ ไม่ใช่ภาพ 3D',
     assume: 'สมมติฐานที่ใช้', steps: 'ลำดับการทำงานของแผน', ourRobot: 'หุ่นเรา (R1)', partner: 'พันธมิตร (R2)',
@@ -244,7 +246,7 @@ const UI = {
     simNote: 'Same 3D simulator as the simulator menu · two red robots (R1 = us, R2 = partner) · opponents removed so the plan is easy to see',
     play: '▶ Play', pause: '❚❚ Pause', restart: 'Restart', speed: 'Speed',
     tipCount: 'TIPs (red)', ptsRed: 'Red points', state: 'Status', playing: 'playing', paused: 'paused', done: 'AUTO over',
-    gTitle: 'Auto Robot', gHint: 'Enter the passcode to open the AUTO plans', gGo: 'Enter', gBack: 'Back to simulator menu', gWrong: 'Incorrect passcode', back: '← simulator menu',
+    gTitle: 'Auto Robot', gHint: 'Enter the passcode to open the AUTO plans', gGo: 'Enter', gBack: 'Back to simulator menu', gWrong: 'Incorrect passcode', back: '← simulator menu', nbLink: '📋 NB GEARS code + AUTO summary',
     when: 'Use when', prob: 'Expected results (model, 300 matches per accuracy level)', pcol: ['60% hit rate', '75% hit rate', '90% hit rate'],
     pts: 'Avg pts', tp1: 'P(TIP ≥1)', tp2: 'P(2 TIPs)', probNote: 'From the analysis model, not the 3D view',
     assume: 'Assumptions used', steps: 'Plan sequence', ourRobot: 'Our robot (R1)', partner: 'Partner (R2)',
@@ -762,7 +764,7 @@ async function copyText(t, btn) {
   catch (e) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) {} ta.remove(); }
   const old = btn.textContent; btn.textContent = TR('copied'); setTimeout(() => { btn.textContent = old; }, 1500);
 }
-const APP_VER = 'v6.1.7';
+const APP_VER = 'v6.1.8';
 /* ===================== OpMode Java (Road Runner 1.0) · ร่างโค้ดของหุ่นเรา (R1) จากแผน ===================== */
 const ascii = s => String(s == null ? '' : s).replace(/[^\x20-\x7E]/g, '').replace(/\s+/g, ' ').trim();
 const jnum = v => { const r = Math.round(v * 10) / 10; return Number.isInteger(r) ? r.toFixed(1) : String(r); };
@@ -1415,7 +1417,7 @@ function applyLang() {
   $('play').textContent = playing ? TR('pause') : TR('play'); $('restart').textContent = '⟲ ' + TR('restart');
   $('lSpeed').textContent = TR('speed');
   $('tTip').textContent = TR('tipCount'); $('tPts').textContent = TR('ptsRed'); $('tState').textContent = TR('state');
-  $('gTitle').textContent = TR('gTitle'); $('gHint').textContent = TR('gHint'); $('gGo').textContent = TR('gGo'); $('gBack').textContent = TR('gBack'); $('backLink').textContent = TR('back');
+  $('gTitle').textContent = TR('gTitle'); $('gHint').textContent = TR('gHint'); $('gGo').textContent = TR('gGo'); $('gBack').textContent = TR('gBack'); $('backLink').textContent = TR('back'); $('nbLink').textContent = TR('nbLink');
   $('rules').innerHTML = RULES.map(r => `<div class="rule"><div class="pts">${r.pts}</div><b>${tx(r.th, r.ten)}</b><span class="mut" style="font-size:13px">${tx(r.tx, r.en)}</span></div>`).join('');
   const grp = g => ({ base: TR('gBase'), partner: TR('gPartner'), fault: TR('gFault') }[g]);
   $('plans').innerHTML = groupedHtml();

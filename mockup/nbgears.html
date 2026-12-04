@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NB GEARS สรุปทั้งหมด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* layout: sticky section nav → status → simple summary → before/after → AUTO plans + map → situations → controls → measure → tests → days → review → files */
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#18212f; --muted:#5b6577; --line:#dde1e8; --soft:#f0f2f5;
+  --accent:#e8670c; --accent-soft:#fdeee2; --navy:#1f3b63; --purple:#7a4fb3;
+  --bad:#c62f2f; --bad-soft:#fbe9e9; --warn:#b7791f; --warn-soft:#fbf2df; --good:#2e7d4f; --good-soft:#e5f3ea;
+  --display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442; --soft:#202836;
+    --accent:#ff8a3d; --accent-soft:#3a2416; --navy:#8fb3e8; --purple:#b996f0;
+    --bad:#ff7a7a; --bad-soft:#3a1d1f; --warn:#e8b44f; --warn-soft:#352a16; --good:#6fcf97; --good-soft:#17311f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442; --soft:#202836;
+  --accent:#ff8a3d; --accent-soft:#3a2416; --navy:#8fb3e8; --purple:#b996f0;
+  --bad:#ff7a7a; --bad-soft:#3a1d1f; --warn:#e8b44f; --warn-soft:#352a16; --good:#6fcf97; --good-soft:#17311f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:56px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body)}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:0 0 auto;font-size:13.5px;color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+nav a:hover,nav a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:20px}
+h1,h2,h3{font-family:var(--display);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4.5vw,36px)}
+h2{font-size:22px;display:flex;align-items:baseline;gap:10px}
+h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+h3{font-size:17px}
+p{margin:0}
+code{font-family:var(--mono);font-size:.85em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.mut{color:var(--muted)} .small{font-size:14px}
+header{display:grid;gap:12px;border-bottom:3px solid var(--accent);padding-bottom:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--muted)}
+.meta b{color:var(--ink)}
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;border-top:4px solid var(--good);display:grid;gap:2px}
+.st.no{border-top-color:var(--warn)}
+.st b{font-family:var(--display);font-size:15px}
+.st span{font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-family:var(--display);font-size:28px;color:var(--accent);line-height:1.1}
+.kpi span{font-size:13px;color:var(--muted)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px;min-width:0}
+.simple{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.sbox{border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.sbox.b{background:var(--bad-soft)} .sbox.a{background:var(--good-soft)} .sbox.t{background:var(--accent-soft)}
+.sbox h3{font-size:16px}
+.sbox.b h3{color:var(--bad)} .sbox.a h3{color:var(--good)} .sbox.t h3{color:var(--accent)}
+.sbox ul{margin:0;padding-left:20px;display:grid;gap:3px;font-size:15px}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;background:var(--accent-soft);font-family:var(--display);font-weight:600;font-size:14px}
+.ba{min-width:640px}
+.ba td.n,td.id{font-family:var(--mono);color:var(--accent);font-size:13px;white-space:nowrap}
+.ba td.t{font-weight:600;white-space:nowrap}
+.ba td.bf{background:var(--bad-soft)} .ba td.af{background:var(--good-soft)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--soft);display:grid;gap:4px;font-size:14px}
+.q b{font-family:var(--display);font-size:14.5px}
+.go{font-family:var(--mono);color:var(--accent);font-weight:500;white-space:nowrap}
+.plans{min-width:700px}
+td.pn{font-family:var(--display);font-weight:700;font-size:18px;color:var(--accent);white-space:nowrap}
+.op{font-size:12.5px}
+.steps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
+.s{display:inline-block;border-radius:4px;padding:1px 7px;font-size:13px;color:#fff;white-space:nowrap}
+.s.sh{background:#e8670c} .s.dr{background:#1f3b63} .s.ga{background:#2e7d4f} .s.pk{background:#7a4fb3} .s.wt{background:#7b8698}
+.arr{color:var(--muted);font-size:12px}
+td.pts{font-family:var(--display);font-weight:700;color:var(--accent);white-space:nowrap}
+tr.star td{background:var(--accent-soft)}
+.tl .bar{display:flex;height:30px;border-radius:6px;overflow:hidden}
+.tl .bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:3px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.mapcard{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;justify-items:center;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#5b6577;justify-content:center}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.lg i{display:inline-block;width:20px;border-top:3px solid}
+.rules{display:flex;flex-wrap:wrap;gap:6px}
+.rules span{font-size:13px;background:var(--good-soft);color:var(--good);border-radius:6px;padding:2px 8px;font-weight:600}
+.status-off td{color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0;font-size:15px}
+.keys dt{font-family:var(--mono);font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 7px;justify-self:start;white-space:nowrap}
+.keys dd{margin:0}
+.ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.ol li::marker{font-family:var(--mono);color:var(--accent)}
+.days{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.day{display:grid;grid-template-columns:90px 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.day b{font-family:var(--display);color:var(--navy)}
+.pr{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.pr.hi{background:var(--bad-soft);color:var(--bad)} .pr.md{background:var(--warn-soft);color:var(--warn)} .pr.lo{background:var(--soft);color:var(--navy)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--accent-soft);border-radius:8px;padding:12px 14px}
+.cta a{font-weight:600;color:var(--accent)}
+footer{font-size:13px;color:var(--muted);display:grid;gap:4px}
+@media (max-width:640px){
+  .mapgrid{grid-template-columns:1fr}
+  .day{grid-template-columns:1fr;gap:2px}
+  h2{font-size:20px}
+}
+.a4s{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.a4s a{display:grid;gap:4px;text-decoration:none;color:var(--ink);font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px;background:var(--bg)}
+.a4s img{width:100%;height:auto;border-radius:4px;background:#fff;aspect-ratio:794/1123;object-fit:cover}
+
+#nbGate{position:fixed;inset:0;z-index:50;background:rgba(10,11,13,.94);display:flex;align-items:center;justify-content:center;padding:16px}
+#nbGate .box{background:#19202b;color:#e7ebf1;border:1px solid #2b3442;border-radius:14px;padding:22px;max-width:380px;width:100%;display:grid;gap:8px;font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
+#nbGate h2{margin:0;font-size:20px;color:#e7ebf1}
+#nbGate p{margin:0;font-size:14px;color:#9aa5b6}
+#nbGate input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #2b3442;background:#11161e;color:#e7ebf1;font:inherit}
+#nbGate button{padding:10px;border-radius:8px;border:0;background:#ff8a3d;color:#11161e;font:600 15px "IBM Plex Sans Thai",system-ui,sans-serif;cursor:pointer}
+#nbGate a{color:#ff8a3d;font-size:14px}
+#nbGate .err{color:#ff7b7b;min-height:18px;font-size:13px}
+body.locked > :not(#nbGate){display:none!important}
+</style>
+</head>
+<body>
+<div id="nbGate" role="dialog" aria-modal="true" aria-labelledby="nbGateT">
+  <form class="box" id="nbGateF">
+    <h2 id="nbGateT">NB GEARS · สรุปโค้ดและแผน AUTO</h2>
+    <p>ใส่รหัสพิเศษเดียวกับเมนู Auto Robot</p>
+    <label for="nbGateIn" class="sr" style="position:absolute;left:-9999px">รหัสพิเศษ</label>
+    <input id="nbGateIn" type="password" autocomplete="off" placeholder="รหัสพิเศษ">
+    <div class="err" id="nbGateErr" role="status"></div>
+    <button type="submit">เข้า</button>
+    <a href="auto-robot.html">← กลับเมนู Auto Robot</a>
+  </form>
+</div>
+<script>
+(function(){
+  var KEY = "nbg-ok", PASS = "Plupluplu";
+  var ok = false;
+  try { ok = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (ok) { document.getElementById("nbGate").remove(); return; }
+  document.body.classList.add("locked");
+  var inp = document.getElementById("nbGateIn");
+  setTimeout(function(){ inp.focus(); }, 50);
+  document.getElementById("nbGateF").addEventListener("submit", function(e){
+    e.preventDefault();
+    if (inp.value === PASS) {
+      try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
+      document.body.classList.remove("locked");
+      document.getElementById("nbGate").remove();
+    } else {
+      document.getElementById("nbGateErr").textContent = "รหัสไม่ถูกต้อง";
+      inp.value = ""; inp.focus();
+    }
+  });
+})();
+</script>
+
+<nav aria-label="ไปที่หัวข้อ"><div class="in">
+  <a href="auto-robot.html" style="border-color:var(--accent);color:var(--accent)">← Auto Robot</a><a href="nbgears-handover.html">Handover + ใบรายงานผล</a>
+  <a href="#status">สถานะ</a><a href="#simple">สรุปง่าย</a><a href="#before-after">ก่อน/หลังแก้</a><a href="#auto">AUTO 7 แผน</a><a href="#map">แผนที่ + A–J</a><a href="#situations">สถานการณ์</a><a href="#controls">ปุ่ม + ก่อน Start</a><a href="#measure">ค่าที่ต้องวัด</a><a href="#tests">ทดสอบ</a><a href="#days">แผน 4 วัน</a><a href="#review">รอบตรวจ</a><a href="#files">ไฟล์</a>
+</div></nav>
+<main class="wrap">
+
+<header id="status">
+  <h1>NB GEARS · สรุปทั้งหมดก่อนแข่ง FTC Thailand #8</h1>
+  <div class="meta">
+    <span>แข่ง <b>9–11 ธ.ค. 2569</b> เชียงใหม่ (BIOBUZZ)</span>
+    <span>ฐานโค้ด <b>NBGEARS-2026 · 4f6a683</b></span>
+    <span>อัปเดต <b>4 ธ.ค. 2569 · ชุดที่ 4</b></span>
+  </div>
+  <div class="pipe">
+    <div class="st"><b>1 · เขียนโค้ดครบ</b><span>TeleOp + AUTO 7 แผน + เครื่องมือจูน</span></div>
+    <div class="st"><b>2 · ตรวจโค้ดแล้ว</b><span>compile ผ่าน · จำลองเส้นทาง AUTO ผ่าน</span></div>
+    <div class="st no"><b>3 · build ลงหุ่น</b><span>ทีมทำ (ยังไม่ได้ทำ)</span></div>
+    <div class="st no"><b>4 · วัดค่า + ทดสอบ</b><span>ทีมทำ T1–T14 (ยังไม่ได้ทำ)</span></div>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b>16</b><span>ปัญหาเดิมที่แก้</span></div>
+    <div class="kpi"><b>7</b><span>แผน AUTO ในโค้ด</span></div>
+    <div class="kpi"><b>23</b><span>ไฟล์ที่แก้/เพิ่ม</span></div>
+    <div class="kpi"><b>8 + TIP</b><span>แต้ม AUTO เป้าหมาย (เดิม 0)</span></div>
+  </div>
+</header>
+
+<section id="simple" aria-labelledby="h-simple">
+  <h2 id="h-simple"><span class="n">01</span>สรุปแบบง่าย</h2>
+  <div class="simple">
+    <div class="sbox b"><h3>ก่อนแก้</h3><ul><li>ไม่มี AUTO ได้ 0 แต้มใน 30 วิแรก</li><li>flywheel กดแล้วกระพริบ</li><li>hood servo ดันสู้กัน</li><li>turret หมุนพันสายได้</li></ul></div>
+    <div class="sbox a"><h3>หลังแก้</h3><ul><li>AUTO 7 แผน เลือกตามสถานการณ์</li><li>บั๊กปืนทั้งหมดแก้แล้ว</li><li>เล็งอัตโนมัติ ล็อก HIVE ฝั่งเรา</li><li>มีเครื่องมือหาค่ายิงที่แม่นที่สุด</li></ul></div>
+    <div class="sbox t"><h3>ทีมต้องทำต่อ</h3><ul><li>ลงโค้ดในหุ่น (ขอไฟล์จากโค้ช)</li><li>วัดค่าจริงใส่โค้ด (หัวข้อ 07)</li><li>ทดสอบ T1–T14 (หัวข้อ 08)</li><li>ส่งผลกลับผ่านหน้า Handover</li></ul></div>
+  </div>
+</section>
+
+<section id="before-after" aria-labelledby="h-ba">
+  <h2 id="h-ba"><span class="n">02</span>ก่อนแก้ / หลังแก้</h2>
+  <div class="tbl"><table class="ba"><thead><tr><th>#</th><th>เรื่อง</th><th>ก่อนแก้</th><th>หลังแก้</th></tr></thead><tbody><tr><td class="n">1</td><td class="t">AUTO</td><td class="bf">ไม่มี OpMode AUTO เลย → 0 แต้ม</td><td class="af">7 แผน: 1-E · 2-G · 3-D · 4-B · 5-A · 6-C · 7-I</td></tr><tr><td class="n">2</td><td class="t">การเดิน AUTO</td><td class="bf">Road Runner ยังไม่ได้จูน ใช้ไม่ได้</td><td class="af">เดินด้วย Pinpoint + หมุนหัวได้ · เมนู INIT · สำรองแบบจับเวลา</td></tr><tr><td class="n">3</td><td class="t">ปุ่ม X flywheel</td><td class="bf">กดค้างแล้วเปิด-ปิดสลับทุก loop</td><td class="af">กด 1 ครั้ง = เปลี่ยน 1 ครั้ง</td></tr><tr><td class="n">4</td><td class="t">ความเร็ว flywheel</td><td class="bf">power 1.0 แรงขึ้นกับแบต · BRAKE กระชาก</td><td class="af">คุม RPM (dpad ±100) · ขึ้น READY · FLOAT</td></tr><tr><td class="n">5</td><td class="t">Hood servo 2 ตัว</td><td class="bf">servo ซ้ายค้าง 0 ดันสู้กัน hood บิด</td><td class="af">สองตัวหมุนพร้อมกัน · จำกัดมุม</td></tr><tr><td class="n">6</td><td class="t">ปุ่ม turret / hood</td><td class="bf">อยู่ stick เดียว ดันเฉียงขยับทั้งคู่</td><td class="af">turret = stick ซ้าย · hood = stick ขวา</td></tr><tr><td class="n">7</td><td class="t">Turret</td><td class="bf">ไม่มีลิมิต พันสายได้</td><td class="af">soft limit · ตั้ง 0 ตอน INIT AUTO · BACK</td></tr><tr><td class="n">8</td><td class="t">เล็งยิง</td><td class="bf">Limelight แค่แสดงระยะ</td><td class="af">LT เล็งเอง (HIVE เรา) · Y ใช้ตารางยิง</td></tr><tr><td class="n">9</td><td class="t">Feeder</td><td class="bf">LB / RB แยกกัน</td><td class="af">เพิ่ม RT ป้อนสองข้าง</td></tr><tr><td class="n">10</td><td class="t">Intake</td><td class="bf">หมุนทางเดียว</td><td class="af">B ค้าง = ถอยคายลูก</td></tr><tr><td class="n">11</td><td class="t">ขับ</td><td class="bf">ไม่มีโหมดช้า</td><td class="af">RB = ช้า 40%</td></tr><tr><td class="n">12</td><td class="t">Pinpoint</td><td class="bf">ไม่ reset heading ไม่แน่นอน</td><td class="af">reset ตอน INIT · แสดงจน READY</td></tr><tr><td class="n">13</td><td class="t">Limelight</td><td class="bf">หารศูนย์ได้ Infinity</td><td class="af">กันค่าผิด · แยก CELL A/B · ล็อก HIVE เรา</td></tr><tr><td class="n">14</td><td class="t">จูน flywheel</td><td class="bf">ชื่อมอเตอร์ผิด PIDF = 0</td><td class="af">จูนได้จริง + Shot Table Tuning</td></tr><tr><td class="n">15</td><td class="t">รายชื่อบน DS</td><td class="bf">OpMode ทดสอบชื่อเก่า เลือกผิด = error</td><td class="af">ซ่อนแล้ว</td></tr><tr><td class="n">16</td><td class="t">โครงโค้ด</td><td class="bf">hardware ซ้ำทุกไฟล์</td><td class="af">NbRobot + NbShooter + ShotTable</td></tr></tbody></table></div>
+</section>
+
+<section id="auto" aria-labelledby="h-auto">
+  <h2 id="h-auto"><span class="n">03</span>AUTO 7 แผน · เลือกใช้ตอนแข่ง</h2>
+  <div class="flow">
+    <div class="q"><b>ปืน + GARDEN ผ่านทดสอบ?</b><span>พันธมิตรไม่ใช้ GARDEN <span class="go">→ 1-E</span></span></div>
+    <div class="q"><b>พันธมิตรยิง pre-load ได้?</b><span>เรายิงก่อน เขายิง CELL B <span class="go">→ 2-G</span></span><span>เขาแม่นกว่า ยิงก่อน <span class="go">→ 7-I</span></span></div>
+    <div class="q"><b>ปืนผ่าน GARDEN ยังไม่พร้อม?</b><span><span class="go">→ 3-D</span> · ปืนเสีย <span class="go">→ 4-B</span></span></div>
+    <div class="q"><b>พันธมิตรใช้ LOADING ZONE?</b><span>ปืนดี <span class="go">→ 6-C</span> · ปืนเสีย <span class="go">→ 5-A</span></span></div>
+  </div>
+  <div class="tbl"><table class="plans"><thead><tr><th></th><th>OpMode บน DS · ทำอะไร</th><th>แต้ม</th><th>ใช้เมื่อ</th></tr></thead><tbody><tr class="star"><td class="pn">1-E</td><td><code class="op">AUTO 1-E PRELOAD+GARDEN+PARK</code><div class="steps"><span class="s dr">ออกจากกำแพง</span><span class="arr">→</span><span class="s dr">SPOT_C</span><span class="arr">→</span><span class="s sh">ยิง 4 CELL A</span><span class="arr">→</span><span class="s ga">เก็บ GARDEN</span><span class="arr">→</span><span class="s dr">SPOT_G</span><span class="arr">→</span><span class="s sh">ยิง CELL ที่หงาย</span><span class="arr">→</span><span class="s pk">PARK</span></div></td><td class="pts">8 + TIP</td><td>ปืน + GARDEN ผ่าน · พันธมิตรไม่ใช้ GARDEN</td></tr><tr class=""><td class="pn">2-G</td><td><code class="op">AUTO 2-G WE TIP FIRST, PARTNER B</code><div class="steps"><span class="s sh">เหมือน E</span><span class="arr">→</span><span class="s sh">รอบสองยิง CELL B</span></div></td><td class="pts">8 + TIP×1–2</td><td>พันธมิตรยิง pre-load ได้ รอ ~3 วิ แล้วยิง CELL B</td></tr><tr class=""><td class="pn">3-D</td><td><code class="op">AUTO 3-D PRELOAD+PARK</code><div class="steps"><span class="s dr">ออกจากกำแพง</span><span class="arr">→</span><span class="s dr">SPOT_C</span><span class="arr">→</span><span class="s sh">ยิง 4 CELL A</span><span class="arr">→</span><span class="s pk">PARK</span></div></td><td class="pts">8 + TIP</td><td>ปืนผ่าน GARDEN ยังไม่พร้อม</td></tr><tr class=""><td class="pn">4-B</td><td><code class="op">AUTO 4-B LEAVE+PARK</code><div class="steps"><span class="s dr">ออกจากกำแพง</span><span class="arr">→</span><span class="s pk">PARK</span></div></td><td class="pts">8</td><td>ปืนเสีย / ยังไม่จูน</td></tr><tr class=""><td class="pn">5-A</td><td><code class="op">AUTO 5-A LEAVE</code><div class="steps"><span class="s dr">ออกจากกำแพง</span><span class="arr">→</span><span class="s wt">หยุด</span></div></td><td class="pts">3</td><td>พันธมิตรใช้ LOADING ZONE ปืนเสีย</td></tr><tr class=""><td class="pn">6-C</td><td><code class="op">AUTO 6-C PRELOAD ONLY</code><div class="steps"><span class="s dr">ออกจากกำแพง</span><span class="arr">→</span><span class="s dr">SPOT_C</span><span class="arr">→</span><span class="s sh">ยิง 4 CELL A</span><span class="arr">→</span><span class="s wt">อยู่กับที่</span></div></td><td class="pts">3 + TIP</td><td>พันธมิตรใช้ LOADING ZONE ปืนดี</td></tr><tr class=""><td class="pn">7-I</td><td><code class="op">AUTO 7-I PARTNER TIPS FIRST</code><div class="steps"><span class="s dr">SPOT_C</span><span class="arr">→</span><span class="s wt">รอ 3.5 วิ</span><span class="arr">→</span><span class="s sh">ยิง 4 CELL B</span><span class="arr">→</span><span class="s ga">GARDEN</span><span class="arr">→</span><span class="s sh">ยิง CELL ที่หงาย</span><span class="arr">→</span><span class="s pk">PARK</span></div></td><td class="pts">8 + TIP×1–2</td><td>พันธมิตรแม่นกว่าและยิงก่อน</td></tr></tbody></table></div>
+  <div class="tl">
+    <h3>เวลาแผน 1-E (จำลอง เมื่อทุกอย่างผ่าน)</h3>
+    <div class="bar" style="margin-top:8px">
+      <div style="width:5%;background:#1f3b63">เดิน</div><div style="width:17%;background:#e8670c">เล็ง + ยิง 4</div><div style="width:13%;background:#1f3b63">ไป GARDEN</div><div style="width:8%;background:#2e7d4f">เก็บ</div><div style="width:7%;background:#1f3b63">SPOT_G</div><div style="width:17%;background:#e8670c">เล็ง + ยิง 4</div><div style="width:10%;background:#7a4fb3">PARK</div><div style="width:23%;background:var(--soft);color:var(--muted)">เผื่อ ~6–8 วิ</div>
+    </div>
+    <div class="ticks"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 วิ</span></div>
+  </div>
+  <h3>กันความผิดพลาดที่ใส่ในโค้ด</h3>
+  <div class="rules"><span>ล็อก HIVE เรา (เลือกสีตอน INIT)</span><span>ไม่มีเลข tag = ไม่ยิง → PARK</span><span>ไม่เห็น tag = ไม่ยิง</span><span>GARDEN เฉพาะยิงครบ 4 (G407)</span><span>ยิงรอบแรก ≤ 13 วิ</span><span>GARDEN เริ่ม ≤ 12.5 วิ</span><span>ยิงรอบสอง ≤ 22 วิ</span><span>หยุดเดิน 27 วิ (G404)</span><span>Pinpoint เสีย → แผนง่าย</span><span>จบ: turret กลับตรง</span></div>
+</section>
+
+<section id="map" aria-labelledby="h-map">
+  <h2 id="h-map"><span class="n">04</span>แผนที่สนาม + แผน A–J</h2>
+  <div class="mapgrid">
+    <div class="mapcard">
+      <svg role="img" aria-label="แผนที่สนามครึ่งฝั่งแดงพร้อมเส้นทาง AUTO" style="width:100%;max-width:300px;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 284 519"  font-family="IBM Plex Sans Thai, sans-serif">
+<rect x="26.0" y="14.0" fill="#f4f5f7" stroke="#18212f" stroke-width="2"/>
+<line x1="263.6" y1="14.0" x2="263.6" y2="489.2" stroke="#9aa5b6" stroke-dasharray="4 3"/>
+<rect x="30.62000000000002" y="14.0" width="77.87999999999998" height="75.89999999999999" fill="#e3f2e8" stroke="#2e7d4f"/><text x="34.62000000000002" y="26.0" font-size="10" fill="#2e7d4f" font-weight="600">GARDEN</text>
+<circle cx="45.8" cy="63.5" r="4" fill="#f2c200" stroke="#8a6d00"/>
+<circle cx="62.3" cy="63.5" r="4" fill="#f2c200" stroke="#8a6d00"/>
+<circle cx="78.8" cy="63.5" r="4" fill="#f2c200" stroke="#8a6d00"/>
+<circle cx="95.3" cy="63.5" r="4" fill="#f2c200" stroke="#8a6d00"/>
+<rect x="26.0" y="330.79999999999995" width="75.89999999999999" height="75.90000000000003" fill="#efe6fa" stroke="#7a4fb3"/><text x="30.0" y="402.7" font-size="10" fill="#7a4fb3" font-weight="600">LOADING ZONE</text>
+<rect x="184.39999999999998" y="172.39999999999998" width="79.20000000000005" height="158.39999999999998" fill="#fde3cf" stroke="#e8670c"/><text x="187.39999999999998" y="184.39999999999998" font-size="10" fill="#b4500a" font-weight="700">HIVE แดง</text>
+<circle cx="220.7" cy="208.7" r="10" fill="#fff" stroke="#e8670c" stroke-width="2"/><text x="220.7" y="230.7" font-size="9.5" text-anchor="middle" fill="#b4500a" font-weight="600">CELL A</text>
+<circle cx="220.7" cy="294.5" r="10" fill="#fff" stroke="#e8670c" stroke-width="2"/><text x="220.7" y="316.5" font-size="9.5" text-anchor="middle" fill="#b4500a" font-weight="600">CELL B</text>
+<text x="220.7" y="212.2" font-size="9" text-anchor="middle" fill="#b4500a">หงาย</text>
+<rect x="26.3" y="167.38" width="7" height="14" fill="#f48fb1"/><text x="36.3" y="177.38" font-size="9" fill="#ad1457">FLOWER</text>
+<rect x="180.7" y="481.9" width="14" height="7" fill="#f48fb1"/><text x="197.7" y="487.9" font-size="9" fill="#ad1457">FLOWER</text>
+<rect x="31.61000000000001" y="202.42999999999998" width="59.4" height="59.4" fill="none" stroke="#18212f" stroke-width="1.5" stroke-dasharray="3 2"/><text x="61.31000000000001" y="235.12999999999997" font-size="9.5" text-anchor="middle" font-weight="700">START</text>
+<defs><marker id="are8670c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#e8670c"/></marker><marker id="ar1f3b63" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f3b63"/></marker><marker id="ar7a4fb3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a4fb3"/></marker></defs>
+<path d="M57.3,232.1 L77.1,232.1 L77.1,367.4" fill="none" stroke="#7a4fb3" stroke-width="2" stroke-linejoin="round" stroke-dasharray="2 3" marker-end="url(#ar7a4fb3)"/>
+<path d="M65.3,232.1 L102.6,251.6 L85.1,367.4" fill="none" stroke="#1f3b63" stroke-width="2" stroke-linejoin="round" stroke-dasharray="6 3" marker-end="url(#ar1f3b63)"/>
+<path d="M61.3,232.1 L81.1,232.1 L98.6,251.6 L64.6,100.1 L64.6,63.8 L91.0,63.8 L98.6,185.6 L81.1,367.4" fill="none" stroke="#e8670c" stroke-width="2.6" stroke-linejoin="round"  marker-end="url(#are8670c)"/>
+<circle cx="98.6" cy="251.6" r="4.5" fill="#18212f"/>
+<text x="106.6" y="263.6" font-size="10" font-weight="700" fill="#18212f">SPOT_C</text>
+<circle cx="98.6" cy="185.6" r="4.5" fill="#18212f"/>
+<text x="106.6" y="181.6" font-size="10" font-weight="700" fill="#18212f">SPOT_G</text>
+<circle cx="81.11000000000001" cy="367.42999999999995" r="4.5" fill="#18212f"/>
+<text x="89.11000000000001" y="371.42999999999995" font-size="10" font-weight="700" fill="#18212f">PARK</text>
+<circle cx="64.61000000000001" cy="100.13" r="4.5" fill="#18212f"/>
+<text x="20.0" y="251.6" font-size="10" fill="#5b6577" text-anchor="middle" transform="rotate(-90 18.0 251.6)">กำแพงแดง (คนขับยืน)</text>
+<text x="144.8" y="11.0" font-size="9.5" fill="#5b6577" text-anchor="middle">ฝั่งผู้ชม</text>
+<text x="261.6" y="502.2" font-size="9.5" fill="#5b6577" text-anchor="end">กลางสนาม →</text>
+</svg>
+      <div class="legend"><span class="lg"><i style="border-color:#e8670c"></i>1-E / 2-G / 7-I</span><span class="lg"><i style="border-color:#1f3b63;border-top-style:dashed"></i>3-D / 6-C</span><span class="lg"><i style="border-color:#7a4fb3;border-top-style:dotted"></i>4-B / 5-A</span></div>
+      <p style="font-size:12px;color:#5b6577;text-align:center">ตำแหน่งจาก simulator · BLUE = หมุน 180° · วัดจริงก่อนใช้</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>แผน</th><th>OpMode</th><th>สถานะ</th></tr></thead>
+      <tbody>
+        <tr><td><b>E</b> Preload + GARDEN + PARK ★</td><td><code>1-E</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>G</b> เรา TIP ก่อน พันธมิตรยิง B</td><td><code>2-G</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>D</b> Preload + PARK</td><td><code>3-D</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>B</b> LEAVE + PARK</td><td><code>4-B</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>A</b> Safe LEAVE</td><td><code>5-A</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>C</b> Preload (ไม่ PARK)</td><td><code>6-C</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr><td><b>I</b> พันธมิตร TIP ก่อน</td><td><code>7-I</code></td><td style="color:var(--good)">✓ ทำแล้ว</td></tr>
+        <tr class="status-off"><td><b>F</b> E + ดึง FLOWER</td><td>—</td><td>✗ ต้องมีกลไกเข้าช่องล่าง FLOWER</td></tr>
+        <tr class="status-off"><td><b>H</b> เก็บลูกร่วงจาก HIVE</td><td>—</td><td>✗ ต้องมีกล้องหาลูก + เซนเซอร์สี</td></tr>
+        <tr class="status-off"><td><b>J</b> MAX alliance</td><td>—</td><td>✗ ต้องมี F ก่อน</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section id="situations" aria-labelledby="h-sit">
+  <h2 id="h-sit"><span class="n">05</span>สถานการณ์ → ใช้แผนไหน</h2>
+  <div class="two">
+    <div><h3 style="margin-bottom:6px">P1–P10 · ถ้าพันธมิตรยิงได้</h3><div class="tbl"><table><tbody><tr><td class="id">P1</td><td>พันธมิตร TIP ก่อน เรายิงต่อ</td><td>7-I</td></tr><tr><td class="id">P2</td><td>พันธมิตรยิง เราเก็บ GARDEN แล้ว PARK</td><td>4-B (เก็บ GARDEN ยังไม่ทำแยก)</td></tr><tr><td class="id">P3</td><td>ยิงพร้อมกัน ต้องเว้นจังหวะ</td><td>2-G + ตั้ง delay</td></tr><tr><td class="id">P4</td><td>พันธมิตรยิง เรารอเก็บลูกร่วง</td><td>ยังไม่ทำ (แผน H)</td></tr><tr><td class="id">P5</td><td>เรา TIP 1 พันธมิตรเก็บ GARDEN ยิงรอบสอง</td><td>3-D</td></tr><tr><td class="id">P6</td><td>พันธมิตรดึง FLOWER หลังแล้วยิง</td><td>1-E / 3-D</td></tr><tr><td class="id">P7</td><td>เรา TIP แรก เก็บ GARDEN แล้ว PARK</td><td>2-G</td></tr><tr><td class="id">P8</td><td>พันธมิตรจอด PARK แทน</td><td>6-C</td></tr><tr><td class="id">P9</td><td>สลับยิงทีละ 2 ลูก</td><td>ยังไม่ทำ · ใช้ 2-G + delay</td></tr><tr><td class="id">P10</td><td>พันธมิตรพลาด เราช่วยเติม</td><td>7-I</td></tr></tbody></table></div></div>
+    <div><h3 style="margin-bottom:6px">X1–X10 · ถ้าหุ่นเรามีปัญหา</h3><div class="tbl"><table><tbody><tr><td class="id">X1</td><td>ป้อนลูกได้แค่ 2 ลูก</td><td>ปรับ FEED_PULSE_S · ใช้ 3-D</td></tr><tr><td class="id">X2</td><td>ปืนหมุนช้า</td><td>อัตโนมัติ: รอ READY + time guard</td></tr><tr><td class="id">X3</td><td>เวลาไม่พอไป PARK</td><td>อัตโนมัติ: ข้ามไป PARK</td></tr><tr><td class="id">X4</td><td>intake GARDEN ไม่ติดลูก</td><td>3-D</td></tr><tr><td class="id">X5</td><td>หุ่นดับกลางทาง</td><td>เช็กแบต/สาย · ใช้ 4-B</td></tr><tr><td class="id">X6</td><td>กล้องใช้ไม่ได้</td><td>อัตโนมัติ: ไม่ยิง → PARK · หรือ 4-B</td></tr><tr><td class="id">X7</td><td>เริ่มช้า</td><td>อัตโนมัติ: time guard</td></tr><tr><td class="id">X8</td><td>เก็บ GARDEN ได้แค่ 2 ลูก</td><td>1-E ยังยิงลูกที่มี</td></tr><tr><td class="id">X9</td><td>พันธมิตรไม่ขยับ</td><td>1-E เล่นคนเดียว</td></tr><tr><td class="id">X10</td><td>ขับช้า</td><td>อัตโนมัติ: time guard · ลด delay</td></tr></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="controls" aria-labelledby="h-ctl">
+  <h2 id="h-ctl"><span class="n">06</span>ปุ่ม TeleOp + ก่อนกด Start</h2>
+  <div class="two">
+    <div><h3 style="margin-bottom:6px">gamepad1 · คนขับ</h3><dl class="keys"><dt>INIT: X / B</dt><dd>เลือกสี RED / BLUE</dd><dt>L stick</dt><dd>ขับ field-centric</dd><dt>R stick X</dt><dd>หมุนตัว</dd><dt>B</dt><dd>ตั้งทิศ "หน้า" ใหม่</dd><dt>RB ค้าง</dt><dd>ขับช้า 40%</dd></dl></div>
+    <div><h3 style="margin-bottom:6px">gamepad2 · คนยิง</h3><dl class="keys"><dt>A / B ค้าง</dt><dd>intake เปิด-ปิด / ถอย</dd><dt>X</dt><dd>flywheel เปิด-ปิด (รอ READY)</dd><dt>dpad ↑↓</dt><dd>RPM ±100</dd><dt>Y</dt><dd>RPM + hood จากตารางยิง</dd><dt>L stick X / R stick Y</dt><dd>turret / hood</dd><dt>LB / RB / RT</dt><dd>feeder ซ้าย / ขวา / ทั้งคู่</dd><dt>LT ค้าง</dt><dd>turret เล็ง tag ฝั่งเรา</dd><dt>BACK</dt><dd>turret = 0</dd></dl></div>
+  </div>
+  <h3>ก่อนกด Start ทุกแมตช์</h3>
+  <ol class="ol"><li>วางหุ่นที่เทปจุดเริ่ม · turret หันตรง · pre-load 4 ลูก</li><li>เลือก OpMode ตามแผนที่ตกลงกับพันธมิตร → INIT</li><li>gamepad1 <b>X = RED / B = BLUE</b> · dpad ตั้ง delay / ระยะ</li><li>เช็กจอ: Pinpoint READY · X Y H ≈ 0 · ไม่มีคำเตือน tag</li><li>เปิดตัวจับเวลา 30 วิ (G305) · ห้ามแตะหุ่นระหว่าง AUTO (G401)</li></ol>
+</section>
+
+<section id="measure" aria-labelledby="h-me">
+  <h2 id="h-me"><span class="n">07</span>ค่าที่ต้องวัดใส่ในโค้ด (MEASURE)</h2>
+  <div class="tbl"><table style="min-width:560px"><thead><tr><th>ไฟล์</th><th>ค่า</th><th>วัดอย่างไร</th></tr></thead><tbody><tr><td><code>NbRobot</code></td><td>รุ่นล้อ · ระยะล้อ · ทิศล้อ Pinpoint</td><td class="mut">ดูล้อ · วัดจากกลางหุ่น · เข็นหุ่นดู</td></tr><tr><td><code>AutoLeavePark</code></td><td>ระยะ forward / strafe ไป LOADING ZONE</td><td class="mut">ตลับเมตรจากเทปจุดเริ่ม (ตั้งในเมนู INIT ได้)</td></tr><tr><td><code>AutoShootBase</code></td><td>SPOT_C · SPOT_G · GARDEN_ENTRY/IN/END</td><td class="mut">ตลับเมตร x = หน้า, y = ซ้าย (นิ้ว)</td></tr><tr><td><code>NbShooter</code></td><td>TICKS_PER_REV · FEED_PULSE_S · PIDF</td><td class="mut">รุ่นมอเตอร์ · ป้อนทีละ 1 ลูก · PID Tuning</td></tr><tr><td><code>NbShooter</code></td><td>HOOD_MIN/MAX · TURRET_MIN/MAX → LIMITS_ON</td><td class="mut">ขยับช้า ๆ ดูค่าบนจอ</td></tr><tr><td><code>NbShooter</code></td><td>AIM_SIGN</td><td class="mut">กด LT ถ้าหมุนหนีเปลี่ยนเป็น +1</td></tr><tr><td><code>LimeLightDistance</code></td><td>ความสูง/มุมกล้อง · ความสูง tag</td><td class="mut">ตลับเมตร + ที่วัดมุม</td></tr><tr><td><code>LimeLightDistance</code></td><td>RED/BLUE CELL A/B tag IDs</td><td class="mut">ดูเลข tag บนจอแต่ละ CELL</td></tr><tr><td><code>ShotTable</code></td><td>ROWS → MEASURED = true</td><td class="mut">Shot Table Tuning 4 ระยะ</td></tr><tr><td><code>AutoI</code></td><td>I_WAIT_S</td><td class="mut">ตกลงกับพันธมิตร</td></tr></tbody></table></div>
+</section>
+
+<section id="tests" aria-labelledby="h-te">
+  <h2 id="h-te"><span class="n">08</span>ทดสอบบนหุ่น T1–T14</h2>
+  <div class="tbl"><table style="min-width:600px"><thead><tr><th>T</th><th>ทดสอบ</th><th>ผ่านเมื่อ</th><th>ไม่ผ่าน → แก้</th></tr></thead><tbody><tr><td class="id">T1</td><td>เปิด TeleOp กด INIT (ยกล้อ)</td><td>ไม่มี error · Pinpoint READY</td><td class="mut">ชื่อ config</td></tr><tr><td class="id">T2</td><td>ลองทุกปุ่ม (ยกล้อ)</td><td>X ไม่กระพริบ · hood 2 ตัวหมุนพร้อมกัน</td><td class="mut">ทิศใน NbRobot</td></tr><tr><td class="id">T3</td><td>เปิด flywheel</td><td>READY ใน 2 วิ · รอบนิ่ง</td><td class="mut">สาย encoder</td></tr><tr><td class="id">T4</td><td>ขับ field-centric</td><td>หมุน 90° แล้วดันหน้า ยังวิ่งออกจากคนขับ</td><td class="mut">กด B / Pinpoint</td></tr><tr><td class="id">T5</td><td>turret สุดซ้าย/ขวา</td><td>หยุดเองที่ลิมิต</td><td class="mut">ค่าลิมิต turret</td></tr><tr><td class="id">T6</td><td>เข็นหุ่นตอน INIT AUTO</td><td>หน้า X+ · ซ้าย Y+ · หมุนซ้าย H+</td><td class="mut">ทิศล้อ Pinpoint</td></tr><tr><td class="id">T7</td><td>AUTO 4-B 10 รอบ</td><td>จอดใน LOADING ZONE ≥ 9/10</td><td class="mut">ระยะในเมนู</td></tr><tr><td class="id">T8</td><td>AUTO 4-B ถอดสาย Pinpoint</td><td>ขึ้น TIMED · ไปใกล้ LOADING ZONE</td><td class="mut">ค่าความเร็ว</td></tr><tr><td class="id">T9</td><td>AUTO 5-A</td><td>ออกจากกำแพงแล้วหยุด</td><td class="mut">ระยะ forward</td></tr><tr><td class="id">T10</td><td>Shot Table Tuning</td><td>RT = 1 ลูก · เข้า ≥ 12/20</td><td class="mut">กล้อง · ทิศเล็ง · เวลาป้อน</td></tr><tr><td class="id">T11</td><td>AUTO 3-D 10 รอบ</td><td>จบก่อน 27 วิ · PARK ≥ 9/10</td><td class="mut">RPM · hood · เลข tag</td></tr><tr><td class="id">T12</td><td>AUTO 3-D บังกล้อง / เลือกสีผิด</td><td>ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง</td><td class="mut">—</td></tr><tr><td class="id">T13</td><td>AUTO 1-E 10 รอบ</td><td>เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10</td><td class="mut">จุด SPOT / GARDEN</td></tr><tr><td class="id">T14</td><td>AUTO 2-G / 7-I / 6-C กับพันธมิตร</td><td>ไม่ชนกัน · ยิงตามลำดับ</td><td class="mut">delay · I_WAIT_S</td></tr></tbody></table></div>
+</section>
+
+<section id="days" aria-labelledby="h-days">
+  <h2 id="h-days"><span class="n">09</span>แผน 4 วัน</h2>
+  <ol class="days">
+    <li class="day"><b>5 ธ.ค.</b><span>ลงโค้ด · T1–T5 · วัด Pinpoint, hood, turret, flywheel</span></li>
+    <li class="day"><b>6 ธ.ค.</b><span>T6–T9 · ตั้งระยะ AUTO บนสนามจริง · ติดเทปจุดเริ่ม · วัดจุด SPOT / GARDEN</span></li>
+    <li class="day"><b>7 ธ.ค.</b><span>วัดกล้อง + เลข tag · จูน flywheel · ตารางยิง (T10)</span></li>
+    <li class="day"><b>8 ธ.ค.</b><span>T11–T14 · ซ้อมกับพันธมิตร · ซ้อมขั้นตอนก่อนแมตช์</span></li>
+  </ol>
+</section>
+
+<section id="review" aria-labelledby="h-rev">
+  <h2 id="h-rev"><span class="n">10</span>รอบตรวจโค้ดทั้งหมด · 8 จุดที่แก้</h2>
+  <div class="tbl"><table style="min-width:560px"><thead><tr><th>ระดับ</th><th>ปัญหา</th><th>แก้แล้ว</th></tr></thead><tbody><tr><td><span class="pr hi">สำคัญมาก</span></td><td>กล้องอาจเล็ง HIVE อีกฝ่าย</td><td>เลือกสี RED/BLUE ตอน INIT · ล็อก tag ฝั่งเรา · ไม่มีเลข tag = ไม่ยิง</td></tr><tr><td><span class="pr hi">สำคัญมาก</span></td><td>TeleOp ตั้ง turret = 0 ซ้ำหลัง AUTO</td><td>ตั้งครั้งเดียวตอน INIT AUTO · BACK ตั้งใหม่ได้</td></tr><tr><td><span class="pr md">สำคัญ</span></td><td>กด Start ขณะ Pinpoint ยังไม่พร้อม</td><td>รอเพิ่ม 0.5 วิ</td></tr><tr><td><span class="pr md">สำคัญ</span></td><td>ถึงจุดแต่หัวคลาด ค้างรอ 6 วิ</td><td>แก้ทิศ ≤ 0.4 วิ แล้วไปต่อ</td></tr><tr><td><span class="pr md">สำคัญ</span></td><td>โหมดสำรอง flywheel ไม่ได้แรงเต็ม</td><td>USE_VELOCITY=false หมุนเต็มจริง</td></tr><tr><td><span class="pr lo">ปรับ</span></td><td>PIDF ที่จูนไม่มีที่ใส่</td><td>ช่องใน NbShooter</td></tr><tr><td><span class="pr lo">ปรับ</span></td><td>อ่านกล้องหลายครั้งต่อ loop</td><td>อ่านครั้งเดียว/20 ms</td></tr><tr><td><span class="pr lo">ปรับ</span></td><td>tuner ตั้งมอเตอร์แยก</td><td>ใช้ NbRobot</td></tr></tbody></table></div>
+</section>
+
+<section id="files" aria-labelledby="h-files">
+  <h2 id="h-files"><span class="n">11</span>ไฟล์และการลงโค้ด</h2>
+  <ol class="ol"><li>ขอไฟล์ <b>NBGEARS-fix-2026-12-04.zip</b> จากโค้ช (ยังไม่ได้ push ขึ้น repo)</li><li>สำรองโค้ดเดิม (branch ใหม่ หรือ copy โฟลเดอร์)</li><li>คัดลอก <code>TeamCode/</code> วางทับ (23 ไฟล์) หรือ <code>git apply nbgears-fix.patch</code></li><li>Android Studio → Build → ลงหุ่น · build ไม่ผ่านส่ง error กลับมา</li></ol>
+  <p class="small mut">ใน zip มี HANDOVER.md (รายละเอียดทุกไฟล์), README, ใบรายงานผล และ A4 พิมพ์ได้ 5 หน้า: ก่อน/หลังแก้ · เช็กลิสต์ทดสอบ · รอบตรวจโค้ด · AUTO 7 แผน · สรุปแผน AUTO ทั้งหมด</p>
+  <h3>A4 สำหรับพิมพ์ (กดเพื่อเปิดรูป)</h3>
+  <div class="a4s">
+    <a href="nbgears/NBGEARS-before-after-A4.png"><img src="nbgears/NBGEARS-before-after-A4.png" alt="A4 ก่อนแก้ หลังแก้" loading="lazy"><span>1 · ก่อน / หลังแก้</span></a>
+    <a href="nbgears/NBGEARS-test-checklist-A4.png"><img src="nbgears/NBGEARS-test-checklist-A4.png" alt="A4 เช็กลิสต์ทดสอบ" loading="lazy"><span>2 · เช็กลิสต์ทดสอบ</span></a>
+    <a href="nbgears/NBGEARS-review-round3-A4.png"><img src="nbgears/NBGEARS-review-round3-A4.png" alt="A4 รอบตรวจโค้ด" loading="lazy"><span>3 · รอบตรวจโค้ด</span></a>
+    <a href="nbgears/NBGEARS-auto-plans-A4.png"><img src="nbgears/NBGEARS-auto-plans-A4.png" alt="A4 AUTO 7 แผน" loading="lazy"><span>4 · AUTO 7 แผน</span></a>
+    <a href="nbgears/NBGEARS-auto-overview-A4.png"><img src="nbgears/NBGEARS-auto-overview-A4.png" alt="A4 สรุปแผน AUTO ทั้งหมด" loading="lazy"><span>5 · สรุปแผน AUTO ทั้งหมด</span></a>
+  </div>
+  <div class="cta"><span>กรอกค่าที่วัดและผลทดสอบ แล้วกดคัดลอกส่งกลับ:</span><a href="nbgears-handover.html">เปิดหน้า Handover + ใบรายงานผล</a></div>
+</section>
+
+<footer>
+  <span>สรุปจากการอ่านและแก้โค้ด 4 ธ.ค. 2569 · กติกาอ้างอิง BIOBUZZ 2026-27 (G304, G305, G401, G403, G404, G407)</span>
+  <span>แต้ม: LEAVE 3 · PARK 5 (จบ AUTO) · TIP 20 · ตำแหน่งบนสนามเป็นค่าจาก simulator ต้องวัดจริง</span>
+</footer>
+</main>
+</body>
+</html>
