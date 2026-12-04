@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NB GEARS เช็กลิสต์วัดค่าและทดสอบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --ink:#18212f; --muted:#5b6577; --line:#dde1e8; --soft:#f0f2f5;
+  --accent:#e8670c; --accent-soft:#fdeee2; --good:#2e7d4f; --good-soft:#e5f3ea; --bad:#c62f2f; --bad-soft:#fbe9e9;
+  --warn:#b7791f; --warn-soft:#fbf2df;
+  --display:"Chakra Petch","IBM Plex Sans Thai",system-ui,sans-serif;
+  --body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442; --soft:#202836;
+    --accent:#ff8a3d; --accent-soft:#3a2416; --good:#6fcf97; --good-soft:#17311f; --bad:#ff7a7a; --bad-soft:#3a1d1f;
+    --warn:#e8b44f; --warn-soft:#352a16; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11161e; --panel:#19202b; --ink:#e7ebf1; --muted:#9aa5b6; --line:#2b3442; --soft:#202836;
+  --accent:#ff8a3d; --accent-soft:#3a2416; --good:#6fcf97; --good-soft:#17311f; --bad:#ff7a7a; --bad-soft:#3a1d1f;
+  --warn:#e8b44f; --warn-soft:#352a16; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--body)}
+h1,h2{font-family:var(--display);line-height:1.25;margin:0}
+h1{font-size:clamp(22px,4vw,30px)}
+h2{font-size:18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent)}
+p{margin:0}
+.mut{color:var(--muted)}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 64px;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel)}
+section.card,.sum,.tools{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}
+.sum{display:grid;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:var(--display);font-size:24px;line-height:1.1}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.ok b{color:var(--good)} .stat.no b{color:var(--bad)}
+.bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .p{background:var(--good)} .bar .f{background:var(--bad)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+button{background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer;font-weight:600}
+button.sec{background:var(--panel);color:var(--ink);border-color:var(--line);font-weight:500}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools label{font-size:14px;display:flex;gap:6px;align-items:center}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
+th,td{text-align:left;padding:8px 9px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;background:var(--accent-soft);font-family:var(--display);font-weight:600;font-size:13.5px;position:sticky;top:0}
+td.id{font-family:var(--mono);color:var(--accent);white-space:nowrap;font-size:13px}
+td.t{font-weight:600;min-width:170px}
+td.ck{text-align:center}
+td.ck input{width:20px;height:20px;accent-color:var(--good)}
+td.how{min-width:260px}
+td.exp{min-width:220px}
+td.rs select{min-width:96px}
+td.rm input{width:100%;min-width:160px}
+tr.pass td{background:var(--good-soft)}
+tr.fail td{background:var(--bad-soft)}
+tr.hide{display:none}
+.grp{margin:0;padding:12px 14px;background:var(--soft);font-family:var(--display);font-size:16px;color:var(--navy,var(--ink))}
+.grp .mut{font-family:var(--body);font-size:13px;font-weight:400}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--muted);margin-left:6px}
+#locked{display:none;text-align:center;padding:40px 16px}
+#locked.on{display:block}
+#app.off{display:none}
+.note{font-size:13px;color:var(--muted)}
+@media (max-width:640px){
+  .wrap{padding:10px}
+  table{min-width:0}
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{border-top:1px solid var(--line);padding:8px 4px}
+  td{border:0;padding:3px 6px}
+  td.id,td.ck{display:inline-block;width:auto}
+  td.t{min-width:0;font-size:15px}
+  td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}
+}
+@media print{
+  .tools,.links,.sum .bar,#bPrint,.noprint{display:none!important}
+  body{background:#fff;color:#000;font-size:11px}
+  .wrap{max-width:none;padding:0}
+  section.card,.sum{border:0;padding:0}
+  .tbl{overflow:visible;border:0}
+  table{min-width:0;font-size:10.5px}
+  thead th{position:static}
+  tr.hide{display:table-row}
+  th,td{padding:4px 5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="locked" role="status">
+    <h1>หน้านี้อยู่หลังรหัสพิเศษ</h1>
+    <p class="mut" style="margin:10px 0 16px">เข้าผ่านหน้า NB GEARS ก่อน แล้วกลับมาที่หน้านี้</p>
+    <a href="nbgears.html" style="font-weight:600">→ ไปหน้า NB GEARS</a>
+  </div>
+
+  <div id="app" class="off">
+    <div class="top">
+      <div>
+        <h1>เช็กลิสต์วัดค่า และทดสอบบนหุ่น</h1>
+        <p class="mut" style="margin-top:6px">ทำตามลำดับ 0 → 4 แล้วทดสอบ T1–T14 · ติ๊ก ✓ เมื่อทำเสร็จ · เลือกผล ผ่าน / ไม่ผ่าน · จดรายละเอียดใน Remark</p>
+        <p class="note" style="margin-top:4px">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ (ไม่ส่งขึ้นเซิร์ฟเวอร์) ใช้ "ส่งออก CSV" เพื่อเอาไปรวมกับเครื่องอื่น</p>
+      </div>
+      <div class="links">
+        <a href="nbgears.html">← NB GEARS</a>
+        <a href="auto-robot.html">← Auto Robot</a>
+      </div>
+    </div>
+
+    <div class="sum" aria-live="polite">
+      <div class="stats">
+        <div class="stat"><b id="sTot">0</b><span>รายการทั้งหมด</span></div>
+        <div class="stat"><b id="sDone">0</b><span>ติ๊กแล้ว ✓</span></div>
+        <div class="stat ok"><b id="sPass">0</b><span>ผ่าน</span></div>
+        <div class="stat no"><b id="sFail">0</b><span>ไม่ผ่าน</span></div>
+        <div class="stat"><b id="sTodo">0</b><span>ยังไม่ทดสอบ</span></div>
+      </div>
+      <div class="bar" aria-hidden="true"><i class="p" id="bP"></i><i class="f" id="bF"></i></div>
+    </div>
+
+    <div class="tools noprint">
+      <button id="bCsv" type="button">ส่งออก CSV</button>
+      <button id="bPrint" class="sec" type="button">พิมพ์ / PDF</button>
+      <label>แสดง
+        <select id="fil">
+          <option value="all">ทั้งหมด</option>
+          <option value="todo">ยังไม่ทดสอบ</option>
+          <option value="fail">ไม่ผ่าน</option>
+          <option value="pass">ผ่าน</option>
+        </select>
+      </label>
+      <button id="bReset" class="sec" type="button">ล้างผลทั้งหมด</button>
+      <span class="note" id="saveMsg" role="status"></span>
+    </div>
+
+    <div id="groups"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = "nbg-ok";
+  var STORE = "nbg-checklist-v1";
+  var ok = false;
+  try { ok = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
+  if (!ok) { document.getElementById("locked").classList.add("on"); return; }
+  document.getElementById("app").classList.remove("off");
+
+  var GROUPS = [
+    { g: "ขั้น 0 · ตรวจก่อนวัด", rows: [
+      ["0.1", "ชื่อ config ตรงกับโค้ด", "RC → Configure เทียบชื่อทุกตัว: FL-Motor, BL-Motor, FR-Motor, BR-Motor, Intake-Motor, TR-Motor, LTF, RTF, LTS, RTS, LTuS, RTuS, Pinpoint Odometry, limelight3A", "ทุกชื่อตรง ไม่มีข้อความ not found ตอน INIT"],
+      ["0.2", "INIT ไม่ error", "ยกล้อให้ลอย เลือก TeleOp แล้วกด INIT", "ขึ้น Initialized ไม่มี error สีแดงบน Driver Station"],
+      ["0.3", "Pinpoint READY", "ดู telemetry ตอน INIT", "แสดง READY"],
+      ["0.4", "ทิศล้อทั้ง 4", "ยกล้อให้ลอย ขับ forward ช้า ๆ", "ล้อทั้ง 4 หมุนไปข้างหน้า (ตั้งทิศใน NbRobot: FL/BL REVERSE, FR/BR FORWARD)"]
+    ]},
+    { g: "ขั้น 1 · Pinpoint และการขับ", rows: [
+      ["1.1", "ระยะ pod (POD_TYPE, offset X/Y มม.)", "วัดจากกลางหุ่นถึง pod แต่ละตัว แล้วใส่ใน NbRobot", "ค่าในโค้ดตรงกับที่วัดจริง"],
+      ["1.2", "ทิศ X/Y pod (X_POD_DIR, Y_POD_DIR)", "เข็นหุ่นไปข้างหน้าแล้วดู X บนจอ · เข็นไปทางซ้ายแล้วดู Y · หมุนซ้ายดู H", "เข็นหน้า X เพิ่ม · เข็นซ้าย Y เพิ่ม · หมุนซ้าย H เพิ่ม (T6)"],
+      ["1.3", "forwardIn (ระยะไป LOADING ZONE)", "ตั้งหุ่นที่เทปจุดเริ่ม วัดระยะตรงไป LOADING ZONE ด้วยตลับเมตร แล้วตั้งค่าในเมนู INIT", "ค่าที่ตั้งตรงระยะที่วัด (ทดสอบซ้ำที่ T7)"],
+      ["1.4", "strafeRightIn (ระยะด้านขวา)", "เหมือนข้อ 1.3 แต่วัดด้านขวา", "ค่าที่ตั้งตรงระยะที่วัด (ทดสอบซ้ำที่ T7)"],
+      ["1.5", "FWD_IN_PER_S / STRAFE_IN_PER_S (ใช้เมื่อ Pinpoint เสีย)", "ถอดสาย Pinpoint วิ่ง power 0.35 นาน 2 วินาที วัดระยะแล้วหาร 2", "ได้ค่า นิ้ว/วินาที ใส่ในโค้ด แล้วทดสอบที่ T8 ว่าไปใกล้ LOADING ZONE"]
+    ]},
+    { g: "ขั้น 2 · Limelight และ tag", rows: [
+      ["2.1", "Limelight เชื่อมต่อ (limelight3A)", "เสียบ Limelight ตั้ง pipeline AprilTag 36h11 แล้วดู telemetry", "มีสถานะ และเห็น tag เมื่อกล้องเห็นแท็ก"],
+      ["2.2", "CAMERA_HEIGHT_CM", "วัดจากพื้นถึงเลนส์ Limelight", "ค่าในโค้ดตรงกับที่วัด"],
+      ["2.3", "CAMERA_ANGLE_DEG", "วัดมุมเงยจากแนวนอน (ไม้ฉากหรือแอปวัดมุม)", "ค่าในโค้ดตรงกับที่วัด"],
+      ["2.4", "TAG_HEIGHT_CM", "วัดจากพื้นถึงกึ่งกลางแท็กบน CELL", "ค่าในโค้ดตรงกับที่วัด"],
+      ["2.5", "ระยะที่คำนวณได้ (getDistance)", "วางหุ่นที่ 100, 150, 200 ซม. ตามตลับเมตร แล้วอ่านค่า distance บนจอ", "ค่าที่แสดงใกล้ระยะจริง ถ้าคลาดมาก ให้ตรวจข้อ 2.2–2.4 ก่อน"],
+      ["2.6", "เลข tag ของ CELL A / B (สีแดงและน้ำเงิน)", "หันกล้องไปที่ CELL แต่ละอัน ดูเลขแท็กบนจอ", "เลขตรงกับที่ตั้งใน setTarget / idsSet · สีผิดหรือไม่มีเลข = ไม่ยิง"]
+    ]},
+    { g: "ขั้น 3 · ระบบยิง", rows: [
+      ["3.1", "TICKS_PER_REV (flywheel)", "ดูป้ายมอเตอร์ flywheel ค่า 28 ใช้กับมอเตอร์ตรง 1:1 ถ้ามีอัตราทดต้องคูณเพิ่ม · เทียบ rpm บนจอกับเครื่องวัด rpm", "rpm บนจอใกล้ rpm จริง"],
+      ["3.2", "PIDF flywheel (T3)", "เปิด flywheel (ปุ่ม X) จูนผ่าน FTC Dashboard http://192.168.43.1:8080/dash", "READY ภายใน 2 วินาที รอบนิ่ง"],
+      ["3.3", "FEED_PULSE_S / FEED_GAP_S", "กด RT ทีละครั้งแล้วนับลูกที่ออก", "ป้อน 1 ลูกต่อ 1 ครั้ง ไม่ค้าง ไม่ลูกซ้อน"],
+      ["3.4", "HOOD_MIN_DEG / HOOD_MAX_DEG", "ขยับ hood ช้า ๆ ดูค่าบนจอ จนสุดทั้งสองด้าน", "ขยับได้เต็มช่วงไม่ฝืด ไม่ชนโครงหุ่น"],
+      ["3.5", "TURRET_MIN / MAX แล้วเปิด TURRET_LIMITS_ON (T5)", "หมุน turret ไปสุดซ้ายและสุดขวา บันทึกค่า แล้วเปิด limit", "หยุดเองที่ลิมิต สายไม่ตึง"],
+      ["3.6", "AIM_SIGN", "กดค้าง LT ให้ turret เล็ง tag ฝั่งเรา", "หมุนเข้าหาแท็ก ถ้าหมุนหนี ให้ตั้ง AIM_SIGN = +1"]
+    ]},
+    { g: "ขั้น 4 · ตารางยิงและค่า AUTO", rows: [
+      ["4.1", "ShotTable 4 ระยะ แล้ว MEASURED = true (T10)", "ทำ Shot Table Tuning ที่ 4 ระยะ บันทึก rpm / hood ที่ดีที่สุดของแต่ละระยะ", "แต่ละระยะเข้า ≥ 12/20 แล้วค่อยตั้ง MEASURED = true"],
+      ["4.2", "AUTO_RPM / AUTO_HOOD_DEG", "ยิงจาก SPOT_C 20 ลูก แล้วนับ", "เข้าตามเกณฑ์ที่ทีมตกลงไว้ (อ้างอิง ≥ 12/20 ตาม T10)"],
+      ["4.3", "I_WAIT_S (ตกลงกับพันธมิตร)", "ซ้อม AUTO 2-G ร่วมกับพันธมิตร", "ไม่ชนกัน ยิงตามลำดับ (T14)"]
+    ]},
+    { g: "แผน AUTO 5 แผนพื้นฐาน · แยกทำทีละแผน (A, B, C, D, E)", note: "ทำแผน A ให้ผ่านทั้งหมดก่อนแล้วค่อยไปแผน B และต่อ ๆ ไป · ชื่อ OpMode ตรงกับที่ขึ้นบน Driver Hub", rows: [
+      ["A-1", "แผน A · 5-A LEAVE: ตั้งค่าและเลือก OpMode", "เลือก OpMode \"AUTO 5-A LEAVE\" ตั้ง delay ใน INIT (ค่าเริ่ม 2 วินาที) แล้ว INIT", "จอแสดงชื่อ OpMode และค่า delay ที่ตั้งไว้"],
+      ["A-2", "แผน A · 5-A LEAVE: วิ่งออกจากกำแพง", "วางหุ่นแตะกำแพงตามเทปจุดเริ่ม กด Start แล้วดูหุ่น", "วิ่งตรงออกจากกำแพง 12–24 นิ้ว หยุดเองราว 3.6 วินาที ไม่แตะกำแพงอีก (T9)"],
+      ["A-3", "แผน A · 5-A LEAVE: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่ออกได้โดยไม่แตะกำแพง", "ผ่านตามเกณฑ์ T9 ก่อนไปแผน B"],
+      ["B-1", "แผน B · 4-B LEAVE+PARK: ตั้งระยะ", "เลือก OpMode \"AUTO 4-B LEAVE+PARK\" ตั้ง forwardIn และ strafeRightIn จากข้อ 1.3 และ 1.4 แล้ว INIT", "ค่าที่ตั้งตรงกับระยะที่วัดจากเทป"],
+      ["B-2", "แผน B · 4-B LEAVE+PARK: ไป PARK", "วางหุ่นที่เทปจุดเริ่ม กด Start แล้วจับเวลา", "ถึง PARK (−55, −35) ราว 2.8 วินาที หยุดนิ่ง ทับ LOADING ZONE บางส่วน"],
+      ["B-3", "แผน B · 4-B LEAVE+PARK: ห้ามแตะกำแพง", "ดูระหว่างวิ่งว่าหุ่นแตะกำแพงแดงหรือไม่", "ไม่แตะกำแพง (ถ้าแตะจะเสีย LEAVE)"],
+      ["B-4", "แผน B · 4-B LEAVE+PARK: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่จอดใน LOADING ZONE (ตามเกณฑ์ T7)", "จอดใน LOADING ZONE ≥ 9/10"],
+      ["B-5", "แผน B · 4-B LEAVE+PARK: ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรันแผน B 1 รอบ (ตามเกณฑ์ T8)", "ขึ้น TIMED และไปใกล้ LOADING ZONE"],
+      ["C-1", "แผน C · 6-C PRELOAD ONLY: ตั้งค่ายิง", "เลือก OpMode \"AUTO 6-C PRELOAD ONLY\" ตั้ง AUTO_RPM และ AUTO_HOOD_DEG จากข้อ 4.2 แล้ว INIT", "ค่า RPM และ hood ที่ตั้งตรงกับตารางยิงที่วัดแล้ว"],
+      ["C-2", "แผน C · 6-C PRELOAD ONLY: ไป SPOT_C", "วางหุ่นที่ SPOT_C (−50, 0) ตามเทป กด Start (flywheel หมุนตั้งแต่ 0:00)", "ถึง SPOT_C ภายใน 1.5 วินาที หันหา CELL A และล็อกเลขแท็กฝั่งเราได้"],
+      ["C-3", "แผน C · 6-C PRELOAD ONLY: ยิงนัดที่ 1–3", "ยิง 3 นัด แล้วรอ 0.9 วินาทีหลังนัดที่ 3 ดูว่า HIVE พลิกหรือไม่", "ลูกเข้า CELL A และดูผลการพลิกได้ชัด"],
+      ["C-4", "แผน C · 6-C PRELOAD ONLY: แยกทางพลิก / ไม่พลิก", "ถ้าพลิก รอ HIVE นิ่ง 1.5 วินาที หมุน ~40° ไป CELL B ยิงนัดที่ 4 · ถ้าไม่พลิก ยิงนัดที่ 4 ใส่ CELL A", "นัดที่ 4 ไปค้างใน CELL ที่ถูกต้องตามผลการพลิก เสร็จราว 6.8 วินาที"],
+      ["C-5", "แผน C · 6-C PRELOAD ONLY: ห้ามยิงใส่ HIVE ที่กำลังพลิก", "สังเกตตอนยิงนัดที่ 4 ว่าไม่ได้ยิงใส่ HIVE ที่กำลังพลิก", "ไม่มีการยิงที่ทำให้ TIP ล้ม (G417)"],
+      ["C-6", "แผน C · 6-C PRELOAD ONLY: รัน 10 รอบ", "รัน 10 รอบ นับจำนวน TIP ที่ได้ในแต่ละรอบ", "อัตราการ TIP ใกล้ค่าที่คาดจากตารางแผน C (ขึ้นกับความแม่นของปืน)"],
+      ["D-1", "แผน D · 3-D PRELOAD+PARK: ตั้งค่า", "เลือก OpMode \"AUTO 3-D PRELOAD+PARK\" ตรวจ AUTO_RPM, AUTO_HOOD_DEG และระยะ PARK แล้ว INIT", "ค่าตรงตามที่วัดและเลือกแผนถูกต้อง"],
+      ["D-2", "แผน D · 3-D PRELOAD+PARK: ยิงแล้วไป PARK", "รันแผน C จนยิงเสร็จ แล้ววิ่งไป PARK ราว 6.8–9.0 วินาที", "จบแผนราว 9 วินาที PARK ทับ LOADING ZONE"],
+      ["D-3", "แผน D · 3-D PRELOAD+PARK: ทางเลือกยิงนัดที่ 4 จาก PARK (ถ้าทดสอบ)", "ทดสอบการยิงนัดที่ 4 จากตำแหน่ง PARK แทนการหมุน", "ยิงได้ตามตาราง และเวลาสั้นลง (บันทึกใน Remark ว่าใช้หรือไม่)"],
+      ["D-4", "แผน D · 3-D PRELOAD+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T11", "จบก่อน 27 วินาที · PARK ≥ 9/10"],
+      ["D-5", "แผน D · 3-D PRELOAD+PARK: กล้องถูกบัง / เลือกสีผิด", "ทดสอบตามเกณฑ์ T12", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
+      ["E-1", "แผน E · 1-E PRELOAD+GARDEN+PARK: ตั้งค่า", "เลือก OpMode \"AUTO 1-E PRELOAD+GARDEN+PARK\" ตรวจจุด GARDEN_ENTRY/IN/END และ SPOT_G ใน AutoShootBase แล้ว INIT", "ค่าจุดตรงกับเทปที่วางบนสนาม"],
+      ["E-2", "แผน E · 1-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 1 (pre-load ตามแผน C)", "ยิง pre-load ที่ SPOT_C ตามแผน C ให้จบราว 6.8 วินาที", "ยิงรอบที่ 1 ครบ และผลการพลิกตรงตามที่สังเกตได้จริง"],
+      ["E-3", "แผน E · 1-E PRELOAD+GARDEN+PARK: เก็บ GARDEN 4 ลูก", "strafe เก็บ GARDEN ระหว่าง 6.8–11.6 วินาที ดูว่า intake หยุดเองเมื่อครบ 4", "หยุดเองที่ 4 ลูก (G407) ถ้าไม่มี sensor นับ ให้จดวิธีที่ใช้แทนใน Remark"],
+      ["E-4", "แผน E · 1-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 2 ที่ SPOT_G (ตาม T13)", "วิ่งไป SPOT_G ราว 11.6–14.5 วินาที แล้วยิงลูกที่เก็บจาก GARDEN ใส่ CELL ที่หงายอยู่", "ยิงรอบที่ 2 เสร็จราว 16.3 วินาที (รวมเป็น 2 รอบตาม T13) ไม่ชนพันธมิตร"],
+      ["E-5", "แผน E · 1-E PRELOAD+GARDEN+PARK: PARK และเวลาเผื่อ", "วิ่งไป PARK ราว 16.3–19.4 วินาที", "จอดใน LOADING ZONE และยังมีเวลาเผื่อราว 10 วินาที"],
+      ["E-6", "แผน E · 1-E PRELOAD+GARDEN+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T13", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"]
+    ]},
+    { g: "ทดสอบบนหุ่น T1–T14", note: "ถ้าไม่ผ่าน ให้เช็กสิ่งที่อยู่ในวงเล็บหลัง \"ถ้าไม่ผ่าน\" ก่อน", rows: [
+      ["T1", "เปิด TeleOp กด INIT (ยกล้อ)", "ยกล้อให้ลอย เปิด TeleOp กด INIT (ถ้าไม่ผ่าน: ชื่อ config)", "ไม่มี error · Pinpoint READY"],
+      ["T2", "ลองทุกปุ่ม (ยกล้อ)", "กดทุกปุ่มที่ใช้งาน (ถ้าไม่ผ่าน: ทิศใน NbRobot)", "X ไม่กระพริบ · hood 2 ตัวหมุนพร้อมกัน"],
+      ["T3", "เปิด flywheel", "กด X เปิด flywheel (ถ้าไม่ผ่าน: สาย encoder)", "READY ภายใน 2 วิ · รอบนิ่ง"],
+      ["T4", "ขับ field-centric", "หมุนหุ่น 90° แล้วดันหน้า (ถ้าไม่ผ่าน: กด B หรือ Pinpoint)", "หุ่นยังวิ่งออกจากคนขับ"],
+      ["T5", "turret สุดซ้าย / ขวา", "หมุน turret สุดทั้งสองด้าน (ถ้าไม่ผ่าน: ค่าลิมิต turret)", "หยุดเองที่ลิมิต"],
+      ["T6", "เข็นหุ่นตอน INIT AUTO", "INIT AUTO แล้วเข็นหุ่นหน้า ซ้าย หมุนซ้าย (ถ้าไม่ผ่าน: ทิศล้อ Pinpoint)", "หน้า X+ · ซ้าย Y+ · หมุนซ้าย H+"],
+      ["T7", "AUTO 4-B 10 รอบ", "รัน AUTO 4-B 10 รอบ นับรอบที่จอดใน LOADING ZONE (ถ้าไม่ผ่าน: ระยะในเมนู)", "จอดใน LOADING ZONE ≥ 9/10"],
+      ["T8", "AUTO 4-B ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรัน AUTO 4-B (ถ้าไม่ผ่าน: ค่าความเร็ว)", "ขึ้น TIMED · ไปใกล้ LOADING ZONE"],
+      ["T9", "AUTO 5-A", "รัน AUTO 5-A (ถ้าไม่ผ่าน: ระยะ forward)", "ออกจากกำแพงแล้วหยุด"],
+      ["T10", "Shot Table Tuning", "ยิง 1 ลูกต่อ RT 20 ลูกต่อระยะ (ถ้าไม่ผ่าน: กล้อง · ทิศเล็ง · เวลาป้อน)", "RT = 1 ลูก · เข้า ≥ 12/20"],
+      ["T11", "AUTO 3-D 10 รอบ", "รัน AUTO 3-D 10 รอบ (ถ้าไม่ผ่าน: RPM · hood · เลข tag)", "จบก่อน 27 วิ · PARK ≥ 9/10"],
+      ["T12", "AUTO 3-D บังกล้อง / เลือกสีผิด", "บังกล้องหรือเลือกสีผิดแล้วรัน AUTO 3-D", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
+      ["T13", "AUTO 1-E 10 รอบ", "รัน AUTO 1-E 10 รอบ (ถ้าไม่ผ่าน: จุด SPOT / GARDEN)", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"],
+      ["T14", "AUTO 2-G / 7-I / 6-C กับพันธมิตร", "รันแผนร่วมกับพันธมิตร (ถ้าไม่ผ่าน: delay · I_WAIT_S)", "ไม่ชนกัน · ยิงตามลำดับ"]
+    ]}
+  ];
+
+  var COLS = ["✓", "รหัส", "รายการ", "How ต้องทำอย่างไร", "Expected result ควรได้อะไร", "ผล", "Remark"];
+
+  var state = {};
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "{}");
+      if (o && typeof o === "object") state = o;
+    } catch (e) { state = {}; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); flash("บันทึกแล้ว"); }
+    catch (e) { flash("บันทึกในเครื่องนี้ไม่ได้ (ดูเมนูความเป็นส่วนตัวของเบราว์เซอร์)"); }
+  }
+  var flashT = null;
+  function flash(msg) {
+    var el = document.getElementById("saveMsg");
+    el.textContent = msg;
+    clearTimeout(flashT);
+    flashT = setTimeout(function () { el.textContent = ""; }, 2000);
+  }
+
+  function cell(tag, text, cls, label) {
+    var td = document.createElement(tag === "th" ? "th" : "td");
+    if (cls) td.className = cls;
+    if (label) td.setAttribute("data-l", label);
+    td.textContent = text;
+    return td;
+  }
+
+  function build() {
+    var host = document.getElementById("groups");
+    host.textContent = "";
+    GROUPS.forEach(function (grp) {
+      var card = document.createElement("section");
+      card.className = "card";
+      card.style.marginBottom = "16px";
+      var h = document.createElement("h2");
+      var t = document.createElement("span");
+      t.textContent = grp.g;
+      h.appendChild(t);
+      card.appendChild(h);
+      if (grp.note) {
+        var n = document.createElement("p");
+        n.className = "note";
+        n.textContent = grp.note;
+        card.appendChild(n);
+      }
+      var wrap = document.createElement("div");
+      wrap.className = "tbl";
+      var tbl = document.createElement("table");
+      var thead = document.createElement("thead");
+      var tr0 = document.createElement("tr");
+      COLS.forEach(function (c) { tr0.appendChild(cell("th", c)); });
+      thead.appendChild(tr0);
+      tbl.appendChild(thead);
+      var tb = document.createElement("tbody");
+      grp.rows.forEach(function (r) {
+        var id = r[0];
+        var tr = document.createElement("tr");
+        tr.setAttribute("data-id", id);
+
+        var tdCk = document.createElement("td");
+        tdCk.className = "ck";
+        tdCk.setAttribute("data-l", "✓");
+        var ck = document.createElement("input");
+        ck.type = "checkbox";
+        ck.setAttribute("aria-label", "ติ๊กทำแล้ว " + id);
+        tdCk.appendChild(ck);
+        tr.appendChild(tdCk);
+
+        tr.appendChild(cell("td", id, "id", "รหัส"));
+        tr.appendChild(cell("td", r[1], "t", "รายการ"));
+        tr.appendChild(cell("td", r[2], "how", "How"));
+        tr.appendChild(cell("td", r[3], "exp", "Expected"));
+
+        var tdRs = document.createElement("td");
+        tdRs.className = "rs";
+        tdRs.setAttribute("data-l", "ผล");
+        var sel = document.createElement("select");
+        sel.setAttribute("aria-label", "ผลของ " + id);
+        [["", "— ยังไม่ทดสอบ"], ["pass", "ผ่าน"], ["fail", "ไม่ผ่าน"]].forEach(function (o) {
+          var op = document.createElement("option");
+          op.value = o[0];
+          op.textContent = o[1];
+          sel.appendChild(op);
+        });
+        tdRs.appendChild(sel);
+        tr.appendChild(tdRs);
+
+        var tdRm = document.createElement("td");
+        tdRm.className = "rm";
+        tdRm.setAttribute("data-l", "Remark");
+        var rm = document.createElement("input");
+        rm.type = "text";
+        rm.placeholder = "เช่น ค่า, ปัญหาที่เจอ";
+        rm.setAttribute("aria-label", "Remark " + id);
+        tdRm.appendChild(rm);
+        tr.appendChild(tdRm);
+
+        ck.addEventListener("change", function () { set(id, "c", ck.checked); });
+        sel.addEventListener("change", function () { set(id, "r", sel.value); });
+        rm.addEventListener("input", function () { set(id, "m", rm.value); });
+
+        tb.appendChild(tr);
+      });
+      tbl.appendChild(tb);
+      wrap.appendChild(tbl);
+      card.appendChild(wrap);
+      host.appendChild(card);
+    });
+    paint();
+  }
+
+  function set(id, key, val) {
+    var s = state[id] || { c: false, r: "", m: "" };
+    s[key] = val;
+    state[id] = s;
+    save();
+    paint();
+  }
+
+  function rowsAll() {
+    var out = [];
+    GROUPS.forEach(function (g) { g.rows.forEach(function (r) { out.push({ id: r[0], g: g.g, r: r }); }); });
+    return out;
+  }
+
+  function paint() {
+    var all = rowsAll();
+    var done = 0, pass = 0, fail = 0;
+    all.forEach(function (x) {
+      var s = state[x.id] || {};
+      if (s.c) done++;
+      if (s.r === "pass") pass++;
+      if (s.r === "fail") fail++;
+    });
+    var total = all.length;
+    document.getElementById("sTot").textContent = total;
+    document.getElementById("sDone").textContent = done;
+    document.getElementById("sPass").textContent = pass;
+    document.getElementById("sFail").textContent = fail;
+    document.getElementById("sTodo").textContent = total - pass - fail;
+    document.getElementById("bP").style.width = (total ? (pass / total * 100) : 0) + "%";
+    document.getElementById("bF").style.width = (total ? (fail / total * 100) : 0) + "%";
+
+    var mode = document.getElementById("fil").value;
+    document.querySelectorAll("tr[data-id]").forEach(function (tr) {
+      var id = tr.getAttribute("data-id");
+      var s = state[id] || { c: false, r: "", m: "" };
+      tr.classList.toggle("pass", s.r === "pass");
+      tr.classList.toggle("fail", s.r === "fail");
+      var show = mode === "all" || (mode === "todo" && s.r !== "pass" && s.r !== "fail") || (mode === "fail" && s.r === "fail") || (mode === "pass" && s.r === "pass");
+      tr.classList.toggle("hide", !show);
+      var ck = tr.querySelector("input[type=checkbox]");
+      var sel = tr.querySelector("select");
+      var rm = tr.querySelector("input[type=text]");
+      if (ck && ck.checked !== !!s.c) ck.checked = !!s.c;
+      if (sel && sel.value !== (s.r || "")) sel.value = s.r || "";
+      if (rm && rm.value !== (s.m || "")) rm.value = s.m || "";
+    });
+  }
+
+  function csvField(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function exportCsv() {
+    var lines = [["รหัส", "กลุ่ม", "รายการ", "How", "Expected result", "✓", "ผล", "Remark"].map(csvField).join(",")];
+    rowsAll().forEach(function (x) {
+      var s = state[x.id] || {};
+      var res = s.r === "pass" ? "ผ่าน" : s.r === "fail" ? "ไม่ผ่าน" : "ยังไม่ทดสอบ";
+      lines.push([x.id, x.g, x.r[1], x.r[2], x.r[3], s.c ? "ติ๊กแล้ว" : "", res, s.m || ""].map(csvField).join(","));
+    });
+    var blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "nbgears-checklist-" + stamp + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  function resetAll() {
+    if (!window.confirm("ล้างผลทั้งหมดในเครื่องนี้ใช่ไหม (ดาวน์โหลด CSV ไว้ก่อนได้)")) return;
+    state = {};
+    save();
+    paint();
+    build();
+    flash("ล้างผลแล้ว");
+  }
+
+  document.getElementById("bCsv").addEventListener("click", exportCsv);
+  document.getElementById("bPrint").addEventListener("click", function () { window.print(); });
+  document.getElementById("bReset").addEventListener("click", resetAll);
+  document.getElementById("fil").addEventListener("change", paint);
+
+  load();
+  build();
+})();
+</script>
+</body>
+</html>
