@@ -38,7 +38,8 @@ h2 .n{font-family:var(--mono);font-size:13px;color:var(--accent)}
 p{margin:0}
 .mut{color:var(--muted)}
 a{color:var(--accent)}
-.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 64px;display:grid;gap:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 64px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.wrap > *,#app,#groups{min-width:0}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
 .links{display:flex;gap:8px;flex-wrap:wrap}
 .links a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--panel)}
@@ -63,13 +64,13 @@ table{border-collapse:collapse;width:100%;min-width:900px;font-size:14px}
 th,td{text-align:left;padding:8px 9px;border-top:1px solid var(--line);vertical-align:top}
 thead th{border-top:0;background:var(--accent-soft);font-family:var(--display);font-weight:600;font-size:13.5px;position:sticky;top:0}
 td.id{font-family:var(--mono);color:var(--accent);white-space:nowrap;font-size:13px}
-td.t{font-weight:600;min-width:170px}
+td.t{font-weight:600;min-width:140px}
 td.ck{text-align:center}
 td.ck input{width:20px;height:20px;accent-color:var(--good)}
-td.how{min-width:260px}
-td.exp{min-width:220px}
+td.how{min-width:220px}
+td.exp{min-width:180px}
 td.rs select{min-width:96px}
-td.rm input{width:100%;min-width:160px}
+td.rm input{width:100%;min-width:130px}
 tr.pass td{background:var(--good-soft)}
 tr.fail td{background:var(--bad-soft)}
 tr.hide{display:none}
@@ -79,7 +80,7 @@ tr.hide{display:none}
 #locked{display:none;text-align:center;padding:40px 16px}
 #locked.on{display:block}
 #app.off{display:none}
-.note{font-size:13px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:640px){
   .wrap{padding:10px}
   table{min-width:0}
@@ -116,7 +117,7 @@ tr.hide{display:none}
     <div class="top">
       <div>
         <h1>เช็กลิสต์วัดค่า และทดสอบบนหุ่น</h1>
-        <p class="mut" style="margin-top:6px">ทำตามลำดับ 0 → 4 แล้วทดสอบ T1–T14 · ติ๊ก ✓ เมื่อทำเสร็จ · เลือกผล ผ่าน / ไม่ผ่าน · จดรายละเอียดใน Remark</p>
+        <p class="mut" style="margin-top:6px">ลง APK แล้วทำตามลำดับ 0 → 4 → AUTO 7 แผน → T1–T14 · ติ๊ก ✓ เมื่อทำเสร็จ · เลือกผล ผ่าน / ไม่ผ่าน · จดรายละเอียดใน Remark</p>
         <p class="note" style="margin-top:4px">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ (ไม่ส่งขึ้นเซิร์ฟเวอร์) ใช้ "ส่งออก CSV" เพื่อเอาไปรวมกับเครื่องอื่น</p>
       </div>
       <div class="links">
@@ -165,6 +166,14 @@ tr.hide{display:none}
   document.getElementById("app").classList.remove("off");
 
   var GROUPS = [
+    { g: "ลง APK และตรวจรายชื่อ OpMode", note: "ไฟล์ NBGEARS-TeamCode-debug-2026-12-05.apk (FTC 11.0) · ทำครั้งเดียวหลังลงโค้ดชุดใหม่", rows: [
+      ["P-1", "ลง APK ลงโทรศัพท์ RC", "เปิด USB debugging บน RC ต่อสาย USB เข้าเครื่องที่มี APK แล้วสั่ง adb install -r NBGEARS-TeamCode-debug-2026-12-05.apk", "ขึ้น Success และแอป FTC Robot Controller เปิดได้"],
+      ["P-2", "รายชื่อ TeleOp บน Driver Station", "เปิดรายการ TeleOp บน Driver Station", "เห็น Mecanum Drive Control Field Centric, Shot Table Tuning, PID flywheel Tuning · ไม่เห็นตัวเก่า (Test Drive Control, TestLoader, Servo, Mecanum Drive Control)"],
+      ["P-3", "รายชื่อ AUTO 7 แผน (กลุ่ม Match)", "เปิดรายการ Autonomous บน Driver Station", "เห็นครบ 7 ตัว: AUTO 5-A LEAVE · AUTO 4-B LEAVE+PARK · AUTO 6-C PRELOAD ONLY · AUTO 3-D PRELOAD+PARK · AUTO 1-E PRELOAD+GARDEN+PARK · AUTO 2-G WE TIP FIRST, PARTNER B · AUTO 7-I PARTNER TIPS FIRST"],
+      ["P-4", "เมนู INIT ของ AUTO", "เลือก AUTO ตัวใดก็ได้ กด INIT · gamepad1 dpad ขึ้น/ลง = เลือกแถว, ซ้าย/ขวา = เปลี่ยนค่า, X = RED, B = BLUE", "บรรทัดบนแสดงชื่อแผนและสี · แถว delay (0–10 วิ ทีละ 0.5), forward, strafe right เปลี่ยนค่าได้ · Pinpoint X Y H ราว 0"],
+      ["P-5", "คำเตือนเลข tag ก่อนแข่ง", "INIT แผนที่มีการยิง (เช่น 6-C) ตอนยังไม่ใส่เลข tag", "ขึ้นคำเตือน !! CELL A tag IDs not set: will NOT shoot (PARK only) · ใส่เลขแล้วคำเตือนต้องหาย"],
+      ["P-6", "TeleOp ถูกเลือกให้หลังจบ AUTO", "รัน AUTO ตัวใดก็ได้จนจบ (หรือกด Stop)", "Driver Station เลือก Mecanum Drive Control Field Centric ให้เอง (preselectTeleOp)"]
+    ]},
     { g: "ขั้น 0 · ตรวจก่อนวัด", rows: [
       ["0.1", "ชื่อ config ตรงกับโค้ด", "RC → Configure เทียบชื่อทุกตัว: FL-Motor, BL-Motor, FR-Motor, BR-Motor, Intake-Motor, TR-Motor, LTF, RTF, LTS, RTS, LTuS, RTuS, Pinpoint Odometry, limelight3A", "ทุกชื่อตรง ไม่มีข้อความ not found ตอน INIT"],
       ["0.2", "INIT ไม่ error", "ยกล้อให้ลอย เลือก TeleOp แล้วกด INIT", "ขึ้น Initialized ไม่มี error สีแดงบน Driver Station"],
@@ -184,7 +193,7 @@ tr.hide{display:none}
       ["2.3", "CAMERA_ANGLE_DEG", "วัดมุมเงยจากแนวนอน (ไม้ฉากหรือแอปวัดมุม)", "ค่าในโค้ดตรงกับที่วัด"],
       ["2.4", "TAG_HEIGHT_CM", "วัดจากพื้นถึงกึ่งกลางแท็กบน CELL", "ค่าในโค้ดตรงกับที่วัด"],
       ["2.5", "ระยะที่คำนวณได้ (getDistance)", "วางหุ่นที่ 100, 150, 200 ซม. ตามตลับเมตร แล้วอ่านค่า distance บนจอ", "ค่าที่แสดงใกล้ระยะจริง ถ้าคลาดมาก ให้ตรวจข้อ 2.2–2.4 ก่อน"],
-      ["2.6", "เลข tag ของ CELL A / B (สีแดงและน้ำเงิน)", "หันกล้องไปที่ CELL แต่ละอัน ดูเลขแท็กบนจอ", "เลขตรงกับที่ตั้งใน setTarget / idsSet · สีผิดหรือไม่มีเลข = ไม่ยิง"]
+      ["2.6", "เลข tag ของ CELL A / B (สีแดงและน้ำเงิน)", "หันกล้องไปที่ CELL แต่ละอัน ดูเลขแท็กบนจอ แล้วใส่ใน RED_CELL_A_IDS, RED_CELL_B_IDS, BLUE_CELL_A_IDS, BLUE_CELL_B_IDS (LimeLightDistance)", "เลขตรงกับที่ใส่ในโค้ด · สีผิดหรือไม่มีเลข = ไม่ยิง"]
     ]},
     { g: "ขั้น 3 · ระบบยิง", rows: [
       ["3.1", "TICKS_PER_REV (flywheel)", "ดูป้ายมอเตอร์ flywheel ค่า 28 ใช้กับมอเตอร์ตรง 1:1 ถ้ามีอัตราทดต้องคูณเพิ่ม · เทียบ rpm บนจอกับเครื่องวัด rpm", "rpm บนจอใกล้ rpm จริง"],
@@ -197,13 +206,13 @@ tr.hide{display:none}
     { g: "ขั้น 4 · ตารางยิงและค่า AUTO", rows: [
       ["4.1", "ShotTable 4 ระยะ แล้ว MEASURED = true (T10)", "ทำ Shot Table Tuning ที่ 4 ระยะ บันทึก rpm / hood ที่ดีที่สุดของแต่ละระยะ", "แต่ละระยะเข้า ≥ 12/20 แล้วค่อยตั้ง MEASURED = true"],
       ["4.2", "AUTO_RPM / AUTO_HOOD_DEG", "ยิงจาก SPOT_C 20 ลูก แล้วนับ", "เข้าตามเกณฑ์ที่ทีมตกลงไว้ (อ้างอิง ≥ 12/20 ตาม T10)"],
-      ["4.3", "I_WAIT_S (ตกลงกับพันธมิตร)", "ซ้อม AUTO 2-G ร่วมกับพันธมิตร", "ไม่ชนกัน ยิงตามลำดับ (T14)"]
+      ["4.3", "I_WAIT_S ของแผน 7-I (ค่าเริ่ม 3.5 วิ)", "ซ้อม AUTO 7-I กับพันธมิตร จับเวลาจากเริ่มจน HIVE ที่พันธมิตรยิง TIP นิ่ง แล้วใส่ใน AutoI_PartnerFirst", "เรายิงหลัง HIVE นิ่งแล้ว ไม่ชนกัน (T14)"]
     ]},
-    { g: "แผน AUTO 5 แผนพื้นฐาน · แยกทำทีละแผน (A, B, C, D, E)", note: "ทำแผน A ให้ผ่านทั้งหมดก่อนแล้วค่อยไปแผน B และต่อ ๆ ไป · ชื่อ OpMode ตรงกับที่ขึ้นบน Driver Hub", rows: [
-      ["A-1", "แผน A · 5-A LEAVE: ตั้งค่าและเลือก OpMode", "เลือก OpMode \"AUTO 5-A LEAVE\" ตั้ง delay ใน INIT (ค่าเริ่ม 2 วินาที) แล้ว INIT", "จอแสดงชื่อ OpMode และค่า delay ที่ตั้งไว้"],
+    { g: "แผน AUTO พื้นฐาน 5 แผน · แยกทำทีละแผน (A, B, C, D, E)", note: "ทำแผน A ให้ผ่านทั้งหมดก่อนแล้วค่อยไปแผน B และต่อ ๆ ไป · ชื่อ OpMode ตรงกับที่ขึ้นบน Driver Hub", rows: [
+      ["A-1", "แผน A · 5-A LEAVE: ตั้งค่าและเลือก OpMode", "เลือก OpMode \"AUTO 5-A LEAVE\" กด INIT แล้วตั้งแถว delay ในเมนู (ค่าเริ่มในโค้ด = 0 วิ แผนแนะนำราว 2 วิ)", "จอแสดงชื่อแผน สี และค่า delay ที่ตั้งไว้"],
       ["A-2", "แผน A · 5-A LEAVE: วิ่งออกจากกำแพง", "วางหุ่นแตะกำแพงตามเทปจุดเริ่ม กด Start แล้วดูหุ่น", "วิ่งตรงออกจากกำแพง 12–24 นิ้ว หยุดเองราว 3.6 วินาที ไม่แตะกำแพงอีก (T9)"],
       ["A-3", "แผน A · 5-A LEAVE: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่ออกได้โดยไม่แตะกำแพง", "ผ่านตามเกณฑ์ T9 ก่อนไปแผน B"],
-      ["B-1", "แผน B · 4-B LEAVE+PARK: ตั้งระยะ", "เลือก OpMode \"AUTO 4-B LEAVE+PARK\" ตั้ง forwardIn และ strafeRightIn จากข้อ 1.3 และ 1.4 แล้ว INIT", "ค่าที่ตั้งตรงกับระยะที่วัดจากเทป"],
+      ["B-1", "แผน B · 4-B LEAVE+PARK: ตั้งระยะ", "เลือก OpMode \"AUTO 4-B LEAVE+PARK\" กด INIT แล้วตั้งแถว forward และ strafe right ในเมนูตามข้อ 1.3 และ 1.4", "ค่าที่ตั้งตรงกับระยะที่วัดจากเทป"],
       ["B-2", "แผน B · 4-B LEAVE+PARK: ไป PARK", "วางหุ่นที่เทปจุดเริ่ม กด Start แล้วจับเวลา", "ถึง PARK (−55, −35) ราว 2.8 วินาที หยุดนิ่ง ทับ LOADING ZONE บางส่วน"],
       ["B-3", "แผน B · 4-B LEAVE+PARK: ห้ามแตะกำแพง", "ดูระหว่างวิ่งว่าหุ่นแตะกำแพงแดงหรือไม่", "ไม่แตะกำแพง (ถ้าแตะจะเสีย LEAVE)"],
       ["B-4", "แผน B · 4-B LEAVE+PARK: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่จอดใน LOADING ZONE (ตามเกณฑ์ T7)", "จอดใน LOADING ZONE ≥ 9/10"],
@@ -225,6 +234,16 @@ tr.hide{display:none}
       ["E-4", "แผน E · 1-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 2 ที่ SPOT_G (ตาม T13)", "วิ่งไป SPOT_G ราว 11.6–14.5 วินาที แล้วยิงลูกที่เก็บจาก GARDEN ใส่ CELL ที่หงายอยู่", "ยิงรอบที่ 2 เสร็จราว 16.3 วินาที (รวมเป็น 2 รอบตาม T13) ไม่ชนพันธมิตร"],
       ["E-5", "แผน E · 1-E PRELOAD+GARDEN+PARK: PARK และเวลาเผื่อ", "วิ่งไป PARK ราว 16.3–19.4 วินาที", "จอดใน LOADING ZONE และยังมีเวลาเผื่อราว 10 วินาที"],
       ["E-6", "แผน E · 1-E PRELOAD+GARDEN+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T13", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"]
+    ]},
+    { g: "แผน AUTO กับพันธมิตร 2 แผน (G, I) · ทำหลังผ่านแผน A–E", note: "ต้องซ้อมกับพันธมิตรจริง ตกลงว่าใครยิง CELL ไหนก่อน และทางวิ่งไม่ทับกัน", rows: [
+      ["G-1", "แผน G · 2-G WE TIP FIRST, PARTNER B: ตั้งค่า", "เลือก OpMode \"AUTO 2-G WE TIP FIRST, PARTNER B\" ใส่เลข tag ทั้ง CELL A และ B ของสีเรา แล้ว INIT", "ไม่มีคำเตือน tag (ถ้าไม่มีเลข CELL B จะข้ามนัดที่ยิง CELL B)"],
+      ["G-2", "แผน G: ตกลงกับพันธมิตร", "บอกพันธมิตรว่าเรายิง CELL A ก่อน ให้รอราว 3 วิ แล้วยิง pre-load ใส่ CELL B และไม่เข้าทาง PARK ของเรา", "ตกลงเวลาและทางวิ่งชัดเจน (จดใน Remark)"],
+      ["G-3", "แผน G: รันจริง", "เรายิง pre-load ใส่ CELL A (TIP 1) → เก็บ GARDEN → ยิง CELL B → PARK", "ยิงตามลำดับ ไม่ชนพันธมิตร และ PARK ทันเวลา"],
+      ["G-4", "แผน G: รัน 10 รอบกับพันธมิตร", "รัน 10 รอบ ตามเกณฑ์ T14", "ไม่ชนกัน · ยิงตามลำดับ"],
+      ["I-1", "แผน I · 7-I PARTNER TIPS FIRST: ตั้งค่า", "เลือก OpMode \"AUTO 7-I PARTNER TIPS FIRST\" ตรวจ I_WAIT_S จากข้อ 4.3 และเลข tag CELL B แล้ว INIT", "ค่า I_WAIT_S ตรงกับที่วัดกับพันธมิตร"],
+      ["I-2", "แผน I: ตกลงกับพันธมิตร", "พันธมิตรยิง CELL A ก่อน (TIP 1) เรายิง CELL B", "ตกลงลำดับและเวลาชัดเจน (จดใน Remark)"],
+      ["I-3", "แผน I: รันจริง", "รอ delay + I_WAIT_S → ยิง pre-load ใส่ CELL B → เก็บ GARDEN → ยิง CELL ที่หงายอยู่ → PARK", "ไม่ยิงใส่ HIVE ที่กำลังพลิก และ PARK ทันเวลา"],
+      ["I-4", "แผน I: รัน 10 รอบกับพันธมิตร", "รัน 10 รอบ ตามเกณฑ์ T14", "ไม่ชนกัน · ยิงตามลำดับ"]
     ]},
     { g: "ทดสอบบนหุ่น T1–T14", note: "ถ้าไม่ผ่าน ให้เช็กสิ่งที่อยู่ในวงเล็บหลัง \"ถ้าไม่ผ่าน\" ก่อน", rows: [
       ["T1", "เปิด TeleOp กด INIT (ยกล้อ)", "ยกล้อให้ลอย เปิด TeleOp กด INIT (ถ้าไม่ผ่าน: ชื่อ config)", "ไม่มี error · Pinpoint READY"],
