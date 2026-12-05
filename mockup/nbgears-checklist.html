@@ -166,15 +166,18 @@ tr.hide{display:none}
   document.getElementById("app").classList.remove("off");
 
   var GROUPS = [
-    { g: "ลง APK และตรวจรายชื่อ OpMode", note: "ไฟล์ NBGEARS-TeamCode-debug-2026-12-05.apk (FTC 11.0) ชุดใหม่ build 5 ธ.ค. 2569 07:51 · 53.7 MB · เพิ่มปิดทุกมอเตอร์ตอน STOP, hood ไม่กระโดด, ตั้งทิศ stick hood ได้ · ถ้าเคยลงตัวก่อนหน้าแล้ว ให้ลงตัวนี้ทับ แล้วทำกลุ่มนี้ใหม่ทั้งหมด", rows: [
-      ["P-1", "ลง APK ลงโทรศัพท์ RC", "เปิด USB debugging บน RC ต่อสาย USB เข้าเครื่องที่มี APK แล้วสั่ง adb install -r NBGEARS-TeamCode-debug-2026-12-05.apk", "ขึ้น Success และแอป FTC Robot Controller เปิดได้ · ไฟล์ขนาด 53.7 MB (ตัวเก่าที่ยังไม่มีการแก้ 5 ธ.ค. ให้ลบทิ้ง)"],
-      ["P-2", "รายชื่อ TeleOp บน Driver Station", "เปิดรายการ TeleOp บน Driver Station", "เห็น Mecanum Drive Control Field Centric, Shot Table Tuning, PID flywheel Tuning · ไม่เห็นตัวเก่า (Test Drive Control, TestLoader, Servo, Mecanum Drive Control)"],
-      ["P-3", "รายชื่อ AUTO 7 แผน (กลุ่ม Match)", "เปิดรายการ Autonomous บน Driver Station", "เห็นครบ 7 ตัว: AUTO 5-A LEAVE · AUTO 4-B LEAVE+PARK · AUTO 6-C PRELOAD ONLY · AUTO 3-D PRELOAD+PARK · AUTO 1-E PRELOAD+GARDEN+PARK · AUTO 2-G WE TIP FIRST, PARTNER B · AUTO 7-I PARTNER TIPS FIRST"],
+    { g: "ลง APK และตรวจรายชื่อ OpMode", note: "ไฟล์ NBGEARS-TeamCode-debug-2026-12-05-merged.apk (FTC 11.1 · 53.7 MB · build 5 ธ.ค. 2569 12:15) = โค้ดเรา + ค่าจูน Road Runner จากโปรเจกต์ 22999 + TeleOp Drive ของ 22999 + การหยุดทุกมอเตอร์ตอน STOP · ลงตัวนี้ทับตัวเดิม แล้วทำกลุ่มนี้ใหม่ทั้งหมด", rows: [
+      ["P-1", "ลง APK ลงโทรศัพท์ RC", "เปิด USB debugging บน RC ต่อสาย USB เข้าเครื่องที่มี APK แล้วสั่ง adb install -r NBGEARS-TeamCode-debug-2026-12-05-merged.apk", "ขึ้น Success และแอป FTC Robot Controller เปิดได้ (เวอร์ชัน 11.1) · ไฟล์ขนาด 53.7 MB"],
+      ["P-2", "รายชื่อ TeleOp บน Driver Station", "เปิดรายการ TeleOp บน Driver Station", "เห็น Mecanum Drive Control Field Centric, TeleOp Drive, Shot Table Tuning, PID flywheel Tuning · ไม่เห็นตัวเก่า (Test Drive Control, TestLoader, Servo, Mecanum Drive Control) และไม่เห็น OpMode จูน Road Runner (ปิดไว้)"],
+      ["P-3", "รายชื่อ AUTO (กลุ่ม Match)", "เปิดรายการ Autonomous บน Driver Station", "เห็น 5 ตัว: AUTO 1-D PRELOAD+PARK · AUTO 2-B LEAVE+PARK · AUTO 3-A LEAVE · AUTO 4-C PRELOAD ONLY · AUTO 5-I PARTNER TIPS FIRST · ไม่เห็น 6-E และ 7-G (ปิดไว้ในชุดนี้)"],
       ["P-4", "เมนู INIT ของ AUTO", "เลือก AUTO ตัวใดก็ได้ กด INIT · gamepad1 dpad ขึ้น/ลง = เลือกแถว, ซ้าย/ขวา = เปลี่ยนค่า, X = RED, B = BLUE", "บรรทัดบนแสดงชื่อแผนและสี · แถว delay (0–10 วิ ทีละ 0.5), forward, strafe right เปลี่ยนค่าได้ · Pinpoint X Y H ราว 0"],
-      ["P-5", "คำเตือนเลข tag ก่อนแข่ง", "INIT แผนที่มีการยิง (เช่น 6-C) ตอนยังไม่ใส่เลข tag", "ขึ้นคำเตือน !! CELL A tag IDs not set: will NOT shoot (PARK only) · ใส่เลขแล้วคำเตือนต้องหาย"],
+      ["P-5", "คำเตือนเลข tag ก่อนแข่ง", "INIT แผนที่มีการยิง (เช่น 4-C) ตอนยังไม่ใส่เลข tag", "ขึ้นคำเตือน !! CELL A tag IDs not set: will NOT shoot (PARK only) · ใส่เลขแล้วคำเตือนต้องหาย"],
       ["P-6", "TeleOp ถูกเลือกให้หลังจบ AUTO", "รัน AUTO ตัวใดก็ได้จนจบ (หรือกด Stop)", "Driver Station เลือก Mecanum Drive Control Field Centric ให้เอง (preselectTeleOp)"],
       ["P-7", "กด STOP แล้วทุกอย่างหยุด (ยกล้อ)", "ยกล้อให้ลอย เปิด TeleOp → Start → เปิด intake (A), flywheel (X), ค้าง feeder (RT) และขยับ stick ขับ แล้วกด STOP บน Driver Station", "ล้อ intake feeder turret หยุดทันที · flywheel ไหลหยุดเอง (ไม่เบรก) · ทำซ้ำกับ Shot Table Tuning ได้ผลเหมือนกัน"],
-      ["P-8", "ทิศ stick ของ hood", "gamepad2 ดัน stick ขวาลง ดูค่า Hood (deg) บนจอ แล้วถามคนขับว่าถนัดทิศนี้ไหม", "ดันลง = องศาเพิ่ม · ถ้าอยากให้ดันขึ้นแล้วองศาเพิ่ม ตั้ง HOOD_STICK_SIGN = -1.0 ใน TestMecanumFieldCentric แล้ว build ใหม่"]
+      ["P-8", "ทิศ stick ของ hood", "gamepad2 ดัน stick ขวาลง ดูค่า Hood (deg) บนจอ แล้วถามคนขับว่าถนัดทิศนี้ไหม", "ดันลง = องศาเพิ่ม · ถ้าอยากให้ดันขึ้นแล้วองศาเพิ่ม ตั้ง HOOD_STICK_SIGN = -1.0 ใน TestMecanumFieldCentric แล้ว build ใหม่"],
+      ["P-9", "TeleOp Drive (จากโปรเจกต์ 22999)", "เลือก TeleOp Drive กด INIT แล้วกด Start ขับไปมา (ยกล้อก่อนครั้งแรก)", "ขับแบบ robot-centric ได้ · turret ค้างตรงหน้า · จอเตือนว่าเป้าของปุ่ม Y ยังเป็นค่าเกม DECODE · ห้ามใช้ Y ในแมตช์จนกว่าจะใส่ตำแหน่ง CELL ของ BIOBUZZ"],
+      ["P-10", "ปุ่มเลือกสีไม่เหมือนกัน", "บอก Driver ให้รู้ก่อนแมตช์", "AUTO และ Mecanum Drive Control Field Centric: X = RED, B = BLUE · TeleOp Drive: X = BLUE, B = RED (กลับกัน)"],
+      ["P-11", "ชื่ออุปกรณ์ใน config", "เปิด INIT ของ AUTO และ TeleOp ทั้งสองตัว ดูข้อความบนจอ", "ไม่มีข้อความว่าหาอุปกรณ์ไม่เจอ · โค้ดเรารับได้ทั้งชื่อชุดเดิมและชื่อชุด 22999 แต่ TeleOp Drive ใช้ได้กับชื่อชุด 22999 เท่านั้น (leftFront, leftBack, rightBack, rightFront, turrot, limelight, pinpoint, imu)"]
     ]},
     { g: "ขั้น 0 · ตรวจก่อนวัด", rows: [
       ["0.1", "ชื่อ config ตรงกับโค้ด", "RC → Configure เทียบชื่อทุกตัว: FL-Motor, BL-Motor, FR-Motor, BR-Motor, Intake-Motor, TR-Motor, LTF, RTF, LTS, RTS, LTuS, RTuS, Pinpoint Odometry, limelight3A", "ทุกชื่อตรง ไม่มีข้อความ not found ตอน INIT"],
@@ -208,41 +211,41 @@ tr.hide{display:none}
     { g: "ขั้น 4 · ตารางยิงและค่า AUTO", rows: [
       ["4.1", "ShotTable 4 ระยะ แล้ว MEASURED = true (T10)", "ทำ Shot Table Tuning ที่ 4 ระยะ บันทึก rpm / hood ที่ดีที่สุดของแต่ละระยะ", "แต่ละระยะเข้า ≥ 12/20 แล้วค่อยตั้ง MEASURED = true"],
       ["4.2", "AUTO_RPM / AUTO_HOOD_DEG", "ยิงจาก SPOT_C 20 ลูก แล้วนับ", "เข้าตามเกณฑ์ที่ทีมตกลงไว้ (อ้างอิง ≥ 12/20 ตาม T10)"],
-      ["4.3", "I_WAIT_S ของแผน 7-I (ค่าเริ่ม 3.5 วิ)", "ซ้อม AUTO 7-I กับพันธมิตร จับเวลาจากเริ่มจน HIVE ที่พันธมิตรยิง TIP นิ่ง แล้วใส่ใน AutoI_PartnerFirst", "เรายิงหลัง HIVE นิ่งแล้ว ไม่ชนกัน (T14)"]
+      ["4.3", "I_WAIT_S ของแผน 5-I (ค่าเริ่ม 3.5 วิ)", "ซ้อม AUTO 5-I กับพันธมิตร จับเวลาจากเริ่มจน HIVE ที่พันธมิตรยิง TIP นิ่ง แล้วใส่ใน AutoI_PartnerFirst", "เรายิงหลัง HIVE นิ่งแล้ว ไม่ชนกัน (T14)"]
     ]},
     { g: "แผน AUTO พื้นฐาน 5 แผน · แยกทำทีละแผน (A, B, C, D, E)", note: "ทำแผน A ให้ผ่านทั้งหมดก่อนแล้วค่อยไปแผน B และต่อ ๆ ไป · ชื่อ OpMode ตรงกับที่ขึ้นบน Driver Hub", rows: [
-      ["A-1", "แผน A · 5-A LEAVE: ตั้งค่าและเลือก OpMode", "เลือก OpMode \"AUTO 5-A LEAVE\" กด INIT แล้วตั้งแถว delay ในเมนู (ค่าเริ่มในโค้ด = 0 วิ แผนแนะนำราว 2 วิ)", "จอแสดงชื่อแผน สี และค่า delay ที่ตั้งไว้"],
-      ["A-2", "แผน A · 5-A LEAVE: วิ่งออกจากกำแพง", "วางหุ่นแตะกำแพงตามเทปจุดเริ่ม กด Start แล้วดูหุ่น", "วิ่งตรงออกจากกำแพง 12–24 นิ้ว หยุดเองราว 3.6 วินาที ไม่แตะกำแพงอีก (T9)"],
-      ["A-3", "แผน A · 5-A LEAVE: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่ออกได้โดยไม่แตะกำแพง", "ผ่านตามเกณฑ์ T9 ก่อนไปแผน B"],
-      ["B-1", "แผน B · 4-B LEAVE+PARK: ตั้งระยะ", "เลือก OpMode \"AUTO 4-B LEAVE+PARK\" กด INIT แล้วตั้งแถว forward และ strafe right ในเมนูตามข้อ 1.3 และ 1.4", "ค่าที่ตั้งตรงกับระยะที่วัดจากเทป"],
-      ["B-2", "แผน B · 4-B LEAVE+PARK: ไป PARK", "วางหุ่นที่เทปจุดเริ่ม กด Start แล้วจับเวลา", "ถึง PARK (−55, −35) ราว 2.8 วินาที หยุดนิ่ง ทับ LOADING ZONE บางส่วน"],
-      ["B-3", "แผน B · 4-B LEAVE+PARK: ห้ามแตะกำแพง", "ดูระหว่างวิ่งว่าหุ่นแตะกำแพงแดงหรือไม่", "ไม่แตะกำแพง (ถ้าแตะจะเสีย LEAVE)"],
-      ["B-4", "แผน B · 4-B LEAVE+PARK: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่จอดใน LOADING ZONE (ตามเกณฑ์ T7)", "จอดใน LOADING ZONE ≥ 9/10"],
-      ["B-5", "แผน B · 4-B LEAVE+PARK: ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรันแผน B 1 รอบ (ตามเกณฑ์ T8)", "ขึ้น TIMED และไปใกล้ LOADING ZONE"],
-      ["C-1", "แผน C · 6-C PRELOAD ONLY: ตั้งค่ายิง", "เลือก OpMode \"AUTO 6-C PRELOAD ONLY\" ตั้ง AUTO_RPM และ AUTO_HOOD_DEG จากข้อ 4.2 แล้ว INIT", "ค่า RPM และ hood ที่ตั้งตรงกับตารางยิงที่วัดแล้ว"],
-      ["C-2", "แผน C · 6-C PRELOAD ONLY: ไป SPOT_C", "วางหุ่นที่ SPOT_C (−50, 0) ตามเทป กด Start (flywheel หมุนตั้งแต่ 0:00)", "ถึง SPOT_C ภายใน 1.5 วินาที หันหา CELL A และล็อกเลขแท็กฝั่งเราได้"],
-      ["C-3", "แผน C · 6-C PRELOAD ONLY: ยิงนัดที่ 1–3", "ยิง 3 นัด แล้วรอ 0.9 วินาทีหลังนัดที่ 3 ดูว่า HIVE พลิกหรือไม่", "ลูกเข้า CELL A และดูผลการพลิกได้ชัด"],
-      ["C-4", "แผน C · 6-C PRELOAD ONLY: แยกทางพลิก / ไม่พลิก", "ถ้าพลิก รอ HIVE นิ่ง 1.5 วินาที หมุน ~40° ไป CELL B ยิงนัดที่ 4 · ถ้าไม่พลิก ยิงนัดที่ 4 ใส่ CELL A", "นัดที่ 4 ไปค้างใน CELL ที่ถูกต้องตามผลการพลิก เสร็จราว 6.8 วินาที"],
-      ["C-5", "แผน C · 6-C PRELOAD ONLY: ห้ามยิงใส่ HIVE ที่กำลังพลิก", "สังเกตตอนยิงนัดที่ 4 ว่าไม่ได้ยิงใส่ HIVE ที่กำลังพลิก", "ไม่มีการยิงที่ทำให้ TIP ล้ม (G417)"],
-      ["C-6", "แผน C · 6-C PRELOAD ONLY: รัน 10 รอบ", "รัน 10 รอบ นับจำนวน TIP ที่ได้ในแต่ละรอบ", "อัตราการ TIP ใกล้ค่าที่คาดจากตารางแผน C (ขึ้นกับความแม่นของปืน)"],
-      ["D-1", "แผน D · 3-D PRELOAD+PARK: ตั้งค่า", "เลือก OpMode \"AUTO 3-D PRELOAD+PARK\" ตรวจ AUTO_RPM, AUTO_HOOD_DEG และระยะ PARK แล้ว INIT", "ค่าตรงตามที่วัดและเลือกแผนถูกต้อง"],
-      ["D-2", "แผน D · 3-D PRELOAD+PARK: ยิงแล้วไป PARK", "รันแผน C จนยิงเสร็จ แล้ววิ่งไป PARK ราว 6.8–9.0 วินาที", "จบแผนราว 9 วินาที PARK ทับ LOADING ZONE"],
-      ["D-3", "แผน D · 3-D PRELOAD+PARK: ทางเลือกยิงนัดที่ 4 จาก PARK (ถ้าทดสอบ)", "ทดสอบการยิงนัดที่ 4 จากตำแหน่ง PARK แทนการหมุน", "ยิงได้ตามตาราง และเวลาสั้นลง (บันทึกใน Remark ว่าใช้หรือไม่)"],
-      ["D-4", "แผน D · 3-D PRELOAD+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T11", "จบก่อน 27 วินาที · PARK ≥ 9/10"],
-      ["D-5", "แผน D · 3-D PRELOAD+PARK: กล้องถูกบัง / เลือกสีผิด", "ทดสอบตามเกณฑ์ T12", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
-      ["E-1", "แผน E · 1-E PRELOAD+GARDEN+PARK: ตั้งค่า", "เลือก OpMode \"AUTO 1-E PRELOAD+GARDEN+PARK\" ตรวจจุด GARDEN_ENTRY/IN/END และ SPOT_G ใน AutoShootBase แล้ว INIT", "ค่าจุดตรงกับเทปที่วางบนสนาม"],
-      ["E-2", "แผน E · 1-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 1 (pre-load ตามแผน C)", "ยิง pre-load ที่ SPOT_C ตามแผน C ให้จบราว 6.8 วินาที", "ยิงรอบที่ 1 ครบ และผลการพลิกตรงตามที่สังเกตได้จริง"],
-      ["E-3", "แผน E · 1-E PRELOAD+GARDEN+PARK: เก็บ GARDEN 4 ลูก", "strafe เก็บ GARDEN ระหว่าง 6.8–11.6 วินาที ดูว่า intake หยุดเองเมื่อครบ 4", "หยุดเองที่ 4 ลูก (G407) ถ้าไม่มี sensor นับ ให้จดวิธีที่ใช้แทนใน Remark"],
-      ["E-4", "แผน E · 1-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 2 ที่ SPOT_G (ตาม T13)", "วิ่งไป SPOT_G ราว 11.6–14.5 วินาที แล้วยิงลูกที่เก็บจาก GARDEN ใส่ CELL ที่หงายอยู่", "ยิงรอบที่ 2 เสร็จราว 16.3 วินาที (รวมเป็น 2 รอบตาม T13) ไม่ชนพันธมิตร"],
-      ["E-5", "แผน E · 1-E PRELOAD+GARDEN+PARK: PARK และเวลาเผื่อ", "วิ่งไป PARK ราว 16.3–19.4 วินาที", "จอดใน LOADING ZONE และยังมีเวลาเผื่อราว 10 วินาที"],
-      ["E-6", "แผน E · 1-E PRELOAD+GARDEN+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T13", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"]
+      ["A-1", "แผน A · 3-A LEAVE: ตั้งค่าและเลือก OpMode", "เลือก OpMode \"AUTO 3-A LEAVE\" กด INIT แล้วตั้งแถว delay ในเมนู (ค่าเริ่มในโค้ด = 0 วิ แผนแนะนำราว 2 วิ)", "จอแสดงชื่อแผน สี และค่า delay ที่ตั้งไว้"],
+      ["A-2", "แผน A · 3-A LEAVE: วิ่งออกจากกำแพง", "วางหุ่นแตะกำแพงตามเทปจุดเริ่ม กด Start แล้วดูหุ่น", "วิ่งตรงออกจากกำแพง 12–24 นิ้ว หยุดเองราว 3.6 วินาที ไม่แตะกำแพงอีก (T9)"],
+      ["A-3", "แผน A · 3-A LEAVE: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่ออกได้โดยไม่แตะกำแพง", "ผ่านตามเกณฑ์ T9 ก่อนไปแผน B"],
+      ["B-1", "แผน B · 2-B LEAVE+PARK: ตั้งระยะ", "เลือก OpMode \"AUTO 2-B LEAVE+PARK\" กด INIT แล้วตั้งแถว forward และ strafe right ในเมนูตามข้อ 1.3 และ 1.4", "ค่าที่ตั้งตรงกับระยะที่วัดจากเทป"],
+      ["B-2", "แผน B · 2-B LEAVE+PARK: ไป PARK", "วางหุ่นที่เทปจุดเริ่ม กด Start แล้วจับเวลา", "ถึง PARK (−55, −35) ราว 2.8 วินาที หยุดนิ่ง ทับ LOADING ZONE บางส่วน"],
+      ["B-3", "แผน B · 2-B LEAVE+PARK: ห้ามแตะกำแพง", "ดูระหว่างวิ่งว่าหุ่นแตะกำแพงแดงหรือไม่", "ไม่แตะกำแพง (ถ้าแตะจะเสีย LEAVE)"],
+      ["B-4", "แผน B · 2-B LEAVE+PARK: รัน 10 รอบ", "รัน 10 รอบ นับรอบที่จอดใน LOADING ZONE (ตามเกณฑ์ T7)", "จอดใน LOADING ZONE ≥ 9/10"],
+      ["B-5", "แผน B · 2-B LEAVE+PARK: ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรันแผน B 1 รอบ (ตามเกณฑ์ T8)", "ขึ้น TIMED และไปใกล้ LOADING ZONE"],
+      ["C-1", "แผน C · 4-C PRELOAD ONLY: ตั้งค่ายิง", "เลือก OpMode \"AUTO 4-C PRELOAD ONLY\" ตั้ง AUTO_RPM และ AUTO_HOOD_DEG จากข้อ 4.2 แล้ว INIT", "ค่า RPM และ hood ที่ตั้งตรงกับตารางยิงที่วัดแล้ว"],
+      ["C-2", "แผน C · 4-C PRELOAD ONLY: ไป SPOT_C", "วางหุ่นที่ SPOT_C (−50, 0) ตามเทป กด Start (flywheel หมุนตั้งแต่ 0:00)", "ถึง SPOT_C ภายใน 1.5 วินาที หันหา CELL A และล็อกเลขแท็กฝั่งเราได้"],
+      ["C-3", "แผน C · 4-C PRELOAD ONLY: ยิงนัดที่ 1–3", "ยิง 3 นัด แล้วรอ 0.9 วินาทีหลังนัดที่ 3 ดูว่า HIVE พลิกหรือไม่", "ลูกเข้า CELL A และดูผลการพลิกได้ชัด"],
+      ["C-4", "แผน C · 4-C PRELOAD ONLY: แยกทางพลิก / ไม่พลิก", "ถ้าพลิก รอ HIVE นิ่ง 1.5 วินาที หมุน ~40° ไป CELL B ยิงนัดที่ 4 · ถ้าไม่พลิก ยิงนัดที่ 4 ใส่ CELL A", "นัดที่ 4 ไปค้างใน CELL ที่ถูกต้องตามผลการพลิก เสร็จราว 6.8 วินาที"],
+      ["C-5", "แผน C · 4-C PRELOAD ONLY: ห้ามยิงใส่ HIVE ที่กำลังพลิก", "สังเกตตอนยิงนัดที่ 4 ว่าไม่ได้ยิงใส่ HIVE ที่กำลังพลิก", "ไม่มีการยิงที่ทำให้ TIP ล้ม (G417)"],
+      ["C-6", "แผน C · 4-C PRELOAD ONLY: รัน 10 รอบ", "รัน 10 รอบ นับจำนวน TIP ที่ได้ในแต่ละรอบ", "อัตราการ TIP ใกล้ค่าที่คาดจากตารางแผน C (ขึ้นกับความแม่นของปืน)"],
+      ["D-1", "แผน D · 1-D PRELOAD+PARK: ตั้งค่า", "เลือก OpMode \"AUTO 1-D PRELOAD+PARK\" ตรวจ AUTO_RPM, AUTO_HOOD_DEG และระยะ PARK แล้ว INIT", "ค่าตรงตามที่วัดและเลือกแผนถูกต้อง"],
+      ["D-2", "แผน D · 1-D PRELOAD+PARK: ยิงแล้วไป PARK", "รันแผน C จนยิงเสร็จ แล้ววิ่งไป PARK ราว 6.8–9.0 วินาที", "จบแผนราว 9 วินาที PARK ทับ LOADING ZONE"],
+      ["D-3", "แผน D · 1-D PRELOAD+PARK: ทางเลือกยิงนัดที่ 4 จาก PARK (ถ้าทดสอบ)", "ทดสอบการยิงนัดที่ 4 จากตำแหน่ง PARK แทนการหมุน", "ยิงได้ตามตาราง และเวลาสั้นลง (บันทึกใน Remark ว่าใช้หรือไม่)"],
+      ["D-4", "แผน D · 1-D PRELOAD+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T11", "จบก่อน 27 วินาที · PARK ≥ 9/10"],
+      ["D-5", "แผน D · 1-D PRELOAD+PARK: กล้องถูกบัง / เลือกสีผิด", "ทดสอบตามเกณฑ์ T12", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
+      ["E-1", "แผน E · 6-E PRELOAD+GARDEN+PARK: ตั้งค่า", "OpMode นี้ปิดไว้ใน APK ชุดนี้ (ต้องเอา @Disabled ออกแล้ว build ใหม่ก่อน) · เลือก OpMode \"AUTO 6-E PRELOAD+GARDEN+PARK\" ตรวจจุด GARDEN_ENTRY/IN/END และ SPOT_G ใน AutoShootBase แล้ว INIT", "ค่าจุดตรงกับเทปที่วางบนสนาม"],
+      ["E-2", "แผน E · 6-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 1 (pre-load ตามแผน C)", "ยิง pre-load ที่ SPOT_C ตามแผน C ให้จบราว 6.8 วินาที", "ยิงรอบที่ 1 ครบ และผลการพลิกตรงตามที่สังเกตได้จริง"],
+      ["E-3", "แผน E · 6-E PRELOAD+GARDEN+PARK: เก็บ GARDEN 4 ลูก", "strafe เก็บ GARDEN ระหว่าง 6.8–11.6 วินาที ดูว่า intake หยุดเองเมื่อครบ 4", "หยุดเองที่ 4 ลูก (G407) ถ้าไม่มี sensor นับ ให้จดวิธีที่ใช้แทนใน Remark"],
+      ["E-4", "แผน E · 6-E PRELOAD+GARDEN+PARK: ยิงรอบที่ 2 ที่ SPOT_G (ตาม T13)", "วิ่งไป SPOT_G ราว 11.6–14.5 วินาที แล้วยิงลูกที่เก็บจาก GARDEN ใส่ CELL ที่หงายอยู่", "ยิงรอบที่ 2 เสร็จราว 16.3 วินาที (รวมเป็น 2 รอบตาม T13) ไม่ชนพันธมิตร"],
+      ["E-5", "แผน E · 6-E PRELOAD+GARDEN+PARK: PARK และเวลาเผื่อ", "วิ่งไป PARK ราว 16.3–19.4 วินาที", "จอดใน LOADING ZONE และยังมีเวลาเผื่อราว 10 วินาที"],
+      ["E-6", "แผน E · 6-E PRELOAD+GARDEN+PARK: รัน 10 รอบ", "รัน 10 รอบ ตามเกณฑ์ T13", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"]
     ]},
     { g: "แผน AUTO กับพันธมิตร 2 แผน (G, I) · ทำหลังผ่านแผน A–E", note: "ต้องซ้อมกับพันธมิตรจริง ตกลงว่าใครยิง CELL ไหนก่อน และทางวิ่งไม่ทับกัน", rows: [
-      ["G-1", "แผน G · 2-G WE TIP FIRST, PARTNER B: ตั้งค่า", "เลือก OpMode \"AUTO 2-G WE TIP FIRST, PARTNER B\" ใส่เลข tag ทั้ง CELL A และ B ของสีเรา แล้ว INIT", "ไม่มีคำเตือน tag (ถ้าไม่มีเลข CELL B จะข้ามนัดที่ยิง CELL B)"],
+      ["G-1", "แผน G · 7-G WE TIP FIRST, PARTNER B: ตั้งค่า", "OpMode นี้ปิดไว้ใน APK ชุดนี้ (ต้องเอา @Disabled ออกแล้ว build ใหม่ก่อน) · เลือก OpMode \"AUTO 7-G WE TIP FIRST, PARTNER B\" ใส่เลข tag ทั้ง CELL A และ B ของสีเรา แล้ว INIT", "ไม่มีคำเตือน tag (ถ้าไม่มีเลข CELL B จะข้ามนัดที่ยิง CELL B)"],
       ["G-2", "แผน G: ตกลงกับพันธมิตร", "บอกพันธมิตรว่าเรายิง CELL A ก่อน ให้รอราว 3 วิ แล้วยิง pre-load ใส่ CELL B และไม่เข้าทาง PARK ของเรา", "ตกลงเวลาและทางวิ่งชัดเจน (จดใน Remark)"],
       ["G-3", "แผน G: รันจริง", "เรายิง pre-load ใส่ CELL A (TIP 1) → เก็บ GARDEN → ยิง CELL B → PARK", "ยิงตามลำดับ ไม่ชนพันธมิตร และ PARK ทันเวลา"],
       ["G-4", "แผน G: รัน 10 รอบกับพันธมิตร", "รัน 10 รอบ ตามเกณฑ์ T14", "ไม่ชนกัน · ยิงตามลำดับ"],
-      ["I-1", "แผน I · 7-I PARTNER TIPS FIRST: ตั้งค่า", "เลือก OpMode \"AUTO 7-I PARTNER TIPS FIRST\" ตรวจ I_WAIT_S จากข้อ 4.3 และเลข tag CELL B แล้ว INIT", "ค่า I_WAIT_S ตรงกับที่วัดกับพันธมิตร"],
+      ["I-1", "แผน I · 5-I PARTNER TIPS FIRST: ตั้งค่า", "เลือก OpMode \"AUTO 5-I PARTNER TIPS FIRST\" ตรวจ I_WAIT_S จากข้อ 4.3 และเลข tag CELL B แล้ว INIT", "ค่า I_WAIT_S ตรงกับที่วัดกับพันธมิตร"],
       ["I-2", "แผน I: ตกลงกับพันธมิตร", "พันธมิตรยิง CELL A ก่อน (TIP 1) เรายิง CELL B", "ตกลงลำดับและเวลาชัดเจน (จดใน Remark)"],
       ["I-3", "แผน I: รันจริง", "รอ delay + I_WAIT_S → ยิง pre-load ใส่ CELL B → เก็บ GARDEN → ยิง CELL ที่หงายอยู่ → PARK", "ไม่ยิงใส่ HIVE ที่กำลังพลิก และ PARK ทันเวลา"],
       ["I-4", "แผน I: รัน 10 รอบกับพันธมิตร", "รัน 10 รอบ ตามเกณฑ์ T14", "ไม่ชนกัน · ยิงตามลำดับ"]
@@ -254,14 +257,14 @@ tr.hide{display:none}
       ["T4", "ขับ field-centric", "หมุนหุ่น 90° แล้วดันหน้า (ถ้าไม่ผ่าน: กด B หรือ Pinpoint)", "หุ่นยังวิ่งออกจากคนขับ"],
       ["T5", "turret สุดซ้าย / ขวา", "หมุน turret สุดทั้งสองด้าน (ถ้าไม่ผ่าน: ค่าลิมิต turret)", "หยุดเองที่ลิมิต"],
       ["T6", "เข็นหุ่นตอน INIT AUTO", "INIT AUTO แล้วเข็นหุ่นหน้า ซ้าย หมุนซ้าย (ถ้าไม่ผ่าน: ทิศล้อ Pinpoint)", "หน้า X+ · ซ้าย Y+ · หมุนซ้าย H+"],
-      ["T7", "AUTO 4-B 10 รอบ", "รัน AUTO 4-B 10 รอบ นับรอบที่จอดใน LOADING ZONE (ถ้าไม่ผ่าน: ระยะในเมนู)", "จอดใน LOADING ZONE ≥ 9/10"],
-      ["T8", "AUTO 4-B ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรัน AUTO 4-B (ถ้าไม่ผ่าน: ค่าความเร็ว)", "ขึ้น TIMED · ไปใกล้ LOADING ZONE"],
-      ["T9", "AUTO 5-A", "รัน AUTO 5-A (ถ้าไม่ผ่าน: ระยะ forward)", "ออกจากกำแพงแล้วหยุด"],
+      ["T7", "AUTO 2-B 10 รอบ", "รัน AUTO 2-B 10 รอบ นับรอบที่จอดใน LOADING ZONE (ถ้าไม่ผ่าน: ระยะในเมนู)", "จอดใน LOADING ZONE ≥ 9/10"],
+      ["T8", "AUTO 2-B ถอดสาย Pinpoint", "ถอดสาย Pinpoint แล้วรัน AUTO 2-B (ถ้าไม่ผ่าน: ค่าความเร็ว)", "ขึ้น TIMED · ไปใกล้ LOADING ZONE"],
+      ["T9", "AUTO 3-A", "รัน AUTO 3-A (ถ้าไม่ผ่าน: ระยะ forward)", "ออกจากกำแพงแล้วหยุด"],
       ["T10", "Shot Table Tuning", "ยิง 1 ลูกต่อ RT 20 ลูกต่อระยะ (ถ้าไม่ผ่าน: กล้อง · ทิศเล็ง · เวลาป้อน)", "RT = 1 ลูก · เข้า ≥ 12/20"],
-      ["T11", "AUTO 3-D 10 รอบ", "รัน AUTO 3-D 10 รอบ (ถ้าไม่ผ่าน: RPM · hood · เลข tag)", "จบก่อน 27 วิ · PARK ≥ 9/10"],
-      ["T12", "AUTO 3-D บังกล้อง / เลือกสีผิด", "บังกล้องหรือเลือกสีผิดแล้วรัน AUTO 3-D", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
-      ["T13", "AUTO 1-E 10 รอบ", "รัน AUTO 1-E 10 รอบ (ถ้าไม่ผ่าน: จุด SPOT / GARDEN)", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"],
-      ["T14", "AUTO 2-G / 7-I / 6-C กับพันธมิตร", "รันแผนร่วมกับพันธมิตร (ถ้าไม่ผ่าน: delay · I_WAIT_S)", "ไม่ชนกัน · ยิงตามลำดับ"]
+      ["T11", "AUTO 1-D 10 รอบ", "รัน AUTO 1-D 10 รอบ (ถ้าไม่ผ่าน: RPM · hood · เลข tag)", "จบก่อน 27 วิ · PARK ≥ 9/10"],
+      ["T12", "AUTO 1-D บังกล้อง / เลือกสีผิด", "บังกล้องหรือเลือกสีผิดแล้วรัน AUTO 1-D", "ไม่ยิงแล้ว PARK · ไม่ล็อก HIVE อีกฝั่ง"],
+      ["T13", "AUTO 6-E 10 รอบ", "รัน AUTO 6-E 10 รอบ (ถ้าไม่ผ่าน: จุด SPOT / GARDEN)", "เก็บ GARDEN · ยิง 2 รอบ · PARK ≥ 9/10"],
+      ["T14", "AUTO 7-G / 5-I / 4-C กับพันธมิตร", "รันแผนร่วมกับพันธมิตร (ถ้าไม่ผ่าน: delay · I_WAIT_S)", "ไม่ชนกัน · ยิงตามลำดับ"]
     ]}
   ];
 
