@@ -166,13 +166,15 @@ tr.hide{display:none}
   document.getElementById("app").classList.remove("off");
 
   var GROUPS = [
-    { g: "ลง APK และตรวจรายชื่อ OpMode", note: "ไฟล์ NBGEARS-TeamCode-debug-2026-12-05.apk (FTC 11.0) · ทำครั้งเดียวหลังลงโค้ดชุดใหม่", rows: [
-      ["P-1", "ลง APK ลงโทรศัพท์ RC", "เปิด USB debugging บน RC ต่อสาย USB เข้าเครื่องที่มี APK แล้วสั่ง adb install -r NBGEARS-TeamCode-debug-2026-12-05.apk", "ขึ้น Success และแอป FTC Robot Controller เปิดได้"],
+    { g: "ลง APK และตรวจรายชื่อ OpMode", note: "ไฟล์ NBGEARS-TeamCode-debug-2026-12-05.apk (FTC 11.0) ชุดใหม่ build 5 ธ.ค. 2569 07:51 · 53.7 MB · เพิ่มปิดทุกมอเตอร์ตอน STOP, hood ไม่กระโดด, ตั้งทิศ stick hood ได้ · ถ้าเคยลงตัวก่อนหน้าแล้ว ให้ลงตัวนี้ทับ แล้วทำกลุ่มนี้ใหม่ทั้งหมด", rows: [
+      ["P-1", "ลง APK ลงโทรศัพท์ RC", "เปิด USB debugging บน RC ต่อสาย USB เข้าเครื่องที่มี APK แล้วสั่ง adb install -r NBGEARS-TeamCode-debug-2026-12-05.apk", "ขึ้น Success และแอป FTC Robot Controller เปิดได้ · ไฟล์ขนาด 53.7 MB (ตัวเก่าที่ยังไม่มีการแก้ 5 ธ.ค. ให้ลบทิ้ง)"],
       ["P-2", "รายชื่อ TeleOp บน Driver Station", "เปิดรายการ TeleOp บน Driver Station", "เห็น Mecanum Drive Control Field Centric, Shot Table Tuning, PID flywheel Tuning · ไม่เห็นตัวเก่า (Test Drive Control, TestLoader, Servo, Mecanum Drive Control)"],
       ["P-3", "รายชื่อ AUTO 7 แผน (กลุ่ม Match)", "เปิดรายการ Autonomous บน Driver Station", "เห็นครบ 7 ตัว: AUTO 5-A LEAVE · AUTO 4-B LEAVE+PARK · AUTO 6-C PRELOAD ONLY · AUTO 3-D PRELOAD+PARK · AUTO 1-E PRELOAD+GARDEN+PARK · AUTO 2-G WE TIP FIRST, PARTNER B · AUTO 7-I PARTNER TIPS FIRST"],
       ["P-4", "เมนู INIT ของ AUTO", "เลือก AUTO ตัวใดก็ได้ กด INIT · gamepad1 dpad ขึ้น/ลง = เลือกแถว, ซ้าย/ขวา = เปลี่ยนค่า, X = RED, B = BLUE", "บรรทัดบนแสดงชื่อแผนและสี · แถว delay (0–10 วิ ทีละ 0.5), forward, strafe right เปลี่ยนค่าได้ · Pinpoint X Y H ราว 0"],
       ["P-5", "คำเตือนเลข tag ก่อนแข่ง", "INIT แผนที่มีการยิง (เช่น 6-C) ตอนยังไม่ใส่เลข tag", "ขึ้นคำเตือน !! CELL A tag IDs not set: will NOT shoot (PARK only) · ใส่เลขแล้วคำเตือนต้องหาย"],
-      ["P-6", "TeleOp ถูกเลือกให้หลังจบ AUTO", "รัน AUTO ตัวใดก็ได้จนจบ (หรือกด Stop)", "Driver Station เลือก Mecanum Drive Control Field Centric ให้เอง (preselectTeleOp)"]
+      ["P-6", "TeleOp ถูกเลือกให้หลังจบ AUTO", "รัน AUTO ตัวใดก็ได้จนจบ (หรือกด Stop)", "Driver Station เลือก Mecanum Drive Control Field Centric ให้เอง (preselectTeleOp)"],
+      ["P-7", "กด STOP แล้วทุกอย่างหยุด (ยกล้อ)", "ยกล้อให้ลอย เปิด TeleOp → Start → เปิด intake (A), flywheel (X), ค้าง feeder (RT) และขยับ stick ขับ แล้วกด STOP บน Driver Station", "ล้อ intake feeder turret หยุดทันที · flywheel ไหลหยุดเอง (ไม่เบรก) · ทำซ้ำกับ Shot Table Tuning ได้ผลเหมือนกัน"],
+      ["P-8", "ทิศ stick ของ hood", "gamepad2 ดัน stick ขวาลง ดูค่า Hood (deg) บนจอ แล้วถามคนขับว่าถนัดทิศนี้ไหม", "ดันลง = องศาเพิ่ม · ถ้าอยากให้ดันขึ้นแล้วองศาเพิ่ม ตั้ง HOOD_STICK_SIGN = -1.0 ใน TestMecanumFieldCentric แล้ว build ใหม่"]
     ]},
     { g: "ขั้น 0 · ตรวจก่อนวัด", rows: [
       ["0.1", "ชื่อ config ตรงกับโค้ด", "RC → Configure เทียบชื่อทุกตัว: FL-Motor, BL-Motor, FR-Motor, BR-Motor, Intake-Motor, TR-Motor, LTF, RTF, LTS, RTS, LTuS, RTuS, Pinpoint Odometry, limelight3A", "ทุกชื่อตรง ไม่มีข้อความ not found ตอน INIT"],
