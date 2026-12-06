@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.24 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.25 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -116,6 +116,24 @@ tr.sel{background:#2d3138}
         <div class="msg" id="msg"></div>
       </div>
     </div>
+  </div>
+
+  <div class="card">
+    <h2>ลำดับเวลาแมตช์ (timer)</h2>
+    <p class="hint">สรุปเวลาและสัญญาณเสียงของแมตช์ เพื่อใช้วางแผน AUTO ให้จบภายใน 0:30 (เขียนใหม่เป็นตารางของเว็บนี้ ไม่ใช่รูปจากคู่มือ)</p>
+    <div class="scroll"><table>
+      <thead><tr><th>เหตุการณ์</th><th>เวลาบน timer</th><th>สัญญาณเสียง</th></tr></thead>
+      <tbody>
+        <tr><td>MATCH start</td><td>2:30</td><td>นับ 3, 2, 1, GO (ไม่บังคับ) · "Cavalry Charge"</td></tr>
+        <tr><td>AUTO ends</td><td>2:00</td><td>"Buzzer" 3 ครั้ง</td></tr>
+        <tr><td>AUTO → TELEOP</td><td>0:08 ถึง 0:01</td><td>"Drivers, pick up your controllers, 3-2-1"</td></tr>
+        <tr><td>TELEOP begins</td><td>2:00</td><td>"3 Bells"</td></tr>
+        <tr><td>FLOWER ownership unlocked</td><td>1:00</td><td>"Chime"</td></tr>
+        <tr><td>Final 20 seconds</td><td>0:20</td><td>"Train Whistle"</td></tr>
+        <tr><td>MATCH end</td><td>0:00</td><td>"3-second Buzzer"</td></tr>
+        <tr><td>MATCH stopped</td><td>N/A</td><td>"Foghorn"</td></tr>
+      </tbody>
+    </table></div>
   </div>
 </div>
 <script>
