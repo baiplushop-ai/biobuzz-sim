@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.29 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.31 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -245,8 +245,8 @@ function toField(e) {
 const APRILTAGS = [
   { name: 'Red Scoring Tags', team: 'red', ids: [33, 32, 31, 30], x: -13, y: 0 },
   { name: 'Blue Scoring Tags', team: 'blue', ids: [45, 44, 43, 42], x: 13, y: 0 },
-  { name: 'Red Audience Tags', team: 'red', ids: [34, 35, 36, 37], x: -28, y: -33 },
-  { name: 'Blue Audience Tags', team: 'blue', ids: [38, 39, 40, 41], x: 28, y: -33 }
+  { name: 'Red Audience Tags', team: 'red', ids: [34, 35, 36, 37], x: -13, y: -27 },
+  { name: 'Blue Audience Tags', team: 'blue', ids: [38, 39, 40, 41], x: 13, y: -27 }
 ];
 function fieldSVG() {
   let s = '<rect x="-72" y="-72" width="144" height="144" fill="#3b4048"/>';
@@ -284,9 +284,9 @@ function fieldSVG() {
     for (const [x, y] of g.pollen) s += `<circle cx="${x}" cy="${-y}" r="1.4" fill="#ffe066" stroke="#111" stroke-width=".3"/>`;
   }
   for (const t of APRILTAGS) {
-    s += `<rect x="${t.x - 12}" y="${-t.y - 4.5}" width="24" height="9" rx="1" fill="rgba(13,15,18,.85)" stroke="${COL[t.team]}" stroke-width=".5"/>`;
-    s += `<text x="${t.x}" y="${-t.y - 1}" font-size="2.3" fill="${COL[t.team]}" text-anchor="middle">${t.name}</text>`;
-    s += `<text x="${t.x}" y="${-t.y + 2.4}" font-size="3" font-weight="700" fill="#f2f2ee" text-anchor="middle">${t.ids.join('  ')}</text>`;
+    s += `<rect x="${t.x - 10}" y="${-t.y - 3.8}" width="20" height="7.6" rx=".8" fill="rgba(13,15,18,.85)" stroke="${COL[t.team]}" stroke-width=".5"/>`;
+    s += `<text x="${t.x}" y="${-t.y - 1}" font-size="1.9" fill="${COL[t.team]}" text-anchor="middle">${t.name}</text>`;
+    s += `<text x="${t.x}" y="${-t.y + 2.1}" font-size="2.6" font-weight="700" fill="#f2f2ee" text-anchor="middle">${t.ids.join(' ')}</text>`;
   }
   const blueSide = side === 'blue';
   const tray = blueSide ? NECTAR5.map(p => ({ x: -p.x, y: -p.y })) : NECTAR5;
