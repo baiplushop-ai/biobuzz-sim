@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.20 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.21 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -131,11 +131,11 @@ const ACT = {
   MOVE: { th: 'เคลื่อนที่ผ่าน (ไม่มี action)', color: '#9aa0a6' }
 };
 const LANDMARKS = [
-  { n: 'L1', x: -23, y: 25 }, { n: 'L2', x: -23, y: -20 },
-  { n: 'R1', x: 28, y: 23 }, { n: 'R2', x: 28, y: -23 }
+  { n: 'L1', x: -25, y: 25 }, { n: 'L2', x: -25, y: -19 },
+  { n: 'R1', x: 23, y: 20 }, { n: 'R2', x: 23, y: -23 }
 ];
-/* ขาตั้ง CELL วัดจากภาพทางการ Figure 6-2 (ประมาณ ±2 นิ้ว): กรอบ HIVE ซ้าย x −23…2 y −20…25 · HIVE ขวา x 6…28 y −23…23 */
-const HIVES = [{ n: 'HIVE ซ้าย', x0: -23, x1: 2, y0: -20, y1: 25 }, { n: 'HIVE ขวา', x0: 6, x1: 28, y0: -23, y1: 23 }];
+/* ขาตั้ง CELL วัดจากภาพทางการ Figure 6-1 (seam V–Z และ 1–5, ประมาณ ±1 นิ้ว): HIVE ซ้ายแดง x −25…−2 y −19…25 · HIVE ขวาน้ำเงิน x 2.5…23.4 y −23…20 */
+const HIVES = [{ n: 'HIVE ซ้าย', x0: -25, x1: -2, y0: -19, y1: 25 }, { n: 'HIVE ขวา', x0: 2.5, x1: 23.4, y0: -23, y1: 20 }];
 /* ALLIANCE AREA ตามกติกา 9.5: ฝั่งแดงอยู่ซ้ายจากมุมมองผู้ชม · กว้างตามรอยต่อ 1–5 (x −48…48) ลึก 54 นิ้วนอกสนาม */
 const ALLIANCE = [{ n: 'RED ALLIANCE AREA', x0: -126, x1: -72, y0: -48, y1: 48 }, { n: 'BLUE ALLIANCE AREA', x0: 72, x1: 126, y0: -48, y1: 48 }];
 /* NECTAR 5 ลูกในพื้นที่ ALLIANCE AREA สีแดง (กติกา 10.3.1 ข้อ B.ii) เรียงมุมซ้ายล่าง · ตำแหน่งที่แน่นอนอยู่ใน Figure 10-2 ซึ่งยังไม่ได้เปิดดู */
