@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.27 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.28 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -241,12 +241,20 @@ function toField(e) {
   return { x: q.x, y: -q.y };
 }
 
+/* AprilTag ID ตามภาพ AprilTag ID locations ของคู่มือ (อ่านค่าเลขแล้วพิมพ์เป็นข้อความของเว็บนี้ ไม่นำรูปมาใช้) · ตำแหน่งกลุ่มเป็นค่าโดยประมาณจากภาพ */
+const APRILTAGS = [
+  { name: 'Red Scoring Tags', team: 'red', ids: [33, 32, 31, 30], x: -28, y: 41 },
+  { name: 'Blue Scoring Tags', team: 'blue', ids: [45, 44, 43, 42], x: 28, y: 41 },
+  { name: 'Red Audience Tags', team: 'red', ids: [34, 35, 36, 37], x: -28, y: -33 },
+  { name: 'Blue Audience Tags', team: 'blue', ids: [38, 39, 40, 41], x: 28, y: -33 }
+];
 function fieldSVG() {
   let s = '<rect x="-72" y="-72" width="144" height="144" fill="#3b4048"/>';
   for (let t = -72; t <= 72; t += TILE) {
     s += `<line x1="${t}" y1="-72" x2="${t}" y2="72" stroke="#7a8390" stroke-width=".4"/>`;
     s += `<line x1="-72" y1="${-t}" x2="72" y2="${-t}" stroke="#7a8390" stroke-width=".4"/>`;
   }
+  const COL = { red: '#ff5a5a', blue: '#5a9bff' };
   for (const z of PARK_ZONES) {
     const mine = z.team === side;
     s += `<rect x="${z.x0}" y="${-z.y1}" width="${z.x1 - z.x0}" height="${z.y1 - z.y0}" fill="rgba(90,209,255,${mine ? 0.32 : 0.12})" stroke="#5ad1ff" stroke-width="${mine ? 1 : 0.5}" stroke-dasharray="2 1.5"/>`;
@@ -263,7 +271,6 @@ function fieldSVG() {
     s += `<rect x="${a.x0}" y="${-a.y1}" width="${a.x1 - a.x0}" height="${a.y1 - a.y0}" fill="rgba(255,255,255,${mine ? 0.1 : 0.03})" stroke="${mine ? '#ffc20e' : '#9aa0a6'}" stroke-width="${mine ? 0.9 : 0.5}" stroke-dasharray="2 1.5"/>`;
     s += `<text x="${(a.x0 + a.x1) / 2}" y="${-a.y1 - 3}" font-size="2.6" fill="${mine ? '#ffc20e' : '#9aa0a6'}" text-anchor="middle">${a.n}${mine ? ' (เรา)' : ''}</text>`;
   }
-  const COL = { red: '#ff5a5a', blue: '#5a9bff' };
   for (const c of CELLS) {
     s += `<rect x="${c.x0}" y="${-c.y1}" width="${c.x1 - c.x0}" height="${c.y1 - c.y0}" fill="rgba(255,255,255,.06)" stroke="${COL[c.team]}" stroke-width="${c.team === side ? 1.2 : 0.6}"/>`;
     s += `<text x="${(c.x0 + c.x1) / 2}" y="${-(c.y0 + c.y1) / 2 + 1}" font-size="2.2" fill="${COL[c.team]}" text-anchor="middle">${c.n}${c.up ? ' ▲' : ' ▼'}</text>`;
@@ -275,6 +282,11 @@ function fieldSVG() {
     s += `<rect x="${Math.min(x0, x1)}" y="${-Math.max(y0, y1) - 1}" width="${Math.abs(x1 - x0)}" height="1" fill="${COL[g.team]}"/>`;
     s += `<text x="${(x0 + x1) / 2}" y="${g.team === 'red' ? 66 : -66}" font-size="2.2" fill="${COL[g.team]}" text-anchor="middle">${g.n}</text>`;
     for (const [x, y] of g.pollen) s += `<circle cx="${x}" cy="${-y}" r="1.4" fill="#ffe066" stroke="#111" stroke-width=".3"/>`;
+  }
+  for (const t of APRILTAGS) {
+    s += `<rect x="${t.x - 14}" y="${-t.y - 4.5}" width="28" height="9" rx="1" fill="rgba(13,15,18,.85)" stroke="${COL[t.team]}" stroke-width=".5"/>`;
+    s += `<text x="${t.x}" y="${-t.y - 1}" font-size="2.3" fill="${COL[t.team]}" text-anchor="middle">${t.name}</text>`;
+    s += `<text x="${t.x}" y="${-t.y + 2.4}" font-size="3" font-weight="700" fill="#f2f2ee" text-anchor="middle">${t.ids.join('  ')}</text>`;
   }
   const blueSide = side === 'blue';
   const tray = blueSide ? NECTAR5.map(p => ({ x: -p.x, y: -p.y })) : NECTAR5;
