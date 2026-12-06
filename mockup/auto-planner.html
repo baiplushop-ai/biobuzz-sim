@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ผังหุ่น AUTO xy · BIOBUZZ 2026-27</title>
+<link rel="stylesheet" href="../assets/brand.css">
+<style>
+:root{--bg:#141618;--card:#1d2024;--card2:#24272c;--line:#33363b;--fg:#f2f2ee;--mut:#9aa0a6;--y:#ffc20e;--cy:#5ad1ff;--g:#58d68d;--bad:#ff9a9a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:'Prompt',Sarabun,system-ui,sans-serif;font-size:15px}
+button,select,input{font:inherit}
+button{background:var(--y);color:#1b1c1e;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+button.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+button.on{outline:2px solid var(--cy)}
+input[type=number],input[type=text],select{background:var(--card2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 7px;min-width:0}
+input[type=number]{width:74px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{margin:0;font-size:21px;font-weight:800}
+.top h1 span{color:var(--y)}
+.top small{font-size:12px;color:var(--mut);font-weight:400}
+a.back{color:var(--y);text-decoration:none;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:12px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;min-width:0}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800}
+.mut{color:var(--mut);font-size:13px}
+.hint{font-size:12px;color:var(--mut);line-height:1.5;margin:6px 0 0}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tools label{font-size:13px;color:var(--mut);display:flex;gap:4px;align-items:center}
+#field{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;background:#0d0f12;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mut);font-weight:700}
+tr.step{cursor:pointer}
+tr.sel{background:#2d3138}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
+.ro .k{color:var(--mut)}
+.ro b{color:var(--y)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.row input[type=range]{flex:1;min-width:120px}
+.msg{font-size:13px;min-height:20px;margin-top:6px}
+.scroll{overflow:auto;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.14 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <a class="back" href="auto-robot.html">← Auto Robot</a>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="tools">
+          <button id="bPlace" class="sec">📍 โหมดวางจุดเป้าหมาย: ปิด</button>
+          <label><input type="checkbox" id="snapOn" checked> snap ทุก 0.5 นิ้ว</label>
+        </div>
+        <svg id="field" viewBox="-80 -80 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="สนาม top view หน่วยนิ้ว"></svg>
+        <p class="hint">ลากตัวหุ่น (กรอบเหลือง) เพื่อย้ายกลาง · ลากจุดกลมที่ปลายหน้าหุ่นเพื่อหมุน · เปิดโหมดวางจุดแล้วแตะสนามเพื่อวางจุดเป้าหมาย T1, T2, …</p>
+        <p class="hint">ตามแผนมือ: Blue อยู่ด้านซ้าย (−x) · Red อยู่ด้านขวา (+x) · +y ชี้ขึ้น · หน่วยนิ้ว · จุด (0,0) คือกลางสนาม · LZ ในภาพเป็นค่าโดยประมาณ</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>ตำแหน่งหุ่น</h2>
+        <div class="ro" id="ro"></div>
+        <p class="hint">FL/FR = มุมหน้าซ้าย/ขวา · BL/BR = มุมหลังซ้าย/ขวา (มองจากหุ่น) · กลางตัวคือ center</p>
+        <div class="row"><label class="mut">heading °</label><input type="range" id="hRange" min="-180" max="180" step="1" value="0"><input type="number" id="hNum" step="1" min="-180" max="180"></div>
+        <div class="row"><button class="sec" id="bHZero">0°</button><button class="sec" id="bH90">+90°</button></div>
+        <p class="hint">heading 0 = หน้าหุ่นชี้ +y (ขึ้น) · บวก = หมุนทวนเข็มนาฬิกามองจากด้านบน</p>
+      </div>
+
+      <div class="card">
+        <h2>จุดเป้าหมาย</h2>
+        <div id="targets"></div>
+      </div>
+
+      <div class="card">
+        <h2>ขั้นตอนของแผน</h2>
+        <div class="row">
+          <input type="text" id="sName" placeholder="ชื่อขั้น (ไม่บังคับ)" style="flex:1;min-width:120px">
+          <select id="sAct"></select>
+        </div>
+        <div class="row" id="actParams"></div>
+        <div class="row">
+          <button id="bSave">💾 บันทึกตำแหน่งเป็นขั้นใหม่</button>
+          <button class="sec" id="bUpd">อัปเดตขั้นที่เลือก</button>
+          <button class="sec" id="bDel">ลบ</button>
+          <button class="sec" id="bUp">↑</button>
+          <button class="sec" id="bDown">↓</button>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>#</th><th>ชื่อ</th><th>x</th><th>y</th><th>h°</th><th>action</th></tr></thead>
+          <tbody id="steps"></tbody>
+        </table></div>
+        <p class="hint">กดแถวในตารางเพื่อโหลดตำแหน่งขั้นนั้นกลับมาที่หุ่น</p>
+      </div>
+
+      <div class="card">
+        <h2>บันทึกและส่งออก</h2>
+        <div class="row"><input type="text" id="pName" placeholder="ชื่อแผน เช่น Plan-1 Red Park" style="flex:1;min-width:140px"></div>
+        <div class="row">
+          <button id="bSaveP">บันทึกในเครื่องนี้</button>
+          <button class="sec" id="bLoadP">โหลดที่บันทึก</button>
+          <button id="bExport">⬇ ส่งออก JSON</button>
+          <button class="sec" id="bImp">นำเข้า JSON</button>
+          <input type="file" id="fImp" accept="application/json,.json" hidden>
+          <button class="sec" id="bClear">ล้างแผน</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const svg = $('field');
+const F = 72, TILE = 24, RW = 7.75, RL = 9, SNAP = 0.5, KEY = 'bz-auto-planner-v1';
+const ACT = {
+  HOLD: { th: 'จอดนิ่ง (Hold)', color: '#5ad1ff' },
+  SHOOT_CELL: { th: 'ยิงลูกให้เข้า CELL', color: '#ffc20e' },
+  INTAKE_FLOOR: { th: 'ดูดลูกจากพื้น', color: '#58d68d' },
+  INTAKE_FLOWER: { th: 'ดูดลูกจาก FLOWER', color: '#ff9f7a' },
+  PARK: { th: 'PARK จอดหยุด', color: '#c39bff' },
+  MOVE: { th: 'เคลื่อนที่ผ่าน (ไม่มี action)', color: '#9aa0a6' }
+};
+const LANDMARKS = [
+  { n: 'L1', x: -25.5, y: 23 }, { n: 'L2', x: -26, y: -16 },
+  { n: 'R1', x: 22.5, y: 21.5 }, { n: 'R2', x: 21.5, y: -17 },
+  { n: 'Start', x: -12, y: -63 }, { n: 'Park#1', x: -57, y: -36 }
+];
+const LZ = { x0: -72, x1: -63, y0: 24, y1: 48 };
+let robot = { x: -36, y: -36, h: 0 };
+let targets = [];
+let steps = [];
+let selStep = -1;
+let placing = false;
+let drag = null;
+
+const rad = d => d * Math.PI / 180;
+const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const r2 = v => Math.round(v * 100) / 100;
+const snapV = v => $('snapOn').checked ? Math.round(v / SNAP) * SNAP : v;
+const clampBalls = v => Math.min(8, Math.max(1, Math.round(+v) || 1));
+const normH = h => { const a = ((h + 180) % 360 + 360) % 360 - 180; return a === -180 ? 180 : a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function clampPose(p) {
+  const c = Math.abs(Math.cos(rad(p.h))), s = Math.abs(Math.sin(rad(p.h)));
+  const ex = RW * c + RL * s, ey = RW * s + RL * c;
+  p.x = Math.min(F - ex, Math.max(-F + ex, p.x));
+  p.y = Math.min(F - ey, Math.max(-F + ey, p.y));
+  return p;
+}
+
+function corners(p) {
+  const c = Math.cos(rad(p.h)), s = Math.sin(rad(p.h));
+  return [['FL', -RW, RL], ['FR', RW, RL], ['BR', RW, -RL], ['BL', -RW, -RL]]
+    .map(([n, lx, ly]) => ({ n, x: p.x + lx * c - ly * s, y: p.y + lx * s + ly * c }));
+}
+
+function toField(e) {
+  const m = svg.getScreenCTM();
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const q = pt.matrixTransform(m.inverse());
+  return { x: q.x, y: -q.y };
+}
+
+function fieldSVG() {
+  let s = '<rect x="-72" y="-72" width="144" height="144" fill="#3b4048"/>';
+  for (let t = -72; t <= 72; t += TILE) {
+    s += `<line x1="${t}" y1="-72" x2="${t}" y2="72" stroke="#7a8390" stroke-width=".4"/>`;
+    s += `<line x1="-72" y1="${-t}" x2="72" y2="${-t}" stroke="#7a8390" stroke-width=".4"/>`;
+  }
+  s += `<rect x="${LZ.x0}" y="${-LZ.y1}" width="${LZ.x1 - LZ.x0}" height="${LZ.y1 - LZ.y0}" fill="rgba(90,209,255,.18)" stroke="#5ad1ff" stroke-width=".6" stroke-dasharray="2 1.5"/>`;
+  s += `<text x="${(LZ.x0 + LZ.x1) / 2}" y="${-(LZ.y0 + LZ.y1) / 2 + 1}" font-size="3" fill="#5ad1ff" text-anchor="middle">LZ</text>`;
+  s += '<line x1="-72" y1="0" x2="72" y2="0" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
+  s += '<line x1="0" y1="-72" x2="0" y2="72" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
+  s += '<rect x="-72" y="-72" width="144" height="144" fill="none" stroke="#e6e6e6" stroke-width="1.2"/>';
+  for (const t of [-72, -48, -24, 0, 24, 48, 72]) {
+    s += `<text x="${t}" y="78" font-size="3" fill="#9aa0a6" text-anchor="middle">${t}</text>`;
+    s += `<text x="-77" y="${-t + 1}" font-size="3" fill="#9aa0a6" text-anchor="end">${t}</text>`;
+  }
+  s += '<text x="76" y="-1.2" font-size="3.4" fill="#e6e6e6" text-anchor="end">+x</text>';
+  s += '<text x="1.2" y="-70" font-size="3.4" fill="#e6e6e6">+y</text>';
+  for (const L of LANDMARKS) {
+    s += `<circle cx="${L.x}" cy="${-L.y}" r="1.1" fill="#f2f2ee"/>`;
+    s += `<text x="${L.x + 2}" y="${-L.y - 1.5}" font-size="2.6" fill="#f2f2ee">${L.n} (${L.x}, ${L.y})</text>`;
+  }
+  s += '<circle cx="0" cy="0" r="1" fill="none" stroke="#f2f2ee" stroke-width=".4"/>';
+  return s;
+}
+
+function overlaySVG() {
+  let s = '';
+  if (steps.length > 1) {
+    s += `<polyline points="${steps.map(p => `${p.x},${-p.y}`).join(' ')}" fill="none" stroke="#ffc20e" stroke-width=".5" stroke-dasharray="1.5 1" opacity=".8"/>`;
+  }
+  steps.forEach((p, i) => {
+    const col = ACT[p.action.type].color, sel = i === selStep;
+    s += `<circle cx="${p.x}" cy="${-p.y}" r="${sel ? 3 : 2.3}" fill="${col}" stroke="${sel ? '#fff' : '#111'}" stroke-width=".5"/>`;
+    s += `<text x="${p.x}" y="${-p.y + 0.9}" font-size="2.6" font-weight="700" text-anchor="middle" fill="#111">${i + 1}</text>`;
+  });
+  targets.forEach(t => {
+    s += `<circle cx="${t.x}" cy="${-t.y}" r="1.6" fill="none" stroke="#5ad1ff" stroke-width=".7"/>`;
+    s += `<text x="${t.x + 2.2}" y="${-t.y - 1}" font-size="2.8" fill="#5ad1ff">${esc(t.name)}</text>`;
+  });
+  return s;
+}
+
+function robotSVG() {
+  const cs = corners(robot), cx = robot.x, cy = -robot.y;
+  const pts = cs.map(c => `${c.x},${-c.y}`).join(' ');
+  const sn = Math.sin(rad(robot.h)), co = Math.cos(rad(robot.h));
+  const fmx = robot.x - sn * RL, fmy = robot.y + co * RL;
+  const hx = robot.x - sn * (RL + 6), hy = robot.y + co * (RL + 6);
+  let s = `<polygon data-robot="body" points="${pts}" fill="rgba(255,194,14,.30)" stroke="#ffc20e" stroke-width=".8" style="cursor:grab"/>`;
+  s += `<line x1="${cx}" y1="${cy}" x2="${fmx}" y2="${-fmy}" stroke="#ffc20e" stroke-width="1.4" pointer-events="none"/>`;
+  s += `<line x1="${fmx}" y1="${-fmy}" x2="${hx}" y2="${-hy}" stroke="#ffc20e" stroke-width=".4" stroke-dasharray=".8 .8" pointer-events="none"/>`;
+  s += `<circle data-robot="rotate" cx="${hx}" cy="${-hy}" r="2.6" fill="#ffc20e" stroke="#111" stroke-width=".4" style="cursor:crosshair"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="1.2" fill="#fff" pointer-events="none"/>`;
+  for (const c of cs) {
+    const dx = c.x - robot.x, dy = c.y - robot.y, n = Math.hypot(dx, dy) || 1;
+    const lx = c.x + dx / n * 5, ly = c.y + dy / n * 5;
+    s += `<circle cx="${c.x}" cy="${-c.y}" r=".9" fill="#fff" pointer-events="none"/>`;
+    s += `<text x="${lx}" y="${-ly}" font-size="2.6" fill="#fff" text-anchor="middle" stroke="#000" stroke-width=".5" paint-order="stroke" pointer-events="none">${c.n} ${f1(c.x)}, ${f1(c.y)}</text>`;
+  }
+  s += `<text x="${cx}" y="${cy + 6}" font-size="3" fill="#ffc20e" text-anchor="middle" stroke="#000" stroke-width=".5" paint-order="stroke" pointer-events="none">center ${f1(robot.x)}, ${f1(robot.y)}</text>`;
+  return s;
+}
+
+function renderField() {
+  svg.innerHTML = fieldSVG() + overlaySVG() + robotSVG();
+}
+
+function readout() {
+  const cs = corners(robot);
+  $('ro').innerHTML = `<span class="k">center</span><b>(${f1(robot.x)}, ${f1(robot.y)})</b>`
+    + `<span class="k">heading</span><span>${f1(robot.h)}°</span>`
+    + cs.map(c => `<span class="k">${c.n}</span><span>(${f1(c.x)}, ${f1(c.y)})</span>`).join('');
+  if (document.activeElement !== $('hNum')) $('hNum').value = Math.round(robot.h);
+  $('hRange').value = Math.round(robot.h);
+}
+
+function renderTargets() {
+  $('targets').innerHTML = targets.length
+    ? '<div class="scroll"><table>' + targets.map((t, i) =>
+        `<tr><td>${esc(t.name)}</td><td>(${f1(t.x)}, ${f1(t.y)})</td>`
+        + `<td><button class="sec" data-tgo="${i}">ไปจุดนี้</button> <button class="sec" data-tdel="${i}">ลบ</button></td></tr>`
+      ).join('') + '</table></div>'
+    : '<p class="hint">ยังไม่มีจุดเป้าหมาย กดปุ่ม "โหมดวางจุดเป้าหมาย" แล้วแตะสนาม</p>';
+}
+
+function actText(a) {
+  let t = ACT[a.type].th;
+  if (a.type === 'SHOOT_CELL') t += ` · CELL ${a.cell} ×${a.balls}`;
+  if (a.type === 'INTAKE_FLOOR') t += ` · ${a.ball}`;
+  if (a.type === 'INTAKE_FLOWER') t += ` ×${a.balls}`;
+  return t;
+}
+
+function renderSteps() {
+  $('steps').innerHTML = steps.length
+    ? steps.map((p, i) => `<tr class="step${i === selStep ? ' sel' : ''}" data-i="${i}"><td>${i + 1}</td><td>${esc(p.name)}</td><td>${f1(p.x)}</td><td>${f1(p.y)}</td><td>${f1(p.h)}</td><td>${esc(actText(p.action))}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="mut">ยังไม่มีขั้นในแผน</td></tr>';
+}
+
+function drawParams() {
+  const t = $('sAct').value;
+  let h;
+  if (t === 'SHOOT_CELL') h = 'CELL <select id="pCell"><option value="A">A</option><option value="B">B</option></select> จำนวนลูก <input type="number" id="pBalls" min="1" max="8" value="4">';
+  else if (t === 'INTAKE_FLOOR') h = 'ชนิดลูก <select id="pBall"><option value="POLLEN">POLLEN</option><option value="NECTAR">NECTAR</option></select>';
+  else if (t === 'INTAKE_FLOWER') h = 'จำนวนลูก <input type="number" id="pBalls" min="1" max="8" value="2">';
+  else h = '<span class="mut">ไม่มีพารามิเตอร์</span>';
+  $('actParams').innerHTML = h;
+}
+
+function curAction() {
+  return normAction({
+    type: $('sAct').value,
+    cell: $('pCell') ? $('pCell').value : undefined,
+    balls: $('pBalls') ? $('pBalls').value : undefined,
+    ball: $('pBall') ? $('pBall').value : undefined
+  });
+}
+
+function normAction(a) {
+  const t = a && ACT[a.type] ? a.type : 'MOVE';
+  const o = { type: t };
+  if (t === 'SHOOT_CELL') { o.cell = a.cell === 'B' ? 'B' : 'A'; o.balls = clampBalls(a.balls); }
+  if (t === 'INTAKE_FLOOR') o.ball = a.ball === 'NECTAR' ? 'NECTAR' : 'POLLEN';
+  if (t === 'INTAKE_FLOWER') o.balls = clampBalls(a.balls);
+  return o;
+}
+
+function fillForm(p) {
+  $('sName').value = p.name;
+  $('sAct').value = p.action.type;
+  drawParams();
+  const a = p.action;
+  if ($('pCell')) $('pCell').value = a.cell || 'A';
+  if ($('pBalls')) $('pBalls').value = a.balls || 1;
+  if ($('pBall')) $('pBall').value = a.ball || 'POLLEN';
+}
+
+function msg(t, bad) {
+  const m = $('msg');
+  m.textContent = t;
+  m.style.color = bad ? 'var(--bad)' : 'var(--g)';
+}
+
+function afterChange() {
+  renderField(); readout(); renderSteps(); renderTargets();
+}
+
+function afterPose() {
+  renderField(); readout();
+}
+
+function planObj() {
+  return {
+    schema: 'biobuzz-auto-plan',
+    version: 1,
+    name: $('pName').value.trim() || 'untitled',
+    created: new Date().toISOString(),
+    field: {
+      size_in: 144,
+      origin: 'field centre (0,0)',
+      x_axis: '+x = left to right on the top view (Blue on the left, Red on the right)',
+      y_axis: '+y = bottom to top on the top view',
+      units: 'inch'
+    },
+    robot: {
+      width_in: RW * 2,
+      length_in: RL * 2,
+      pose_point: 'centre of the robot body',
+      heading_convention: '0 = front faces +y; positive = counter-clockwise seen from above'
+    },
+    targets: targets.map(t => ({ name: t.name, x: r2(t.x), y: r2(t.y) })),
+    steps: steps.map((p, i) => ({
+      index: i + 1,
+      name: p.name,
+      pose: { x: r2(p.x), y: r2(p.y), heading_deg: r2(p.h) },
+      corners: corners({ x: p.x, y: p.y, h: p.h }).reduce((o, c) => { o[c.n] = { x: r2(c.x), y: r2(c.y) }; return o; }, {}),
+      action: p.action
+    }))
+  };
+}
+
+function applyPlan(o) {
+  if (!o || o.schema !== 'biobuzz-auto-plan' || !Array.isArray(o.steps)) throw new Error('รูปแบบไม่ตรงกับแผนของหน้านี้');
+  steps = o.steps.map((s, i) => {
+    const p = s.pose || {};
+    if (![p.x, p.y, p.heading_deg].every(Number.isFinite)) throw new Error('ขั้นที่ ' + (i + 1) + ' ค่าตำแหน่งไม่ใช่ตัวเลข');
+    return { name: String(s.name || ('ขั้น ' + (i + 1))), x: p.x, y: p.y, h: normH(p.heading_deg), action: normAction(s.action) };
+  });
+  targets = (Array.isArray(o.targets) ? o.targets : []).map(t => ({ name: String(t.name), x: +t.x, y: +t.y }));
+  $('pName').value = o.name || '';
+  selStep = -1;
+  afterChange();
+}
+
+/* pointer: ลากหุ่น / หมุนหุ่น / วางจุดเป้าหมาย */
+svg.addEventListener('pointerdown', e => {
+  const pt = toField(e);
+  const el = e.target.closest ? e.target.closest('[data-robot]') : null;
+  if (el) {
+    e.preventDefault();
+    const kind = el.getAttribute('data-robot');
+    drag = kind === 'rotate' ? { kind } : { kind, dx: robot.x - pt.x, dy: robot.y - pt.y };
+    svg.setPointerCapture(e.pointerId);
+    return;
+  }
+  if (placing) {
+    const x = Math.min(F, Math.max(-F, snapV(pt.x))), y = Math.min(F, Math.max(-F, snapV(pt.y)));
+    targets.push({ name: 'T' + (targets.length + 1), x, y });
+    renderTargets(); renderField();
+    msg('วางจุด ' + targets[targets.length - 1].name + ' ที่ (' + f1(x) + ', ' + f1(y) + ')');
+  }
+});
+
+svg.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const pt = toField(e);
+  if (drag.kind === 'rotate') {
+    robot.h = normH(Math.round(Math.atan2(-(pt.x - robot.x), pt.y - robot.y) * 180 / Math.PI));
+  } else {
+    robot.x = snapV(pt.x + drag.dx);
+    robot.y = snapV(pt.y + drag.dy);
+  }
+  clampPose(robot);
+  afterPose();
+});
+
+const endDrag = () => { drag = null; };
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+$('bPlace').onclick = () => {
+  placing = !placing;
+  $('bPlace').textContent = placing ? '📍 โหมดวางจุดเป้าหมาย: เปิด (แตะสนาม)' : '📍 โหมดวางจุดเป้าหมาย: ปิด';
+  $('bPlace').classList.toggle('on', placing);
+};
+
+$('hRange').oninput = e => { robot.h = +e.target.value; clampPose(robot); afterPose(); };
+$('hNum').onchange = e => { robot.h = normH(+e.target.value || 0); clampPose(robot); afterPose(); };
+$('bHZero').onclick = () => { robot.h = 0; clampPose(robot); afterPose(); };
+$('bH90').onclick = () => { robot.h = normH(robot.h + 90); clampPose(robot); afterPose(); };
+
+$('targets').onclick = e => {
+  const go = e.target.dataset.tgo, del = e.target.dataset.tdel;
+  if (go !== undefined) { const t = targets[+go]; robot.x = t.x; robot.y = t.y; clampPose(robot); afterPose(); }
+  if (del !== undefined) { targets.splice(+del, 1); renderTargets(); renderField(); }
+};
+
+$('sAct').onchange = drawParams;
+
+$('steps').onclick = e => {
+  const tr = e.target.closest ? e.target.closest('tr.step') : null;
+  if (!tr) return;
+  selStep = +tr.dataset.i;
+  const p = steps[selStep];
+  robot = { x: p.x, y: p.y, h: p.h };
+  fillForm(p);
+  afterChange();
+};
+
+$('bSave').onclick = () => {
+  steps.push({
+    name: $('sName').value.trim() || ('ขั้น ' + (steps.length + 1)),
+    x: r2(robot.x), y: r2(robot.y), h: r2(robot.h),
+    action: curAction()
+  });
+  selStep = steps.length - 1;
+  $('sName').value = '';
+  afterChange();
+  msg('บันทึกเป็นขั้นที่ ' + steps.length + ' แล้ว');
+};
+
+$('bUpd').onclick = () => {
+  if (selStep < 0) { msg('เลือกขั้นในตารางก่อน', true); return; }
+  steps[selStep] = {
+    name: $('sName').value.trim() || steps[selStep].name,
+    x: r2(robot.x), y: r2(robot.y), h: r2(robot.h),
+    action: curAction()
+  };
+  afterChange();
+  msg('อัปเดตขั้นที่ ' + (selStep + 1) + ' แล้ว');
+};
+
+$('bDel').onclick = () => {
+  if (selStep < 0) { msg('เลือกขั้นในตารางก่อน', true); return; }
+  steps.splice(selStep, 1);
+  selStep = -1;
+  afterChange();
+};
+
+$('bUp').onclick = () => {
+  if (selStep > 0) { [steps[selStep - 1], steps[selStep]] = [steps[selStep], steps[selStep - 1]]; selStep--; afterChange(); }
+};
+
+$('bDown').onclick = () => {
+  if (selStep >= 0 && selStep < steps.length - 1) { [steps[selStep + 1], steps[selStep]] = [steps[selStep], steps[selStep + 1]]; selStep++; afterChange(); }
+};
+
+$('bClear').onclick = () => {
+  if (!confirm('ล้างขั้นทั้งหมดและจุดเป้าหมายในหน้านี้?')) return;
+  steps = []; targets = []; selStep = -1;
+  afterChange();
+  msg('ล้างแผนแล้ว');
+};
+
+$('bSaveP').onclick = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(planObj())); msg('บันทึกในเครื่องนี้แล้ว (เบราว์เซอร์นี้เท่านั้น)'); }
+  catch (e) { msg('บันทึกไม่ได้ (เบราว์เซอร์บล็อกที่เก็บข้อมูล)', true); }
+};
+
+$('bLoadP').onclick = () => {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) { msg('ยังไม่มีแผนที่บันทึกไว้ในเครื่องนี้', true); return; }
+    applyPlan(JSON.parse(raw));
+    msg('โหลดแผนที่บันทึกแล้ว');
+  } catch (e) { msg('โหลดไม่สำเร็จ: ' + e.message, true); }
+};
+
+$('bExport').onclick = () => {
+  const plan = planObj();
+  const safe = plan.name.replace(/[^\w\-]+/g, '_') || 'plan';
+  const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'auto-plan-' + safe + '.json';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  msg('ส่งออกไฟล์ ' + a.download);
+};
+
+$('bImp').onclick = () => $('fImp').click();
+
+$('fImp').onchange = e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try { applyPlan(JSON.parse(rd.result)); msg('นำเข้าแผนแล้ว'); }
+    catch (err) { msg('นำเข้าไม่สำเร็จ: ' + err.message, true); }
+  };
+  rd.readAsText(f);
+};
+
+$('sAct').innerHTML = Object.keys(ACT).map(k => `<option value="${k}">${ACT[k].th}</option>`).join('');
+drawParams();
+afterChange();
+msg('พร้อมใช้งาน · หุ่นเริ่มที่ (−36, −36)');
+})();
+</script>
+</body>
+</html>
