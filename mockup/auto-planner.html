@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.18 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.19 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -58,9 +58,9 @@ tr.sel{background:#2d3138}
           <button id="bPlace" class="sec">📍 โหมดวางจุดเป้าหมาย: ปิด</button>
           <label><input type="checkbox" id="snapOn" checked> snap ทุก 0.5 นิ้ว</label>
         </div>
-        <svg id="field" viewBox="-80 -80 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="สนาม top view หน่วยนิ้ว"></svg>
+        <svg id="field" viewBox="-134 -80 214 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="สนาม top view หน่วยนิ้ว"></svg>
         <p class="hint">ลากตัวหุ่น (กรอบเหลือง) เพื่อย้ายกลาง · ลากจุดกลมที่ปลายหน้าหุ่นเพื่อหมุน · เปิดโหมดวางจุดแล้วแตะสนามเพื่อวางจุดเป้าหมาย T1, T2, …</p>
-        <p class="hint">ตามแผนมือ: Blue อยู่ด้านซ้าย (−x) · Red อยู่ด้านขวา (+x) · +y ชี้ขึ้น · หน่วยนิ้ว · จุด (0,0) คือกลางสนาม · กรอบ PARK = LOADING ZONE 23 × 11 นิ้ว · FLOWER และ NECTAR 5 ลูกเป็นตำแหน่งโดยประมาณ ต้องตรวจกับ CAD ทางการ</p>
+        <p class="hint">ตามกติกา 9.5: ALLIANCE AREA แดงอยู่ซ้ายจากมุมมองผู้ชม (−x) และน้ำเงินอยู่ขวา (+x) · +y ชี้ขึ้น · หน่วยนิ้ว · จุด (0,0) คือกลางสนาม · กรอบ PARK = LOADING ZONE 23 × 11 นิ้ว · ขาตั้ง CELL (L1/L2/R1/R2) วัดจากภาพทางการ · NECTAR 5 ลูกเรียงมุมซ้ายล่างใน ALLIANCE AREA แดง (กติกา 10.3.1) ตำแหน่งยังโดยประมาณ ต้องตรวจกับ Figure 10-2 และ CAD</p>
       </div>
     </div>
 
@@ -131,9 +131,16 @@ const ACT = {
   MOVE: { th: 'เคลื่อนที่ผ่าน (ไม่มี action)', color: '#9aa0a6' }
 };
 const LANDMARKS = [
-  { n: 'L1', x: -25.5, y: 23 }, { n: 'L2', x: -26, y: -16 },
-  { n: 'R1', x: 22.5, y: 21.5 }, { n: 'R2', x: 21.5, y: -17 },
+  { n: 'L1', x: -23, y: 25 }, { n: 'L2', x: -23, y: -20 },
+  { n: 'R1', x: 28, y: 23 }, { n: 'R2', x: 28, y: -23 }
 ];
+/* ขาตั้ง CELL วัดจากภาพทางการ Figure 6-2 (ประมาณ ±2 นิ้ว): กรอบ HIVE ซ้าย x −23…2 y −20…25 · HIVE ขวา x 6…28 y −23…23 */
+const HIVES = [{ n: 'HIVE ซ้าย', x0: -23, x1: 2, y0: -20, y1: 25 }, { n: 'HIVE ขวา', x0: 6, x1: 28, y0: -23, y1: 23 }];
+/* ALLIANCE AREA ตามกติกา 9.5: ฝั่งแดงอยู่ซ้ายจากมุมมองผู้ชม · กว้างตามรอยต่อ 1–5 (x −48…48) ลึก 54 นิ้วนอกสนาม */
+const ALLIANCE = [{ n: 'RED ALLIANCE AREA', x0: -126, x1: -72, y0: -48, y1: 48 }, { n: 'BLUE ALLIANCE AREA', x0: 72, x1: 126, y0: -48, y1: 48 }];
+/* NECTAR 5 ลูกในพื้นที่ ALLIANCE AREA สีแดง (กติกา 10.3.1 ข้อ B.ii) เรียงมุมซ้ายล่าง · ตำแหน่งที่แน่นอนอยู่ใน Figure 10-2 ซึ่งยังไม่ได้เปิดดู */
+const NECTAR5 = [{ x: -121, y: -42 }, { x: -115, y: -42 }, { x: -109, y: -42 }, { x: -103, y: -42 }, { x: -97, y: -42 }];
+
 /* กรอบ PARK = LOADING ZONE 23 x 11 นิ้ว ติดกำแพงฝั่ง ALLIANCE AREA (ภาพทางการ: Red ที่ tile A5 ซ้าย, Blue ที่ tile F2 ขวา) */
 const PARK_ZONES = [
   { name: 'A5 แดง', x0: -72, x1: -61, y0: 24.5, y1: 47.5 },
@@ -141,8 +148,6 @@ const PARK_ZONES = [
 ];
 /* FLOWER 4 ต้น ติดกำแพง (ตำแหน่งโดยประมาณจากภาพทางการ ต้องตรวจกับ CAD) */
 const FLOWERS = [{ x: -24, y: 72 }, { x: 72, y: 24 }, { x: -72, y: -24 }, { x: 24, y: -72 }];
-/* NECTAR 5 ลูกที่มุมขวาล่าง (ตำแหน่งที่ขอ ไม่ใช่พิกัดจากกติกา: กติกาวางถาดนอกสนามใน ALLIANCE AREA) */
-const NECTAR5 = [{ x: 54, y: -66 }, { x: 62, y: -66 }, { x: 70, y: -66 }, { x: 58, y: -58 }, { x: 66, y: -58 }];
 let robot = { x: -36, y: -36, h: 0 };
 let targets = [];
 let steps = [];
@@ -196,7 +201,15 @@ function fieldSVG() {
     s += `<rect x="${f.x + ix - 2}" y="${-(f.y + iy) - 2}" width="4" height="4" fill="#ffc20e" stroke="#111" stroke-width=".4"/>`;
     s += `<text x="${f.x + ix + (f.x === -72 ? 3 : f.x === 72 ? -3 : 0)}" y="${-(f.y + iy) + (f.y === -72 ? 4 : f.y === 72 ? -3 : 0) + 1}" font-size="2.4" fill="#ffc20e" text-anchor="${f.x === 72 ? 'end' : f.x === -72 ? 'start' : 'middle'}">FLOWER</text>`;
   }
-  s += `<text x="51" y="60" font-size="2.6" fill="#ff8fd0" text-anchor="end">NECTAR ×5 (มุมขวาล่าง)</text>`;
+  for (const a of ALLIANCE) {
+    s += `<rect x="${a.x0}" y="${-a.y1}" width="${a.x1 - a.x0}" height="${a.y1 - a.y0}" fill="rgba(255,255,255,.04)" stroke="#9aa0a6" stroke-width=".5" stroke-dasharray="2 1.5"/>`;
+    s += `<text x="${(a.x0 + a.x1) / 2}" y="${-a.y1 - 3}" font-size="2.6" fill="#9aa0a6" text-anchor="middle">${a.n}</text>`;
+  }
+  for (const h of HIVES) {
+    s += `<rect x="${h.x0}" y="${-h.y1}" width="${h.x1 - h.x0}" height="${h.y1 - h.y0}" fill="rgba(255,143,208,.08)" stroke="#ff8fd0" stroke-width=".5"/>`;
+    s += `<text x="${(h.x0 + h.x1) / 2}" y="${-(h.y0 + h.y1) / 2 + 1}" font-size="2.4" fill="#ff8fd0" text-anchor="middle">${h.n}</text>`;
+  }
+  s += `<text x="-99" y="${42 + 4}" font-size="2.6" fill="#ff8fd0" text-anchor="end">NECTAR ×5 (แดง)</text>`;
   for (const n of NECTAR5) s += `<circle cx="${n.x}" cy="${-n.y}" r="1.8" fill="#ff8fd0" stroke="#111" stroke-width=".4"/>`;
   s += '<line x1="-72" y1="0" x2="72" y2="0" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
   s += '<line x1="0" y1="-72" x2="0" y2="72" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
