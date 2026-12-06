@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.16 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.17 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -188,7 +188,8 @@ function fieldSVG() {
     s += `<text x="-77" y="${-t + 1}" font-size="3" fill="#9aa0a6" text-anchor="end">${t}</text>`;
   }
   s += '<text x="76" y="-1.2" font-size="3.4" fill="#e6e6e6" text-anchor="end">+x</text>';
-  s += '<text x="1.2" y="-70" font-size="3.4" fill="#e6e6e6">+y</text>';
+  s += '<text x="0" y="-70" font-size="4" font-weight="700" fill="#ffc20e" text-anchor="middle">N</text>';
+  s += '<text x="0" y="-64.5" font-size="2.6" fill="#e6e6e6" text-anchor="middle">+y</text>';
   for (const L of LANDMARKS) {
     s += `<circle cx="${L.x}" cy="${-L.y}" r="1.1" fill="#f2f2ee"/>`;
     s += `<text x="${L.x + 2}" y="${-L.y - 1.5}" font-size="2.6" fill="#f2f2ee">${L.n} (${L.x}, ${L.y})</text>`;
@@ -225,6 +226,7 @@ function robotSVG() {
   let s = `<polygon data-robot="body" points="${pts}" fill="rgba(255,194,14,.30)" stroke="#ffc20e" stroke-width=".8" style="cursor:grab"/>`;
   s += `<line x1="${cx}" y1="${cy}" x2="${fmx}" y2="${-fmy}" stroke="#ffc20e" stroke-width="1.4" pointer-events="none"/>`;
   s += `<line x1="${fmx}" y1="${-fmy}" x2="${hx}" y2="${-hy}" stroke="#ffc20e" stroke-width=".4" stroke-dasharray=".8 .8" pointer-events="none"/>`;
+  s += `<text x="${hx - sn * 4.5}" y="${-(hy + co * 4.5)}" font-size="3.2" font-weight="700" fill="#ffc20e" text-anchor="middle" stroke="#000" stroke-width=".5" paint-order="stroke" pointer-events="none">${Math.round(robot.h)}°</text>`;
   s += `<circle data-robot="rotate" cx="${hx}" cy="${-hy}" r="2.6" fill="#ffc20e" stroke="#111" stroke-width=".4" style="cursor:crosshair"/>`;
   s += `<circle cx="${cx}" cy="${cy}" r="1.2" fill="#fff" pointer-events="none"/>`;
   for (const c of cs) {
