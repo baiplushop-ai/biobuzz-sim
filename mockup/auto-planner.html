@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.17 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.18 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -60,7 +60,7 @@ tr.sel{background:#2d3138}
         </div>
         <svg id="field" viewBox="-80 -80 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="สนาม top view หน่วยนิ้ว"></svg>
         <p class="hint">ลากตัวหุ่น (กรอบเหลือง) เพื่อย้ายกลาง · ลากจุดกลมที่ปลายหน้าหุ่นเพื่อหมุน · เปิดโหมดวางจุดแล้วแตะสนามเพื่อวางจุดเป้าหมาย T1, T2, …</p>
-        <p class="hint">ตามแผนมือ: Blue อยู่ด้านซ้าย (−x) · Red อยู่ด้านขวา (+x) · +y ชี้ขึ้น · หน่วยนิ้ว · จุด (0,0) คือกลางสนาม · LZ ในภาพเป็นค่าโดยประมาณ</p>
+        <p class="hint">ตามแผนมือ: Blue อยู่ด้านซ้าย (−x) · Red อยู่ด้านขวา (+x) · +y ชี้ขึ้น · หน่วยนิ้ว · จุด (0,0) คือกลางสนาม · กรอบ PARK = LOADING ZONE 23 × 11 นิ้ว · FLOWER และ NECTAR 5 ลูกเป็นตำแหน่งโดยประมาณ ต้องตรวจกับ CAD ทางการ</p>
       </div>
     </div>
 
@@ -134,7 +134,15 @@ const LANDMARKS = [
   { n: 'L1', x: -25.5, y: 23 }, { n: 'L2', x: -26, y: -16 },
   { n: 'R1', x: 22.5, y: 21.5 }, { n: 'R2', x: 21.5, y: -17 },
 ];
-const LZ = { x0: -72, x1: -63, y0: 24, y1: 48 };
+/* กรอบ PARK = LOADING ZONE 23 x 11 นิ้ว ติดกำแพงฝั่ง ALLIANCE AREA (ภาพทางการ: Red ที่ tile A5 ซ้าย, Blue ที่ tile F2 ขวา) */
+const PARK_ZONES = [
+  { name: 'A5 แดง', x0: -72, x1: -61, y0: 24.5, y1: 47.5 },
+  { name: 'F2 น้ำเงิน', x0: 61, x1: 72, y0: -47.5, y1: -24.5 }
+];
+/* FLOWER 4 ต้น ติดกำแพง (ตำแหน่งโดยประมาณจากภาพทางการ ต้องตรวจกับ CAD) */
+const FLOWERS = [{ x: -24, y: 72 }, { x: 72, y: 24 }, { x: -72, y: -24 }, { x: 24, y: -72 }];
+/* NECTAR 5 ลูกที่มุมขวาล่าง (ตำแหน่งที่ขอ ไม่ใช่พิกัดจากกติกา: กติกาวางถาดนอกสนามใน ALLIANCE AREA) */
+const NECTAR5 = [{ x: 54, y: -66 }, { x: 62, y: -66 }, { x: 70, y: -66 }, { x: 58, y: -58 }, { x: 66, y: -58 }];
 let robot = { x: -36, y: -36, h: 0 };
 let targets = [];
 let steps = [];
@@ -178,8 +186,18 @@ function fieldSVG() {
     s += `<line x1="${t}" y1="-72" x2="${t}" y2="72" stroke="#7a8390" stroke-width=".4"/>`;
     s += `<line x1="-72" y1="${-t}" x2="72" y2="${-t}" stroke="#7a8390" stroke-width=".4"/>`;
   }
-  s += `<rect x="${LZ.x0}" y="${-LZ.y1}" width="${LZ.x1 - LZ.x0}" height="${LZ.y1 - LZ.y0}" fill="rgba(90,209,255,.18)" stroke="#5ad1ff" stroke-width=".6" stroke-dasharray="2 1.5"/>`;
-  s += `<text x="${(LZ.x0 + LZ.x1) / 2}" y="${-(LZ.y0 + LZ.y1) / 2 + 1}" font-size="3" fill="#5ad1ff" text-anchor="middle">LZ</text>`;
+  for (const z of PARK_ZONES) {
+    s += `<rect x="${z.x0}" y="${-z.y1}" width="${z.x1 - z.x0}" height="${z.y1 - z.y0}" fill="rgba(90,209,255,.18)" stroke="#5ad1ff" stroke-width=".6" stroke-dasharray="2 1.5"/>`;
+    s += `<text x="${(z.x0 + z.x1) / 2}" y="${-(z.y0 + z.y1) / 2 + 1}" font-size="2.6" fill="#5ad1ff" text-anchor="middle">PARK</text>`;
+    s += `<text x="${(z.x0 + z.x1) / 2}" y="${-(z.y0 + z.y1) / 2 - 3}" font-size="2.2" fill="#5ad1ff" text-anchor="middle">${z.name}</text>`;
+  }
+  for (const f of FLOWERS) {
+    const ix = f.x === 72 ? -2 : f.x === -72 ? 2 : 0, iy = f.y === 72 ? -2 : f.y === -72 ? 2 : 0;
+    s += `<rect x="${f.x + ix - 2}" y="${-(f.y + iy) - 2}" width="4" height="4" fill="#ffc20e" stroke="#111" stroke-width=".4"/>`;
+    s += `<text x="${f.x + ix + (f.x === -72 ? 3 : f.x === 72 ? -3 : 0)}" y="${-(f.y + iy) + (f.y === -72 ? 4 : f.y === 72 ? -3 : 0) + 1}" font-size="2.4" fill="#ffc20e" text-anchor="${f.x === 72 ? 'end' : f.x === -72 ? 'start' : 'middle'}">FLOWER</text>`;
+  }
+  s += `<text x="51" y="60" font-size="2.6" fill="#ff8fd0" text-anchor="end">NECTAR ×5 (มุมขวาล่าง)</text>`;
+  for (const n of NECTAR5) s += `<circle cx="${n.x}" cy="${-n.y}" r="1.8" fill="#ff8fd0" stroke="#111" stroke-width=".4"/>`;
   s += '<line x1="-72" y1="0" x2="72" y2="0" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
   s += '<line x1="0" y1="-72" x2="0" y2="72" stroke="#e6e6e6" stroke-width=".35" stroke-dasharray="1.5 1.5"/>';
   s += '<rect x="-72" y="-72" width="144" height="144" fill="none" stroke="#e6e6e6" stroke-width="1.2"/>';
