@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.31 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.32 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -243,10 +243,10 @@ function toField(e) {
 
 /* AprilTag ID ตามภาพ AprilTag ID locations ของคู่มือ (อ่านค่าเลขแล้วพิมพ์เป็นข้อความของเว็บนี้ ไม่นำรูปมาใช้) · ตำแหน่งกลุ่มเป็นค่าโดยประมาณจากภาพ */
 const APRILTAGS = [
-  { name: 'Red Scoring Tags', team: 'red', ids: [33, 32, 31, 30], x: -13, y: 0 },
-  { name: 'Blue Scoring Tags', team: 'blue', ids: [45, 44, 43, 42], x: 13, y: 0 },
-  { name: 'Red Audience Tags', team: 'red', ids: [34, 35, 36, 37], x: -13, y: -27 },
-  { name: 'Blue Audience Tags', team: 'blue', ids: [38, 39, 40, 41], x: 13, y: -27 }
+  { name: 'Red Scoring · CELL บน', team: 'red', ids: [33, 32, 31, 30], x: -13, y: 29 },
+  { name: 'Blue Scoring · CELL บน', team: 'blue', ids: [45, 44, 43, 42], x: 13, y: 29 },
+  { name: 'Red Audience · CELL ล่าง', team: 'red', ids: [34, 35, 36, 37], x: -13, y: -29 },
+  { name: 'Blue Audience · CELL ล่าง', team: 'blue', ids: [38, 39, 40, 41], x: 13, y: -29 }
 ];
 function fieldSVG() {
   let s = '<rect x="-72" y="-72" width="144" height="144" fill="#3b4048"/>';
