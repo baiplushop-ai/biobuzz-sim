@@ -47,7 +47,7 @@ tr.sel{background:#2d3138}
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.21 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
+    <h1>ผังหุ่น AUTO <span>xy</span> <small>v6.1.22 · วางหุ่นบนสนาม ตั้ง action แล้วส่งออกเป็น JSON</small></h1>
     <a class="back" href="auto-robot.html">← Auto Robot</a>
   </div>
 
@@ -135,7 +135,20 @@ const LANDMARKS = [
   { n: 'R1', x: 23, y: 20 }, { n: 'R2', x: 23, y: -23 }
 ];
 /* ขาตั้ง CELL วัดจากภาพทางการ Figure 6-1 (seam V–Z และ 1–5, ประมาณ ±1 นิ้ว): HIVE ซ้ายแดง x −25…−2 y −19…25 · HIVE ขวาน้ำเงิน x 2.5…23.4 y −23…20 */
-const HIVES = [{ n: 'HIVE ซ้าย', x0: -25, x1: -2, y0: -19, y1: 25 }, { n: 'HIVE ขวา', x0: 2.5, x1: 23.4, y0: -23, y1: 20 }];
+/* CELL ตามภาพทางการ Figure 6-1 (ประมาณ ±1 นิ้ว): ช่องที่หงายมี NECTAR 3 ลูก (กติกา 10.3.1 B.i) */
+const CELLS = [
+  { n: 'CELL แดง บน', team: 'red', up: false, x0: -25, x1: -2, y0: 7, y1: 25 },
+  { n: 'CELL แดง ล่าง', team: 'red', up: true, x0: -25, x1: -2, y0: -19, y1: 0, nectar: [[-17, -10], [-13, -10], [-9, -10]] },
+  { n: 'CELL น้ำเงิน บน', team: 'blue', up: true, x0: 2.5, x1: 23.4, y0: 1, y1: 20, nectar: [[9, 10], [13, 10], [17, 10]] },
+  { n: 'CELL น้ำเงิน ล่าง', team: 'blue', up: false, x0: 2.5, x1: 23.4, y0: -23, y1: -7 }
+];
+/* POLLEN 4 ลูกต่อ FLOWER (กติกา 10.3.1 A.i) วางเป็นแถวเข้าด้านในจากกำแพง (ตำแหน่งโดยประมาณ) */
+const FLOWER_POLLEN = [[[-24, 70.6], [-24, 67.8], [-24, 65], [-24, 62.2]], [[70.6, 24], [67.8, 24], [65, 24], [62.2, 24]], [[-70.6, -24], [-67.8, -24], [-65, -24], [-62.2, -24]], [[24, -70.6], [24, -67.8], [24, -65], [24, -62.2]]];
+/* GARDEN: POLLEN 4 ลูกต่อสี เรียงจากมุมที่ใกล้ ALLIANCE AREA ของสีนั้นไปตามกำแพงผู้ชม/กำแพงหลัง (กติกา 10.3.1 A.ii–iii) */
+const GARDENS = [
+  { n: 'GARDEN แดง (A1)', team: 'red', bar: [-72, -48, -72, -72], pollen: [[-70.6, -70.6], [-67.8, -70.6], [-65, -70.6], [-62.2, -70.6]] },
+  { n: 'GARDEN น้ำเงิน (F6)', team: 'blue', bar: [72, 48, 72, 72], pollen: [[70.6, 70.6], [67.8, 70.6], [65, 70.6], [62.2, 70.6]] }
+];
 /* ALLIANCE AREA ตามกติกา 9.5: ฝั่งแดงอยู่ซ้ายจากมุมมองผู้ชม · กว้างตามรอยต่อ 1–5 (x −48…48) ลึก 54 นิ้วนอกสนาม */
 const ALLIANCE = [{ n: 'RED ALLIANCE AREA', x0: -126, x1: -72, y0: -48, y1: 48 }, { n: 'BLUE ALLIANCE AREA', x0: 72, x1: 126, y0: -48, y1: 48 }];
 /* NECTAR 5 ลูกในพื้นที่ ALLIANCE AREA สีแดง (กติกา 10.3.1 ข้อ B.ii) เรียงมุมซ้ายล่าง · ตำแหน่งที่แน่นอนอยู่ใน Figure 10-2 ซึ่งยังไม่ได้เปิดดู */
@@ -205,9 +218,18 @@ function fieldSVG() {
     s += `<rect x="${a.x0}" y="${-a.y1}" width="${a.x1 - a.x0}" height="${a.y1 - a.y0}" fill="rgba(255,255,255,.04)" stroke="#9aa0a6" stroke-width=".5" stroke-dasharray="2 1.5"/>`;
     s += `<text x="${(a.x0 + a.x1) / 2}" y="${-a.y1 - 3}" font-size="2.6" fill="#9aa0a6" text-anchor="middle">${a.n}</text>`;
   }
-  for (const h of HIVES) {
-    s += `<rect x="${h.x0}" y="${-h.y1}" width="${h.x1 - h.x0}" height="${h.y1 - h.y0}" fill="rgba(255,143,208,.08)" stroke="#ff8fd0" stroke-width=".5"/>`;
-    s += `<text x="${(h.x0 + h.x1) / 2}" y="${-(h.y0 + h.y1) / 2 + 1}" font-size="2.4" fill="#ff8fd0" text-anchor="middle">${h.n}</text>`;
+  const COL = { red: '#ff5a5a', blue: '#5a9bff' };
+  for (const c of CELLS) {
+    s += `<rect x="${c.x0}" y="${-c.y1}" width="${c.x1 - c.x0}" height="${c.y1 - c.y0}" fill="rgba(255,255,255,.06)" stroke="${COL[c.team]}" stroke-width=".7"/>`;
+    s += `<text x="${(c.x0 + c.x1) / 2}" y="${-(c.y0 + c.y1) / 2 + 1}" font-size="2.2" fill="${COL[c.team]}" text-anchor="middle">${c.n}${c.up ? ' ▲' : ' ▼'}</text>`;
+    for (const [x, y] of (c.nectar || [])) s += `<circle cx="${x}" cy="${-y}" r="1.8" fill="${COL[c.team]}" stroke="#111" stroke-width=".4"/>`;
+  }
+  for (const stack of FLOWER_POLLEN) for (const [x, y] of stack) s += `<circle cx="${x}" cy="${-y}" r="1.4" fill="#ffe066" stroke="#111" stroke-width=".3"/>`;
+  for (const g of GARDENS) {
+    const [x0, x1, y0, y1] = g.bar;
+    s += `<rect x="${Math.min(x0, x1)}" y="${-Math.max(y0, y1) - 1}" width="${Math.abs(x1 - x0)}" height="1" fill="${COL[g.team]}"/>`;
+    s += `<text x="${(x0 + x1) / 2}" y="${g.team === 'red' ? 66 : -66}" font-size="2.2" fill="${COL[g.team]}" text-anchor="middle">${g.n}</text>`;
+    for (const [x, y] of g.pollen) s += `<circle cx="${x}" cy="${-y}" r="1.4" fill="#ffe066" stroke="#111" stroke-width=".3"/>`;
   }
   s += `<text x="-99" y="${42 + 4}" font-size="2.6" fill="#ff8fd0" text-anchor="end">NECTAR ×5 (แดง)</text>`;
   for (const n of NECTAR5) s += `<circle cx="${n.x}" cy="${-n.y}" r="1.8" fill="#ff8fd0" stroke="#111" stroke-width=".4"/>`;
